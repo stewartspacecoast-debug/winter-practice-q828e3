@@ -3,7 +3,7 @@
 (function () {
   const WW = window.WW; const qs = new URLSearchParams(location.search);
   const STORE_KEY = 'ww:v1';
-  let ENG, CFG, STD, WGT, DB;
+  let ENG, CFG, STD, WGT, GATE, DB;
   const $app = document.getElementById('app');
 
   // ---------- helpers ----------
@@ -190,9 +190,114 @@
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  // ---------- parent summary ----------
+  // ---------- parent summary (PIN gate) ----------
+  const GATE_SESSION = 'ww:parent-unlocked';
+  const GATE_TRIES = 'ww:parent-tries';
+  const GATE_UNTIL = 'ww:parent-cooldown';
+  const GATE_MAX_TRIES = 5;
+  const GATE_COOLDOWN_MS = 30000;
+
+  function gateUnlocked() { try { return sessionStorage.getItem(GATE_SESSION) === '1'; } catch (e) { return false; } }
+  function setGateUnlocked() { try { sessionStorage.setItem(GATE_SESSION, '1'); sessionStorage.removeItem(GATE_TRIES); sessionStorage.removeItem(GATE_UNTIL); } catch (e) { /* ignore */ } }
+  function gateTries() { try { return parseInt(sessionStorage.getItem(GATE_TRIES) || '0', 10) || 0; } catch (e) { return 0; } }
+  function gateUntil() { try { return parseInt(sessionStorage.getItem(GATE_UNTIL) || '0', 10) || 0; } catch (e) { return 0; } }
+  function recordGateFail() {
+    let n = gateTries() + 1;
+    try {
+      sessionStorage.setItem(GATE_TRIES, String(n));
+      if (n >= GATE_MAX_TRIES) sessionStorage.setItem(GATE_UNTIL, String(Date.now() + GATE_COOLDOWN_MS));
+    } catch (e) { /* ignore */ }
+    return n;
+  }
+  function clearGateCooldown() { try { sessionStorage.removeItem(GATE_UNTIL); sessionStorage.setItem(GATE_TRIES, '0'); } catch (e) { /* ignore */ } }
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  function bytesToHex(buf) { return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join(''); }
+  function safeHexEq(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0;
+  }
+  async function hashPin(pin) {
+    const salt = hexToBytes(GATE.salt);
+    const body = new TextEncoder().encode(pin);
+    const all = new Uint8Array(salt.length + body.length);
+    all.set(salt, 0); all.set(body, salt.length);
+    return bytesToHex(await crypto.subtle.digest('SHA-256', all));
+  }
+
+  let gateTick = null;
+  function stopGateTick() { if (gateTick) { clearInterval(gateTick); gateTick = null; } }
+
+  function viewParentGate() {
+    CUR = null; stopGateTick();
+    const remain = () => Math.max(0, Math.ceil((gateUntil() - Date.now()) / 1000));
+    const lockedNow = remain() > 0;
+    $app.innerHTML = `<div class="card gate" id="gateCard">
+      <h1>Parent summary</h1>
+      <p class="muted">Enter the parent PIN to see scores, export progress, or reset.</p>
+      <div class="pin-dots" id="pinDots" aria-hidden="true"></div>
+      <input type="password" inputmode="numeric" autocomplete="one-time-code" id="pinInput" class="pin-input" maxlength="8" aria-label="Parent PIN"${lockedNow ? ' disabled' : ''} autofocus>
+      <p class="gate-msg" id="gateMsg" role="status"></p>
+      <div class="keypad" id="keypad">
+        ${[1,2,3,4,5,6,7,8,9,'clear',0,'ok'].map((k) => {
+          if (k === 'clear') return `<button type="button" class="key alt" data-key="del" aria-label="Delete last digit">⌫</button>`;
+          if (k === 'ok') return `<button type="button" class="key ok" data-key="ok">Enter</button>`;
+          return `<button type="button" class="key" data-key="${k}">${k}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+    const input = document.getElementById('pinInput');
+    const msg = document.getElementById('gateMsg');
+    const dots = document.getElementById('pinDots');
+    const setDisabled = (on) => {
+      input.disabled = on;
+      $app.querySelectorAll('#keypad .key').forEach((b) => { b.disabled = on; });
+    };
+    const paintDots = () => { dots.textContent = '•'.repeat(input.value.length); };
+    const showCooldown = () => {
+      const s = remain();
+      if (s <= 0) { clearGateCooldown(); msg.textContent = ''; msg.className = 'gate-msg'; setDisabled(false); input.focus(); stopGateTick(); return; }
+      msg.className = 'gate-msg wait';
+      msg.textContent = 'Please wait ' + s + ' second' + (s === 1 ? '' : 's') + ' before trying again.';
+      setDisabled(true);
+    };
+    if (lockedNow) { showCooldown(); gateTick = setInterval(showCooldown, 250); }
+    const submit = async () => {
+      if (remain() > 0) return;
+      const pin = input.value.trim();
+      if (!pin) { msg.className = 'gate-msg'; msg.textContent = 'Enter the PIN to continue.'; return; }
+      if (!GATE || !GATE.salt || !GATE.hash) { msg.className = 'gate-msg no'; msg.textContent = 'The PIN check file could not be loaded.'; return; }
+      setDisabled(true);
+      try {
+        const got = await hashPin(pin);
+        if (safeHexEq(got, String(GATE.hash).toLowerCase())) { setGateUnlocked(); return viewParent(); }
+      } catch (e) { msg.className = 'gate-msg no'; msg.textContent = 'Something went wrong checking the PIN. Please try again.'; setDisabled(false); return; }
+      const n = recordGateFail();
+      input.value = ''; paintDots();
+      if (n >= GATE_MAX_TRIES && remain() > 0) { showCooldown(); gateTick = setInterval(showCooldown, 250); }
+      else { msg.className = 'gate-msg no'; msg.textContent = 'That PIN didn’t work. Please try again.'; setDisabled(false); input.focus(); }
+    };
+    paintDots();
+    $app.onclick = (e) => {
+      const btn = e.target.closest('[data-key]'); if (!btn || input.disabled) return;
+      const k = btn.dataset.key;
+      if (k === 'del') input.value = input.value.slice(0, -1);
+      else if (k === 'ok') return submit();
+      else if (input.value.length < 8) input.value += k;
+      paintDots();
+    };
+    $app.oninput = (e) => { if (e.target === input) { input.value = input.value.replace(/\D/g, '').slice(0, 8); paintDots(); } };
+    $app.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+    if (!lockedNow) setTimeout(() => input.focus(), 0);
+  }
+
   function tierOf(code) { const w = ENG.weightOf(code); return w >= 3 ? ['High', 'h'] : w >= 2 ? ['Medium', 'm'] : ['Low', 'l']; }
   function viewParent() {
+    stopGateTick();
+    if (!gateUnlocked()) return viewParentGate();
     const stats = {}; const sheets = {}; const planned = {};
     Object.values(ENG.worksheets).forEach((ws) => ws.items.forEach((it) => { planned[it.code] = (planned[it.code] || 0) + 1; }));
     ENG.subjects.forEach((s) => { sheets[s.id] = { done: 0, total: 0, q: 0, ft: 0, rec: 0, rev: 0 }; });
@@ -238,7 +343,7 @@
     document.getElementById('navParent').style.fontWeight = parts[0] === 'parent' ? '800' : '';
     window.scrollTo(0, 0);
     if (parts[0] === 'ws' && parts[1] && parts[2]) return viewWorksheet(parts[1], parts[2]);
-    CUR = null; $app.onclick = null; $app.oninput = null; $app.onkeydown = null;
+    CUR = null; stopGateTick(); $app.onclick = null; $app.oninput = null; $app.onkeydown = null;
     if (parts[0] === 'parent') return viewParent();
     return viewHome(parts[0] === 'day' ? parts[1] : null);
   }
@@ -247,7 +352,7 @@
   async function boot() {
     try {
       const get = (f) => fetch('data/' + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
-      [CFG, WGT, STD] = await Promise.all([get('config.json'), get('weights.json'), get('standards.json')]);
+      [CFG, WGT, STD, GATE] = await Promise.all([get('config.json'), get('weights.json'), get('standards.json'), get('parent-gate.json')]);
     } catch (err) {
       $app.innerHTML = `<div class="card"><h2>Couldn't load worksheet data</h2><p>This app needs to be opened from a web address (or a local web server), not by double-clicking the file. <span class="muted">(${esc(err.message)})</span></p></div>`; return;
     }

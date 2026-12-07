@@ -6,7 +6,7 @@ A small **static website** (plain HTML + JavaScript, no build step, no server co
 * A wrong answer shows a **step-by-step "How to do it" reteach box right under the question**, then the student retries. (Math retries are a *fresh problem of the same kind*; other subjects retry the same question with the choices reshuffled.) After 2 misses a "Got it, move on" button appears so one hard question never blocks finishing.
 * Every question carries its **standard code** (e.g. `MA.5.NSO.2.1`).
 * Worksheets **unlock by date**; a **day picker** lets the student catch up on earlier days.
-* Scores and progress are saved in the browser's **localStorage**. A **Parent summary** page (`#/parent`) shows scores per subject and per standard, day-by-day results, exports JSON, and can reset.
+* Scores and progress are saved in the browser's **localStorage**. A **Parent summary** page (`#/parent`) is protected by a PIN (ask the family; this repo stores only a salted SHA-256 hash, never the PIN itself). After unlocking, it shows scores per subject and per standard, day-by-day results, export, and reset. Unlock lasts for the browser tab session.
 * **`data/weights.json`** biases which standards get picked. Weights are plain numbers: **3 = gap**, **2 = medium**, **1 = strength**, **1.5 = no data**, **0 = off**. See "Changing the weights" below.
 
 ## Run it locally
@@ -24,7 +24,7 @@ Handy URL switches (for testing / parents):
 |---|---|
 | `/?today=2026-12-25` | Pretend today is that date (tests unlocking) |
 | `/?unlock=all` | Unlock every day (preview) |
-| `/#/parent` | Parent summary |
+| `/#/parent` | Parent summary (PIN required) |
 | `/#/ws/2026-12-21/math` | Direct link to one worksheet |
 
 Check the content any time with `node tools/audit.js` (builds all 60 worksheets and verifies codes, answers, reteach text, duplicates, and the share of questions from high-weight standards).
@@ -114,6 +114,7 @@ js/engine.js            builds all worksheets deterministically from banks + wei
 js/app.js               UI: day picker, worksheet player, parent summary
 data/config.json        first name for the greeting, break dates, subjects, seed
 data/weights.json       per-standard / per-domain weights (edit me)
+data/parent-gate.json   salted SHA-256 hash for the parent-page PIN (no plain PIN)
 data/standards.json     standard code -> short title / domain / subject
 tools/audit.js          content audit (node)       tools/e2e-grade-all.js  browser test (optional)
 STANDARDS.md            full standards + weights table
@@ -124,5 +125,5 @@ netlify.toml _headers robots.txt .nojekyll         host-ready config
 
 * Teacher/parent review of the content (reading levels, wording, answer keys) and confirmation of the Brevard calendar from brevardschools.org.
 * More Science / Social Studies questions to remove the late-break repeats; Science/SS weights once those subjects have data.
-* Optional: PIN on the parent page, saving progress to a free cloud database so it syncs across devices, printable PDF worksheets, a "gap standards" review day, more passage-based items, audio read-aloud.
+* Optional: saving progress to a free cloud database so it syncs across devices, printable PDF worksheets, a "gap standards" review day, more passage-based items, audio read-aloud.
 * Accessibility pass (screen reader labels on the coordinate-plane SVG are minimal).

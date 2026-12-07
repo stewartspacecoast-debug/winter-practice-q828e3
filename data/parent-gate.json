@@ -1,0 +1,6 @@
+{
+ "algo": "SHA-256",
+ "salt": "07a3ceed688d262185dc34dfd0868114",
+ "hash": "71b116cab13aebd41b17a75ff2d9a6cc9afe6ea42418050825a49d2abac52809",
+ "note": "Salted SHA-256 of the parent-page PIN. The plain PIN is not stored in this repository."
+}

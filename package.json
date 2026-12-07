@@ -1,0 +1,10 @@
+{
+  "name": "winter-worksheets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static winter-break worksheet site for grade 5 Florida B.E.S.T. / NGSSS practice (no build step, no dependencies).",
+  "scripts": {
+    "serve": "python3 -m http.server 8765",
+    "audit": "node tools/audit.js"
+  }
+}

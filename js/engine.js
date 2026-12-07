@@ -1,0 +1,150 @@
+/* engine.js - builds the whole break's worksheets deterministically from the banks + weights.json.
+   Same config/weights/seed => same worksheets, every time, on every device. Runs in browser and Node. */
+(function () {
+  const WW = globalThis.WW;
+
+  function dateRange(startStr, endStr) {
+    const out = []; const [sy, sm, sd] = startStr.split('-').map(Number); const [ey, em, ed] = endStr.split('-').map(Number);
+    const d = new Date(Date.UTC(sy, sm - 1, sd)); const end = Date.UTC(ey, em - 1, ed);
+    while (d.getTime() <= end) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+    return out;
+  }
+
+  function createEngine(config, weights, standards) {
+    const days = dateRange(config.breakStart, config.breakEnd);
+    const stdW = weights.standards || {}; const domW = weights.domains || {};
+    const domainKeys = Object.keys(domW).sort((a, b) => b.length - a.length);
+    function weightOf(code) {
+      const base = stdW[code] != null ? Number(stdW[code]) : 1;
+      const dk = domainKeys.find((k) => code.startsWith(k + '.'));
+      return base * (dk ? Number(domW[dk]) : 1);
+    }
+    const balance = weights.balance !== false;
+
+    // ----- item factories -----
+    function finish(subject, raw, id, extra) {
+      const it = Object.assign({}, raw, extra || {}, { id, subject });
+      if (it.stim && /\?\s*$/.test(it.stim) && !it.stim.includes('\n') && it.stim.length < 120) delete it.stim; // stim just repeats the question
+      if (it.type === 'mc') it.choices = WW.rng(config.seed + '|choices|' + id).shuffle(it.choices);
+      return it;
+    }
+    function makeMath(code, genIdx, seedStr, id) {
+      const gens = WW.mathGens[code];
+      const raw = gens[genIdx % gens.length](WW.rng(seedStr));
+      const it = finish('math', raw, id || code + '#' + WW.hashStr(seedStr).toString(36), { code, genIdx });
+      return it;
+    }
+    // exposed so the UI can offer "try a new one like it" after a miss
+    function regenMath(item, attemptNo) {
+      const seedStr = config.seed + '|retry|' + item.id + '|' + attemptNo;
+      return makeMath(item.code, item.genIdx, seedStr, item.code + '#r' + WW.hashStr(seedStr).toString(36));
+    }
+
+    // bank index: code -> [items]
+    const bankIndex = {};
+    function addBank(subject, list) { list.forEach((raw) => { (bankIndex[subject + '|' + raw.code] = bankIndex[subject + '|' + raw.code] || []).push(raw); }); }
+    addBank('science', WW.banks.science); addBank('ss', WW.banks.ss); addBank('ela', WW.banks.ela.items);
+    const bankId = (subject, raw) => subject + '-' + WW.hashStr(raw.prompt + '|' + raw.answer + '|' + (raw.stim || '')).toString(36);
+
+    function codesFor(subject) {
+      if (subject === 'math') return Object.keys(WW.mathGens);
+      return Object.keys(bankIndex).filter((k) => k.startsWith(subject + '|')).map((k) => k.split('|')[1]);
+    }
+
+    // weighted choice of `n` distinct codes. usedCount spreads coverage over the break.
+    function pickCodes(pool, n, usedCount, rand, already) {
+      const chosen = []; let cands = pool.slice();
+      while (chosen.length < n && cands.length) {
+        const ws = cands.map((c) => { const w = weightOf(c); return w <= 0 ? 0 : balance ? w / Math.pow(1 + (usedCount[c] || 0), 2) : w; });
+        const total = ws.reduce((a, b) => a + b, 0); if (total <= 0) break;
+        let r = rand() * total, idx = 0; for (; idx < ws.length; idx++) { r -= ws[idx]; if (r <= 0) break; }
+        idx = Math.min(idx, cands.length - 1);
+        chosen.push(cands[idx]); cands.splice(idx, 1);
+      }
+      return chosen;
+    }
+    function splitHigh(codes, share, thresh) {
+      return { high: codes.filter((c) => weightOf(c) >= thresh), rest: codes.filter((c) => weightOf(c) < thresh) };
+    }
+    // choose n codes honoring highShare
+    function chooseWithShare(subject, codes, n, usedCount, rand, subjCfg) {
+      const share = subjCfg.highShare || 0; const { high, rest } = splitHigh(codes, share, subjCfg.highThreshold || 3);
+      if (!share || !high.length || !rest.length) return pickCodes(codes, n, usedCount, rand);
+      const nHigh = Math.min(high.length, Math.round(share * n));
+      const a = pickCodes(high, nHigh, usedCount, rand);
+      const b = pickCodes(rest, n - a.length, usedCount, rand);
+      let out = a.concat(b);
+      if (out.length < n) out = out.concat(pickCodes(codes.filter((c) => !out.includes(c)), n - out.length, usedCount, rand));
+      return out;
+    }
+
+    // ----- build the whole break -----
+    const worksheets = {}; const stats = {};
+    config.subjects.forEach((s) => {
+      const subject = s.id; const sc = weights.subjects[subject] || { questions: 8 };
+      const codes = codesFor(subject).filter((c) => weightOf(c) > 0);
+      const usedCount = {}; const usedIds = new Set(); const usedPrompts = new Set(); const reuse = {};
+      const setPool = subject === 'ela' ? WW.banks.ela.sets.slice() : null; let setsLeft = setPool ? setPool.slice() : null;
+      stats[subject] = { reused: 0, total: 0 };
+
+      days.forEach((date, di) => {
+        const rand = WW.rng(`${config.seed}|${subject}|${date}`);
+        let items = []; let passage = null; const N = sc.questions || 8;
+
+        let nStandalone = N;
+        if (subject === 'ela') {
+          if (!setsLeft.length) setsLeft = setPool.slice();
+          const sw = setsLeft.map((st) => st.qs.reduce((a, q) => a + weightOf(q.code), 0) / st.qs.length);
+          const tot = sw.reduce((a, b) => a + b, 0); let r = rand() * tot, k = 0; for (; k < sw.length; k++) { r -= sw[k]; if (r <= 0) break; }
+          const st = setsLeft.splice(Math.min(k, setsLeft.length - 1), 1)[0];
+          const take = Math.min(sc.setQuestions || 4, st.qs.length);
+          passage = { id: st.id, title: st.title, genre: st.genre, text: st.text };
+          st.qs.slice(0, take).forEach((q, qi) => { items.push(finish('ela', q, 'ela-' + st.id + '-' + qi, { passageId: st.id })); usedCount[q.code] = (usedCount[q.code] || 0) + 1; });
+          nStandalone = N - take;
+        }
+
+        // prefer standards that still have an unused question (so repeats only happen once a bank runs dry)
+        let pool = codes;
+        if (subject !== 'math') {
+          const fresh = codes.filter((c) => bankIndex[subject + '|' + c].some((raw) => !usedIds.has(bankId(subject, raw))));
+          if (fresh.length >= nStandalone) pool = fresh;
+        }
+        let chosen = chooseWithShare(subject, pool, nStandalone, usedCount, rand, sc);
+        if (chosen.length < nStandalone) chosen = chosen.concat(pickCodes(codes.filter((c) => !chosen.includes(c)), nStandalone - chosen.length, usedCount, rand));
+        chosen.forEach((code, qi) => {
+          usedCount[code] = (usedCount[code] || 0) + 1;
+          if (subject === 'math') {
+            const gens = WW.mathGens[code]; let it = null;
+            for (let tries = 0; tries < 30; tries++) {
+              const gi = Math.floor(rand() * gens.length); const seedStr = `${config.seed}|${date}|${code}|${qi}|${tries}`;
+              it = makeMath(code, gi, seedStr, code + '#' + date + '-' + qi);
+              if (!usedPrompts.has(it.prompt)) break;
+            }
+            usedPrompts.add(it.prompt); items.push(it);
+          } else {
+            const list = bankIndex[subject + '|' + code];
+            let fresh = list.filter((raw) => !usedIds.has(bankId(subject, raw)));
+            let raw;
+            if (fresh.length) raw = fresh[Math.floor(rand() * fresh.length)];
+            else { // bank exhausted for this standard: reuse the least-used item
+              const sorted = list.slice().sort((a, b) => (reuse[bankId(subject, a)] || 0) - (reuse[bankId(subject, b)] || 0));
+              raw = sorted[0]; stats[subject].reused++;
+            }
+            const id = bankId(subject, raw); usedIds.add(id); reuse[id] = (reuse[id] || 0) + 1;
+            items.push(finish(subject, raw, id));
+          }
+        });
+        stats[subject].total += items.length;
+        // order: ELA passage questions stay first; everything else shuffled; keep set questions grouped
+        const grouped = items.filter((i) => i.passageId); const others = rand.shuffle(items.filter((i) => !i.passageId));
+        items = grouped.concat(others);
+        worksheets[date + '|' + subject] = { key: date + '|' + subject, date, subject, dayIndex: di, passage, items };
+      });
+    });
+
+    return { config, weights, standards, days, worksheets, stats, weightOf, regenMath, subjects: config.subjects, subjectById: (id) => config.subjects.find((x) => x.id === id) };
+  }
+
+  WW.createEngine = createEngine;
+  WW.dateRange = dateRange;
+})();

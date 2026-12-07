@@ -1,0 +1,44 @@
+{
+ "studentName": "Ethan",
+ "grade": 5,
+ "district": "Brevard Public Schools (Florida)",
+ "breakStart": "2026-12-21",
+ "breakEnd": "2027-01-04",
+ "breakNote": "Brevard Public Schools 2026-27 winter break: Mon Dec 21, 2026 through Mon Jan 4, 2027 (students return Tue Jan 5, 2027).",
+ "subjects": [
+  {
+   "id": "math",
+   "name": "Math",
+   "icon": "➗",
+   "color": "#2563eb",
+   "standardsLabel": "Florida B.E.S.T. Math (MA.5)"
+  },
+  {
+   "id": "ela",
+   "name": "Reading / ELA",
+   "icon": "📖",
+   "color": "#7c3aed",
+   "standardsLabel": "Florida B.E.S.T. ELA (ELA.5)"
+  },
+  {
+   "id": "science",
+   "name": "Science",
+   "icon": "🔬",
+   "color": "#16a34a",
+   "standardsLabel": "NGSSS Science (SC.5)"
+  },
+  {
+   "id": "ss",
+   "name": "Social Studies",
+   "icon": "🗺️",
+   "color": "#ea580c",
+   "standardsLabel": "Social Studies (SS.5)"
+  }
+ ],
+ "maxAttemptsBeforeReveal": 2,
+ "seed": "winter-break-2026",
+ "_notes": {
+  "maxAttemptsBeforeReveal": "After this many wrong tries on one question, a 'Got it, move on' button appears so a stuck question never blocks finishing the worksheet.",
+  "seed": "Changing the seed re-draws every worksheet (do not change mid-break)."
+ }
+}

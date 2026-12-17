@@ -550,20 +550,20 @@
         `**Answer:** ${e} inches. Check: ${p} × ${e} = ${tot}.`],
       reteachSvg: ladder([`${ft} ft ${inch} in`, ['× 12', `the ${ft} feet → inches`], `${ft * 12} in + ${inch} in`, [`+ ${inch}`, 'add the extra inches'], `${tot} in`, [`÷ ${p}`, `${p} equal pieces`], `${e} in each`], 'Change to inches, then share') };
   });
-  // Customary capacity: gallons -> fluid ounces, then serving cups (interpret the remainder).
+  // Customary capacity: gallons -> fluid ounces, then small bottles (interpret the remainder).
   add5('MA.5.M.1.1', (r) => {
     const gal = r.int(2, 5), sv = r.pick([6, 10, 12, 5]), qt = gal * 4, pt = qt * 2, mc8 = pt * 2, oz = mc8 * 8, full = Math.floor(oz / sv), left = oz - full * sv; const who = nm(r);
-    return { type: 'num', answer: full, prompt: `${who}'s cooler holds ${gal} gallons of lemonade. ${who} pours it into small serving cups that each hold ${sv} fluid ounces. How many serving cups can ${who} fill completely?\n(1 gallon = 4 quarts, 1 quart = 2 pints, 1 pint = 2 measuring cups, 1 measuring cup = 8 fluid ounces)`,
-      reteach: [`**Two different "cups"!** A measuring cup is a unit that always holds 8 fluid ounces. A serving cup is just the small drinking cup in this story, and it holds ${sv} fluid ounces. The serving cups are measured in fluid ounces, so we change the gallons into fluid ounces first — one unit at a time.`,
+    return { type: 'num', answer: full, prompt: `${who}'s cooler holds ${gal} gallons of lemonade. ${who} pours it into small bottles that each hold ${sv} fluid ounces. How many bottles can ${who} fill completely?\n(1 gallon = 4 quarts, 1 quart = 2 pints, 1 pint = 2 cups, 1 cup = 8 fluid ounces)`,
+      reteach: [`**The plan:** the bottles are measured in fluid ounces, but the cooler is measured in gallons. Change the gallons into fluid ounces first — one unit at a time.`,
         `**Step 1: Gallons to quarts.** 1 gallon = 4 quarts. Bigger unit → smaller unit means multiply: ${gal} × 4 = ${qt} quarts.`,
         `**Step 2: Quarts to pints.** 1 quart = 2 pints: ${qt} × 2 = ${pt} pints.`,
-        `**Step 3: Pints to measuring cups.** 1 pint = 2 measuring cups: ${pt} × 2 = ${mc8} measuring cups.`,
-        `**Step 4: Measuring cups to fluid ounces.** 1 measuring cup = 8 fluid ounces: ${mc8} × 8 = ${oz} fluid ounces of lemonade.`,
-        `**Step 5: Fill the serving cups.** Each serving cup takes ${sv} fluid ounces, so divide: ${oz} ÷ ${sv} = ${full} remainder ${left}.`,
-        left ? `**Step 6: What does the remainder mean?** ${who} can fill ${full} serving cups all the way, and ${left} fluid ounce${left > 1 ? 's' : ''} of lemonade ${left > 1 ? 'are' : 'is'} left over. That is not enough to fill one more ${sv}-ounce serving cup, so it doesn't count as a full cup.` : `**Step 6: Check for leftovers.** There is no remainder, so every drop fits exactly into ${full} serving cups.`,
-        `**Answer:** ${full} serving cups.`],
-      reteachSvg: ladder([`${gal} gallons`, ['× 4', '1 gallon = 4 quarts'], `${qt} quarts`, ['× 2', '1 quart = 2 pints'], `${pt} pints`, ['× 2', '1 pint = 2 measuring cups'], `${mc8} measuring cups`, ['× 8', '1 measuring cup = 8 fl oz'], `${oz} fl oz`], 'Step by step: gallons → fluid ounces')
-        + groups({ q: full, sizeTxt: `${sv} fl oz`, remTxt: left ? `${left} fl oz` : '', groupCap: `${full} full serving cups (${full} × ${sv} = ${full * sv} fl oz)`, remCap: left ? `${left} fl oz left over — not enough for another serving cup` : '', title: `${oz} fl oz poured into ${sv}-ounce serving cups` }) };
+        `**Step 3: Pints to cups.** 1 pint = 2 cups: ${pt} × 2 = ${mc8} cups.`,
+        `**Step 4: Cups to fluid ounces.** 1 cup = 8 fluid ounces: ${mc8} × 8 = ${oz} fluid ounces of lemonade.`,
+        `**Step 5: Fill the bottles.** Each bottle holds ${sv} fluid ounces, so divide: ${oz} ÷ ${sv} = ${full} remainder ${left}.`,
+        left ? `**Step 6: What does the remainder mean?** ${who} can fill ${full} bottles all the way, and ${left} fluid ounce${left > 1 ? 's' : ''} of lemonade ${left > 1 ? 'are' : 'is'} left over. That is not enough to fill one more ${sv}-ounce bottle, so it doesn't count as a full bottle.` : `**Step 6: Check for leftovers.** There is no remainder, so every drop fits exactly into ${full} bottles.`,
+        `**Answer:** ${full} bottles.`],
+      reteachSvg: ladder([`${gal} gallons`, ['× 4', '1 gallon = 4 quarts'], `${qt} quarts`, ['× 2', '1 quart = 2 pints'], `${pt} pints`, ['× 2', '1 pint = 2 cups'], `${mc8} cups`, ['× 8', '1 cup = 8 fl oz'], `${oz} fl oz`], 'Step by step: gallons → fluid ounces')
+        + groups({ q: full, sizeTxt: `${sv} fl oz`, remTxt: left ? `${left} fl oz` : '', groupCap: `${full} full bottles (${full} × ${sv} = ${full * sv} fl oz)`, remCap: left ? `${left} fl oz left over — not enough for another bottle` : '', title: `${oz} fl oz poured into ${sv}-ounce bottles` }) };
   });
   // Metric mass: kilograms -> grams, then equal bags (interpret the remainder).
   add5('MA.5.M.1.1', (r) => {

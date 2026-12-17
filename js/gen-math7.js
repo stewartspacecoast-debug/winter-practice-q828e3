@@ -122,17 +122,17 @@
   add('MA.7.NSO.2.3', (r) => {
     const t0 = r.int(-4, 12), rate = r.pick([1.5, 2, 2.5, 3, 3.5]), h = r.int(3, 6), ans = r1(t0 - rate * h);
     return { type: 'num', answer: trim(ans), prompt: `At midnight the temperature in a mountain town was ${neg(t0)}°F. It dropped ${rate}°F every hour for ${h} hours. What was the temperature then?`,
-      reteach: [`Total change = ${h} × (−${rate}) = −${trim(rate * h)}°F.`, `New temperature = ${neg(t0)} + (−${trim(rate * h)}).`, `= ${neg(trim(ans))}°F.`] };
+      reteach: [`**Picture a thermometer:** dropping means moving DOWN, so each hour adds a negative change.`, `**Step 1: Total drop.** ${trim(rate)}° each hour for ${h} hours: ${h} × ${trim(rate)} = ${trim(rate * h)}°, so the change is −${trim(rate * h)}°F.`, `**Step 2: Start + change.** ${neg(t0)} + (−${trim(rate * h)}) = ${neg(trim(ans))}. ${ans < 0 ? 'The temperature went below zero.' : ''}`, `**Answer:** ${neg(trim(ans))}°F.`] };
   });
   add('MA.7.NSO.2.3', (r) => {
     const start = -r.int(20, 60) * 5, up = r.int(4, 12) * 5, down = r.int(2, 9) * 5, ans = start + up - down;
-    return { type: 'num', answer: ans, prompt: `A diver off the Florida Keys is at ${neg(start)} feet (below sea level). She rises ${up} feet, then descends ${down} feet. What is her new elevation in feet?`,
-      reteach: ['Below sea level is negative; rising is +, descending is −.', `${neg(start)} + ${up} − ${down}`, `= ${neg(start + up)} − ${down} = ${neg(ans)} feet.`] };
+    return { type: 'num', answer: ans, prompt: `A diver off the Florida Keys is at ${neg(start)} feet (below sea level). The diver rises ${up} feet, then descends ${down} feet. What is the diver's new elevation in feet?`,
+      reteach: ['**Picture a vertical number line** with sea level at 0. Below sea level is negative. Rising moves UP (add); descending moves DOWN (subtract).', `**Step 1: Rise ${up} feet.** ${neg(start)} + ${up} = ${neg(start + up)} feet.`, `**Step 2: Descend ${down} feet.** ${neg(start + up)} − ${down} = ${neg(ans)} feet.`, `**Answer:** ${neg(ans)} feet (still below sea level).`] };
   });
   add('MA.7.NSO.2.3', (r) => {
     const n = nm(r), bal = r.int(20, 80), c = r.pick([12.5, 18.75, 22.4, 9.6]), k = r.int(3, 5), dep = r.int(15, 40), ans = r2(bal - c * k + dep);
     return { type: 'num', answer: ans.toFixed(2), accept: [trim(ans)], prompt: `${n} has $${bal} in an account. ${n} buys ${k} game passes at $${c.toFixed(2)} each and then deposits $${dep}. What is the new balance in dollars? (A negative answer means the account is overdrawn.)`,
-      reteach: [`Cost of passes: ${k} × $${c.toFixed(2)} = $${r2(c * k).toFixed(2)}.`, `${bal} − ${r2(c * k).toFixed(2)} = ${r2(bal - c * k).toFixed(2)}.`, `${r2(bal - c * k).toFixed(2)} + ${dep} = ${ans.toFixed(2)}.`] };
+      reteach: [`**Money in is positive, money out is negative.** Buying passes takes money out; a deposit puts money in.`, `**Step 1: Cost of the passes.** ${k} × $${c.toFixed(2)} = $${r2(c * k).toFixed(2)}.`, `**Step 2: Take it out of the account.** $${bal}.00 − $${r2(c * k).toFixed(2)} = ${(bal - c * k < 0 ? '−$' : '$') + Math.abs(r2(bal - c * k)).toFixed(2)}${r2(bal - c * k) < 0 ? ' (spending more than you have makes the balance negative)' : ''}.`, `**Step 3: Add the deposit.** ${(bal - c * k < 0 ? '−$' : '$') + Math.abs(r2(bal - c * k)).toFixed(2)} + $${dep}.00 = ${(ans < 0 ? '−$' : '$') + Math.abs(ans).toFixed(2)}.`, `**Answer:** ${ans < 0 ? '−$' + Math.abs(ans).toFixed(2) + ' (overdrawn)' : '$' + ans.toFixed(2)}.`] };
   });
 
   // ===================== AR =====================
@@ -171,7 +171,7 @@
   add('MA.7.AR.2.1', (r) => {
     const n = nm(r), fee = r.int(5, 20), per = r.pick([2, 3, 4, 5, 6]), max = fee + per * r.int(4, 12) + r.int(0, per - 1), ans = Math.floor((max - fee) / per);
     return { type: 'num', answer: ans, prompt: `${n} has at most $${max} to spend at a trampoline park. Entry is $${fee} and each extra 15-minute session costs $${per}. Write and solve ${fee} + ${per}s ≤ ${max}. What is the greatest whole number of sessions ${n} can buy?`,
-      reteach: [`Subtract ${fee}: ${per}s ≤ ${max - fee}.`, `Divide by ${per}: s ≤ ${trim((max - fee) / per)}.`, `Sessions must be whole numbers, so the greatest is ${ans}.`] };
+      reteach: [`**What the inequality says:** the $${fee} entry plus $${per} for each session must be $${max} or less.`, `**Step 1: Pay the entry first.** Subtract ${fee} from both sides: ${per}s ≤ ${max - fee}. That's the money left for sessions.`, `**Step 2: How many $${per} sessions fit?** Divide both sides by ${per}: s ≤ ${trim((max - fee) / per)}.`, `**Step 3: Think about the story.** You can only buy whole sessions, so the greatest whole number that is not more than ${trim((max - fee) / per)} is ${ans}. Check: ${fee} + ${per} × ${ans} = ${fee + per * ans} ≤ ${max} ✓. **Answer:** ${ans} sessions.`] };
   });
   add('MA.7.AR.2.2', (r) => {
     const a = r.pick([2, 3, 4, 5, 6, 7, 8, -2, -3, -4, -5, -6]), x = r.int(-10, 12), b = nz(r, -15, 15), c = a * x + b;
@@ -181,12 +181,12 @@
   add('MA.7.AR.2.2', (r) => {
     const p = r.int(2, 6), q = nz(r, -7, 7), x = r.int(-6, 9), c = p * (x + q);
     return { type: 'num', answer: x, prompt: `Solve for x: ${p}(x ${q < 0 ? '− ' + -q : '+ ' + q}) = ${neg(c)}`,
-      reteach: [`Divide both sides by ${p}: x ${q < 0 ? '− ' + -q : '+ ' + q} = ${neg(c / p)}.`, `${q < 0 ? 'Add ' + -q : 'Subtract ' + q} on both sides: x = ${neg(x)}.`] };
+      reteach: [`**What happened to x?** First ${q < 0 ? -q + ' was subtracted' : q + ' was added'} inside the parentheses, then the result was multiplied by ${p}. Undo those steps in reverse order.`, `**Step 1: Undo × ${p}.** Divide both sides by ${p}: x ${q < 0 ? '− ' + -q : '+ ' + q} = ${neg(c)} ÷ ${p} = ${neg(c / p)}.`, `**Step 2: Undo the ${q < 0 ? 'subtraction' : 'addition'}.** ${q < 0 ? 'Add ' + -q + ' to' : 'Subtract ' + q + ' from'} both sides: x = ${neg(x)}.`, `**Check:** ${p} × (${neg(x)} ${q < 0 ? '− ' + -q : '+ ' + q}) = ${p} × ${par(x + q)} = ${neg(c)} ✓. **Answer:** x = ${neg(x)}.`] };
   });
   add('MA.7.AR.2.2', (r) => {
     const d = r.pick([2, 3, 4, 5]), x = d * r.int(-4, 6), b = r.int(-9, 9), c = x / d + b;
     return { type: 'num', answer: x, prompt: `Solve for x: (1/${d})x ${b < 0 ? '− ' + -b : '+ ' + b} = ${neg(c)}`,
-      reteach: [`${b < 0 ? 'Add ' + -b : 'Subtract ' + b} on both sides: (1/${d})x = ${neg(c - b)}.`, `Multiply both sides by ${d}: x = ${neg(x)}.`] };
+      reteach: [`**What happened to x?** It was divided by ${d} (that's what (1/${d})x means), then ${b < 0 ? -b + ' was subtracted' : b + ' was added'}. Undo in reverse order.`, `**Step 1: Undo the ${b < 0 ? 'subtraction' : 'addition'}.** ${b < 0 ? 'Add ' + -b + ' to' : 'Subtract ' + b + ' from'} both sides: (1/${d})x = ${neg(c - b)}.`, `**Step 2: Undo dividing by ${d}.** Multiply both sides by ${d}: x = ${neg(c - b)} × ${d} = ${neg(x)}.`, `**Answer:** x = ${neg(x)}.`] };
   });
 
   add('MA.7.AR.3.1', (r) => {
@@ -202,7 +202,7 @@
   add('MA.7.AR.3.1', (r) => {
     const P = r.int(4, 30) * 100, rate = r.pick([2, 3, 4, 5, 6]), t = r.int(2, 5), I = P * rate / 100 * t;
     return { type: 'num', answer: I, prompt: `${nm(r)} puts $${commas(P)} in a savings account that earns ${rate}% simple interest per year. How much interest is earned after ${t} years? Use I = Prt.`,
-      reteach: [`P = ${P}, r = ${rate}% = ${trim(rate / 100)}, t = ${t}.`, `I = ${P} × ${trim(rate / 100)} × ${t}.`, `I = $${commas(I)}.`] };
+      reteach: [`**What I = Prt means:** Interest = Principal (the money put in) × rate (as a decimal) × time (in years).`, `**Step 1: Change the rate to a decimal.** ${rate}% means ${rate} out of 100, so r = ${trim(rate / 100)}.`, `**Step 2: Interest for ONE year.** ${commas(P)} × ${trim(rate / 100)} = $${commas(P * rate / 100)}.`, `**Step 3: For ${t} years.** Simple interest is the same every year: $${commas(P * rate / 100)} × ${t} = $${commas(I)}.`, `**Answer:** $${commas(I)}.`] };
   });
   add('MA.7.AR.3.1', (r) => {
     const bill = r.int(24, 90), tip = r.pick([15, 18, 20]), ans = r2(bill * (1 + tip / 100));
@@ -249,7 +249,7 @@
   add('MA.7.AR.4.2', (r) => {
     const n = nm(r), price = r.pick([1.25, 2.5, 0.75, 3.2, 4.5]), q = r.int(3, 9);
     return { type: 'num', answer: trim(price), prompt: `${n} paid $${(price * q).toFixed(2)} for ${q} pounds of oranges. What is the constant of proportionality (dollars per pound)?`,
-      reteach: ['Constant of proportionality = total ÷ quantity.', `$${(price * q).toFixed(2)} ÷ ${q} = $${price.toFixed(2)} per pound.`] };
+      reteach: [`**What the constant of proportionality means here:** the price of exactly 1 pound. Every pound costs the same, so the total cost = (price per pound) × (pounds).`, `**Step 1: Share the cost equally over the pounds.** $${(price * q).toFixed(2)} ÷ ${q} pounds.`, `**Step 2: Divide.** $${(price * q).toFixed(2)} ÷ ${q} = $${price.toFixed(2)}. Check: ${q} × $${price.toFixed(2)} = $${(price * q).toFixed(2)} ✓.`, `**Answer:** $${price.toFixed(2)} per pound (type ${trim(price)}).`] };
   });
   add('MA.7.AR.4.3', (r) => {
     const k = r.int(8, 20), ctx = r.pick([['d', 'h', 'dollars earned', 'hours worked', 'dollars earned per hour'], ['m', 't', 'miles biked', 'hours', 'miles biked per hour'], ['c', 'p', 'calories', 'servings', 'calories per serving']]);
@@ -264,8 +264,8 @@
   });
   add('MA.7.AR.4.5', (r) => {
     const cups = r.pick([2, 3, 1.5, 2.5]), doz = r.pick([2, 3, 4]), want = doz * r.int(2, 5) + r.pick([0, doz / 2]), ans = r2(cups / doz * want);
-    return { type: 'num', answer: trim(ans), prompt: `A cookie recipe uses ${cups} cups of flour for ${doz} dozen cookies. How many cups of flour are needed for ${trim(want)} dozen cookies?`,
-      reteach: [`Unit rate: ${cups} ÷ ${doz} = ${trim(r2(cups / doz))} cups per dozen (or set up ${cups}/${doz} = x/${trim(want)}).`, `${trim(r2(cups / doz))} × ${trim(want)} = ${trim(ans)}.`, `${trim(ans)} cups of flour.`] };
+    return { type: 'num', answer: trim(ans), prompt: `A cookie recipe uses ${cups} measuring cups of flour for ${doz} dozen cookies. How many measuring cups of flour are needed for ${trim(want)} dozen cookies?`,
+      reteach: [`**Think in batches.** One batch of the recipe makes ${doz} dozen cookies and uses ${cups} measuring cups of flour.`, `**Step 1: How many batches?** ${trim(want)} dozen ÷ ${doz} dozen per batch = ${trim(want / doz)} batches.`, `**Step 2: Flour for that many batches.** ${trim(want / doz)} × ${cups} = ${trim(ans)} measuring cups.`, `**Answer:** ${trim(ans)} measuring cups. (Another way: set up the proportion ${cups}/${doz} = x/${trim(want)}.)`] };
   });
   add('MA.7.AR.4.5', (r) => {
     const mpg = r.pick([24, 28, 30, 32, 35]), miles = r.pick([168, 210, 196, 240, 315, 280]), g = r2(miles / mpg), price = r.pick([3.1, 3.25, 3.4]), cost = r2(g * price);
@@ -298,7 +298,7 @@
   add('MA.7.GR.1.3', (r) => {
     const useD = r.int(0, 1) === 1, v = r.int(3, 20), d = useD ? v : 2 * v, C = r1(3.14 * d);
     return { type: 'num', answer: trim(C), tol: 0.2, prompt: `A circular ${r.pick(['pool', 'garden', 'table', 'clock'])} has a ${useD ? 'diameter' : 'radius'} of ${v} feet. Find its circumference. Use 3.14 for π and round to the nearest tenth.`,
-      reteach: ['Circumference C = π × diameter (or 2 × π × radius).', useD ? `d = ${d}.` : `d = 2 × ${v} = ${d}.`, `C = 3.14 × ${d} = ${trim(r2(3.14 * d))} ≈ ${trim(C)} ft.`] };
+      reteach: ['**What circumference means:** the distance all the way around a circle. It is always a little more than 3 times the distance across (the diameter): C = π × diameter.', useD ? `**Step 1: Find the diameter.** It is given: d = ${d} ft.` : `**Step 1: Find the diameter.** The radius goes from the center to the edge; the diameter goes all the way across, so it is 2 radii: d = 2 × ${v} = ${d} ft.`, `**Step 2: Multiply by π.** C = 3.14 × ${d} = ${trim(r2(3.14 * d))} ft.`, `**Step 3: Round to the nearest tenth.** ${trim(r2(3.14 * d))} ≈ ${trim(C)}. **Answer:** ${trim(C)} ft.`] };
   });
   add('MA.7.GR.1.3', (r) => {
     const d = r.pick([20, 24, 26, 28]), rev = r.int(10, 50), dist = r1(3.14 * d * rev);
@@ -364,7 +364,7 @@
     const d = Array.from({ length: 5 }, () => r.int(2, 20)), s = d.reduce((a, b) => a + b, 0), k = r.int(0, 4); d[k] += (5 - (s % 5)) % 5;
     const mean = d.reduce((a, b) => a + b, 0) / 5;
     return { type: 'num', answer: mean, prompt: `${nm(r)} recorded the number of minutes spent reading each day: ${d.join(', ')}. What is the mean?`,
-      reteach: [`Add the values: ${d.join(' + ')} = ${mean * 5}.`, `Divide by how many values (5): ${mean * 5} ÷ 5 = ${mean}.`] };
+      reteach: [`**What the mean is:** the "fair share" — if all the minutes were pooled and shared evenly over the 5 days, how many would each day get?`, `**Step 1: Pool them (add).** ${d.join(' + ')} = ${mean * 5} minutes.`, `**Step 2: Share evenly (divide by the number of days, 5).** ${mean * 5} ÷ 5 = ${mean}.`, `**Answer:** ${mean} minutes.`] };
   });
   add('MA.7.DP.1.2', (r) => {
     const a = r.int(70, 82), b = a + r.int(2, 8), ra = r.int(8, 15), rb = ra + r.int(6, 15);

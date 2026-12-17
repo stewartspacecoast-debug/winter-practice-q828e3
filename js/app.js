@@ -223,7 +223,7 @@
   // Everything else: a concept mini-lesson that never states the answer, ending with a "look back" prompt.
   const isMathItem = (it) => it.genIdx != null || it.subject === 'math';
   const reteachHtml = (it) => isMathItem(it)
-    ? `<div class="reteach"><h4>💡 How to do it (worked example)</h4><ol>${it.reteach.map((t) => `<li>${fmt(t)}</li>`).join('')}</ol><p class="small muted retryhint">Next you'll get a brand-new problem with different numbers, so use these steps, not this answer.</p></div>`
+    ? `<div class="reteach"><h4>💡 How to do it (worked example)</h4>${it.reteachSvg ? `<div class="rsvg-wrap"><div class="small muted rsvg-cap">👀 Picture it</div>${it.reteachSvg}</div>` : ''}<ol class="steps${it.reteach.some((t) => /^\*\*(Step \d|The plan|Picture|Think|What|Which|Two different|Break|Solve)/.test(t)) ? ' plain' : ''}">${it.reteach.map((t) => `<li>${fmt(t)}</li>`).join('')}</ol><p class="small muted retryhint">Next you'll get a brand-new problem with different numbers, so use these steps, not this answer.</p></div>`
     : `<div class="reteach lesson"><h4>💡 Think it through</h4>${it.reteach.map((t) => `<p>${fmt(t)}</p>`).join('')}<p class="small muted retryhint">Then try again on your own.${it.type === 'mc' ? ' The choices will be in a new order.' : ''}</p></div>`;
   const missMsg = (it, hint) => `<div class="fb no">Not quite${hint ? ' - ' + esc(hint) : '.'} ${isMathItem(it) ? "Let's walk through how to do a problem like this:" : "Here's a mini-lesson to help you figure it out yourself:"}</div>`;
   // Passage text -> numbered paragraphs. Blank line = new paragraph; "Text 1:", "Passage A", "Headline:" lines become headings;

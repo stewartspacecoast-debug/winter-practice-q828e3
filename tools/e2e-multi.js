@@ -47,12 +47,15 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
       const P = JSON.parse(localStorage.getItem('ww:v2:' + user)).progress[key]; const slot = P.slots[i]; const base = WW_ENGINE.worksheets[key].items[i];
       const it = slot.variant ? WW_ENGINE.regenMath(base, slot.variant) : base;
       const a = it.type === 'num' ? (typeof it.answer === 'object' ? WW.fstr(it.answer) : String(it.answer)) : it.type === 'pair' ? '(' + it.answer.join(', ') + ')' : it.type === 'numlist' ? it.answer.join(', ') : it.answer;
-      return { type: it.type, ans: a, code: it.code, prompt: it.prompt, choices: it.choices, wrongAns: it.type === 'mc' ? it.choices.find((c) => c !== it.answer) : '-98765' };
+      return { type: it.type, ans: a, code: it.code, prompt: it.prompt, choices: it.choices, wrongAns: it.type === 'mc' ? it.choices.find((c) => c !== it.answer) : '-98765', svg: !!it.reteachSvg };
     }, key, i, user);
     let answered = 0;
     for (const [date, sid] of [['2026-12-21', 'math'], ['2026-12-21', 'ss'], ['2026-12-21', 'ela'], ['2026-12-22', 'science']]) {
       const key = date + '|' + sid; await go(`#/ws/${date}/${sid}`); await p.waitForSelector('.q');
       const n = await p.$$eval('.q', (e) => e.length);
+      // math: miss the first two questions that come with a picture reteach (fallback Q2/Q4), so the visual is exercised
+      let miss = [1, 3];
+      if (sid === 'math') { const withSvg = []; for (let j = 0; j < n; j++) if ((await ans(key, j)).svg) withSvg.push(j); if (withSvg.length >= 2) miss = withSvg.slice(0, 2); check(withSvg.length >= 2, `math sheet has items with picture reteaches (${withSvg.length} of ${n})`); }
       for (let i = 0; i < n; i++) {
         let info = await ans(key, i);
         if (i === 0 && sid === 'ela') {
@@ -70,9 +73,15 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
           else { await p.click(`#in${i}`, { clickCount: 3 }); await p.type(`#in${i}`, txt); }
           await p.click(`#q${i} [data-act=check]`);
         };
-        if (i === 1 || i === 3) {
+        if (miss.includes(i)) {
           await answer(info.wrongAns);
-          if (sid === 'math') check(!!(await p.$(`#q${i} .reteach li`)), `math Q${i + 1}: wrong answer shows step-by-step worked example`);
+          if (sid === 'math') {
+            check(!!(await p.$(`#q${i} .reteach li`)), `math Q${i + 1}: wrong answer shows step-by-step worked example`);
+            if (info.svg) {
+              const v = await p.$eval(`#q${i} .reteach`, (x) => { const svgs = [...x.querySelectorAll('.rsvg-wrap svg')]; const b = svgs.map((s) => s.getBoundingClientRect()); return { n: svgs.length, texts: svgs.reduce((a, s) => a + s.querySelectorAll('text').length, 0), bad: /NaN|undefined/.test(svgs.map((s) => s.outerHTML).join('')), w: Math.min(...b.map((r) => r.width)), h: Math.min(...b.map((r) => r.height)), fit: b.every((r) => r.right <= x.getBoundingClientRect().right + 1) }; });
+              check(v.n >= 1 && v.texts > 0 && !v.bad && v.w > 50 && v.h > 30 && v.fit, `math Q${i + 1}: picture reteach (SVG) renders in the reteach panel (${v.n} svg, ${v.texts} labels, ${Math.round(v.w)}x${Math.round(v.h)}px, no NaN/undefined, fits panel)`);
+            }
+          }
           else {
             const rt = await p.$eval(`#q${i} .reteach.lesson`, (x) => ({ txt: [...x.querySelectorAll('p:not(.retryhint)')].map((e) => e.textContent).join(' '), hint: (x.querySelector('.retryhint') || {}).textContent || '', fb: (x.closest('.q').querySelector('.fb') || {}).textContent || '' }));
             const norm = (t) => ' ' + String(t).toLowerCase().replace(/[^a-z0-9% ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
@@ -83,7 +92,7 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
           }
           const btn = await p.$eval(`#q${i} [data-act=retry]`, (x) => x.textContent);
           check(sid === 'math' ? btn === 'Try a new one like it' : btn === 'Try again', `${sid} Q${i + 1}: retry button "${btn}"`);
-          if (i === 1 && sid === 'math' && shotName) { await p.setViewport({ width: 1180, height: 1500 }); await p.evaluate(() => window.scrollTo(0, 0)); await shot(shotName); await p.setViewport({ width: 1180, height: 900 }); }
+          if (i === miss[0] && sid === 'math' && shotName) { await p.setViewport({ width: 1180, height: 1500 }); await p.evaluate(() => window.scrollTo(0, 0)); await shot(shotName); await p.setViewport({ width: 1180, height: 900 }); }
           const orderBefore = info.type === 'mc' ? await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim())) : null;
           const reteachWords = await p.$$eval(`#q${i} .reteach li, #q${i} .reteach.lesson p:not(.retryhint)`, (e) => e.map((x) => x.textContent).join(' ').split(/\s+/).filter(Boolean).length);
           if (sid !== 'math') check(reteachWords >= (sid === 'ela' ? 30 : 40), `${sid} Q${i + 1}: expanded mini-lesson reteach shown (${reteachWords} words)`);
@@ -96,7 +105,7 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
             await go(`#/ws/${date}/${sid}`); await p.waitForSelector('.q');
             const orderReload = await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim()));
             check(JSON.stringify(orderReload) === JSON.stringify(orderAfter), `${sid} Q${i + 1}: reshuffled order kept after reload`);
-            if (i === 3) { // second miss + retry: reshuffles again and differs from the previous retry order
+            if (i === miss[1]) { // second miss + retry: reshuffles again and differs from the previous retry order
               await answer(info.wrongAns); await p.click(`#q${i} [data-act=retry]`);
               const order3 = await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim()));
               check(JSON.stringify(order3) !== JSON.stringify(orderAfter), `${sid} Q${i + 1}: second retry reshuffles again`);
@@ -158,7 +167,14 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
       const sel = `.sample[data-subject="${c.sid}"]`;
       const snap = () => p.$eval(sel, (x) => x.querySelector('.samplehead .muted').textContent + '|' + x.querySelector('.prompt').textContent);
       const seen = [await snap()]; const total = +seen[0].match(/of (\d+)/)[1];
-      for (let i = 0; i < total; i++) { await p.click(`${sel} [data-next-sample]`); await new Promise((r) => setTimeout(r, 30)); seen.push(await snap()); }
+      const svgInfo = () => p.$eval(sel, (x) => { const svgs = [...x.querySelectorAll('.reteach .rsvg-wrap svg')]; return { n: svgs.length, texts: svgs.reduce((a, s) => a + s.querySelectorAll('text').length, 0), bad: /NaN|undefined/.test(svgs.map((s) => s.outerHTML).join('')), w: Math.min(...svgs.map((s) => s.getBoundingClientRect().width)) }; });
+      const pics = [];
+      for (let i = 0; i < total; i++) { if (c.sid === 'math') pics.push(await svgInfo()); await p.click(`${sel} [data-next-sample]`); await new Promise((r) => setTimeout(r, 30)); seen.push(await snap()); }
+      if (c.sid === 'math') {
+        const shown = pics.filter((v) => v.n > 0);
+        check(shown.length > 0 && shown.every((v) => v.texts > 0 && !v.bad && v.w > 50), `${kid} math: Sample Questions & Reteach Preview shows picture reteaches (${shown.length} of ${total} samples have an SVG; all labelled, no NaN/undefined)`);
+        if (shotsDir) { for (let i = 0; i < total && (await svgInfo()).n === 0; i++) await p.click(`${sel} [data-next-sample]`); await p.$eval(sel, (e) => e.scrollIntoView()); await shot(`05-sample-svg-${kid}.png`); }
+      }
       const distinct = new Set(seen.slice(0, total)).size;
       check(seen[total] === seen[0] && distinct === total, `${kid} ${c.sid}: Next sample cycles through ${total} distinct samples and wraps back to the first`);
       if (c.sid === 'ela') { const withP = await p.$eval(sel, (x) => !!x.querySelector('.passage')); check(withP, `${kid} ela: first sample after wrap still shows the passage`); }
@@ -173,6 +189,8 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
   await go('#/preview/keira/2027-01-04/math'); await p.waitForSelector('.q');
   const pv = await p.$$eval('.q', (q) => q.map((x) => !!x.querySelector('.reteach') && x.innerText.includes('Answer:')));
   check(pv.length === 10 && pv.every(Boolean), 'read-only preview of a future Keira math sheet shows 10 answers + reteach');
+  const pvSvg = await p.$$eval('.q .reteach .rsvg-wrap svg', (e) => e.filter((s) => s.querySelector('text') && !/NaN|undefined/.test(s.outerHTML)).length);
+  check(pvSvg > 0, `read-only preview shows picture reteaches too (${pvSvg} SVGs)`);
   await go('#/parent/keira'); await p.waitForSelector('.kids');
   // export (both) -> download blob created without errors
   await p.evaluate(() => { window.__dl = []; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__dl.push(this.download); return; } return o.call(this); }; });

@@ -375,8 +375,8 @@
     const total = a * b + r.int(1, b - 1); const cap = b; const rem = total % cap, q = Math.floor(total / cap);
     const mode = r.int(0, 1); const who = nm(r);
     return mode
-      ? { type: 'num', answer: q + 1, prompt: `A school has ${total} students going on a field trip. Each bus holds ${cap} students. How many buses are needed so that everyone has a seat?`, reteach: [`Divide: ${total} ÷ ${cap} = ${q} remainder ${rem}.`, `The ${rem} extra students still need a seat, so we need one more bus. Round UP.`, `Answer: ${q} + 1 = ${q + 1} buses.`] }
-      : { type: 'num', answer: q, prompt: `${who} has ${total} stickers and puts them into packs of ${cap}. Only full packs can be sold. How many full packs can ${who} make?`, reteach: [`Divide: ${total} ÷ ${cap} = ${q} remainder ${rem}.`, `The remainder (${rem}) is not enough for a full pack, so we ignore it in this problem.`, `Answer: ${q} full packs.`] };
+      ? { type: 'num', answer: q + 1, prompt: `A school has ${total} students going on a field trip. Each bus holds ${cap} students. How many buses are needed so that everyone has a seat?`, reteach: [`**Step 1: Divide to see how many full buses.** ${total} students ÷ ${cap} seats on each bus = ${q} remainder ${rem}.`, `**Step 2: What does the remainder mean?** ${q} buses hold ${q} × ${cap} = ${q * cap} students, so ${rem} student${rem > 1 ? 's are' : ' is'} still waiting with no seat.`, `**Step 3: Nobody can be left behind,** so the ${rem} waiting student${rem > 1 ? 's need' : ' needs'} 1 more bus, even though it won't be full: ${q} + 1 = ${q + 1}.`, `**Answer:** ${q + 1} buses.`] }
+      : { type: 'num', answer: q, prompt: `${who} has ${total} stickers and puts them into packs of ${cap}. Only full packs can be sold. How many full packs can ${who} make?`, reteach: [`**Step 1: Divide to see how many packs.** ${total} stickers ÷ ${cap} in each pack = ${q} remainder ${rem}.`, `**Step 2: What does the remainder mean?** ${q} packs use ${q} × ${cap} = ${q * cap} stickers. The other ${rem} sticker${rem > 1 ? 's are' : ' is'} left over — not enough to make another full pack of ${cap}.`, `**Step 3: Only full packs can be sold,** so the leftover stickers don't make a pack. **Answer:** ${q} full packs.`] };
   });
   add('MA.5.AR.1.1', (r) => {
     const price = r.int(6, 15), n = r.int(3, 8), paid = r.int(4, 9) * 10 + 20;
@@ -387,7 +387,7 @@
     const t = r.int(0, 2); const who = nm(r);
     if (t === 0) {
       const [d1, d2] = unlikePair(r); const n1 = r.int(1, d1 - 1), n2 = r.int(1, d2 - 1); const res = fadd(frac(n1, d1), frac(n2, d2)); const L = lcm(d1, d2);
-      return { type: 'num', answer: res, prompt: `${who} used ${n1}/${d1} cup of flour for cookies and ${n2}/${d2} cup for muffins. How many cups of flour did ${who} use in all?`, reteach: [`"In all" means add: ${n1}/${d1} + ${n2}/${d2}.`, `Common denominator ${L}: ${n1 * L / d1}/${L} + ${n2 * L / d2}/${L} = ${(n1 * L / d1) + (n2 * L / d2)}/${L}.`, `Simplify: ${fstr(res)} cups.`] };
+      return { type: 'num', answer: res, prompt: `${who} used ${n1}/${d1} measuring cup of flour for cookies and ${n2}/${d2} measuring cup for muffins. How many measuring cups of flour did ${who} use in all?`, reteach: [`**Which operation?** "In all" means put the two amounts together, so we add: ${n1}/${d1} + ${n2}/${d2}.`, `**Step 1: Make the pieces the same size.** We can't add ${d1}ths and ${d2}ths directly. ${L} is the smallest number both ${d1} and ${d2} divide into, so rename both as ${L}ths: ${n1}/${d1} = ${n1 * L / d1}/${L} and ${n2}/${d2} = ${n2 * L / d2}/${L}.`, `**Step 2: Add the tops (the bottoms stay ${L}).** ${n1 * L / d1}/${L} + ${n2 * L / d2}/${L} = ${(n1 * L / d1) + (n2 * L / d2)}/${L}.`, `**Step 3: Simplify.** ${(n1 * L / d1) + (n2 * L / d2)}/${L} = ${fstr(res)}. **Answer:** ${fstr(res)} measuring cups.`] };
     }
     if (t === 1) {
       const w = r.int(4, 9), n1 = r.int(1, 3), d1 = r.pick([4, 5, 6, 8]); const cutW = r.int(1, 3), cn = r.int(1, 3), cd = r.pick([2, 3, 4, 8]);
@@ -405,7 +405,7 @@
     }
     if (t === 1) {
       const w = r.int(2, 8), d = r.pick([2, 3, 4, 5]);
-      return { type: 'num', answer: w * d, prompt: `${who} has ${w} yards of ribbon. ${who} cuts it into pieces that are each 1/${d} yard long. How many pieces will there be?`, reteach: [`How many 1/${d}s fit in ${w}? That's ${w} ÷ 1/${d}.`, `Each yard makes ${d} pieces, so ${w} × ${d} = ${w * d}.`, `Answer: ${w * d} pieces.`] };
+      return { type: 'num', answer: w * d, prompt: `${who} has ${w} yards of ribbon. ${who} cuts it into pieces that are each 1/${d} yard long. How many pieces will there be?`, reteach: [`**What the question asks:** how many 1/${d}-yard pieces fit into ${w} yards? That's ${w} ÷ 1/${d}.`, `**Step 1: Think about 1 yard.** Cutting 1 yard into pieces that are 1/${d} yard long makes ${d} pieces.`, `**Step 2: Now all ${w} yards.** Each yard makes ${d} pieces, so ${w} yards make ${w} × ${d} = ${w * d} pieces.`, `**Answer:** ${w * d} pieces.`] };
     }
     const d = r.pick([2, 3, 4]), n = r.int(2, 5);
     return { type: 'num', answer: frac(1, d * n), prompt: `A garden has 1/${d} acre of land. It is divided equally into ${n} plots. What fraction of an acre is each plot?`, reteach: [`1/${d} ÷ ${n} = 1/${d} × 1/${n}.`, `Multiply: 1/${d * n}.`, `Answer: 1/${d * n} acre.`] };
@@ -458,7 +458,7 @@
   add('MA.5.AR.3.2', (r) => {
     const a = r.int(1, 8), b = r.int(2, 9); const xs = [0, 1, 2, 3]; const out = xs.map((x) => a + b * x);
     const t = r.int(0, 1);
-    if (t === 0) { const x = r.int(5, 10); return { type: 'num', answer: a + b * x, prompt: `A rule is: output = ${a} + ${b} × input.\nInput: 0, 1, 2, 3 → Output: ${out.join(', ')}\nWhat is the output when the input is ${x}?`, reteach: [`Put ${x} in for the input: ${a} + ${b} × ${x}.`, `Multiply first: ${b} × ${x} = ${b * x}.`, `Then add: ${a} + ${b * x} = ${a + b * x}.`] }; }
+    if (t === 0) { const x = r.int(5, 10); return { type: 'num', answer: a + b * x, prompt: `A rule is: output = ${a} + ${b} × input.\nInput: 0, 1, 2, 3 → Output: ${out.join(', ')}\nWhat is the output when the input is ${x}?`, reteach: [`**Using a rule:** the rule tells you what to do to any input. Replace the word "input" with ${x}: ${a} + ${b} × ${x}.`, `**Step 1: Multiply first** (order of operations: × before +): ${b} × ${x} = ${b * x}.`, `**Step 2: Then add:** ${a} + ${b * x} = ${a + b * x}.`, `**Answer:** ${a + b * x}. You can check the rule on the table first: input 1 gives ${a} + ${b} = ${a + b}. ✓`] }; }
     const miss = r.int(1, 3);
     return { type: 'num', answer: out[miss], prompt: `Complete the input/output table. Find the missing output.\n\nInput (x):   0     1     2     3\nOutput:       ${out.map((o, i) => (i === miss ? '?' : o)).join('    ')}\n\nThe rule is ${a} + ${b}x. The missing output is for input ${miss}.`, reteach: [`The rule is output = ${a} + ${b} × x.`, `For x = ${miss}: ${a} + ${b} × ${miss} = ${a} + ${b * miss} = ${out[miss]}.`, `Answer: ${out[miss]}.`] };
   });
@@ -578,7 +578,7 @@
     function buildDP(d, s, v) { return { type: 'num', answer: v, prompt: `Data set: ${d.join(', ')}\nWhat is the mode?`, reteach: [`The mode is the value that appears most often.`, `Sorted: ${d.slice().sort((a, b) => a - b).join(', ')}.`, `${v} appears the most, so the mode is ${v}.`] }; }
     if (stat === 'mode') return buildDP(data, 'mode', +modes[0]);
     const base = { type: 'num', prompt: `Data set: ${data.join(', ')}\nWhat is the ${stat}?` };
-    if (stat === 'mean') return { ...base, answer: mean, reteach: [`Mean = (sum of all values) ÷ (number of values).`, `Sum: ${data.join(' + ')} = ${data.reduce((a, b) => a + b, 0)}.`, `There are ${n} values: ${data.reduce((a, b) => a + b, 0)} ÷ ${n} = ${mean}.`] };
+    if (stat === 'mean') return { ...base, answer: mean, reteach: [`**What the mean is:** the "fair share" — if all the values were put together and shared out evenly, how much would each one get?`, `**Step 1: Put them all together (add).** ${data.join(' + ')} = ${data.reduce((a, b) => a + b, 0)}.`, `**Step 2: Share evenly (divide by how many values).** There are ${n} values: ${data.reduce((a, b) => a + b, 0)} ÷ ${n} = ${mean}.`, `**Answer:** the mean is ${mean}.`] };
     if (stat === 'median') return { ...base, answer: trim(med), reteach: [`Median = the middle value when the data is in order.`, `Order from least to greatest: ${sorted.join(', ')}.`, n % 2 ? `With ${n} values, the middle one is #${(n + 1) / 2}: ${med}.` : `With ${n} values there are two middle numbers (${sorted[n / 2 - 1]} and ${sorted[n / 2]}). Their average is ${trim(med)}.`] };
     return { ...base, answer: sorted[n - 1] - sorted[0], reteach: [`Range = greatest value − least value.`, `Greatest: ${sorted[n - 1]}. Least: ${sorted[0]}.`, `${sorted[n - 1]} − ${sorted[0]} = ${sorted[n - 1] - sorted[0]}.`] };
   });

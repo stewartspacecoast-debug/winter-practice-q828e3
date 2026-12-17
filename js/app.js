@@ -166,6 +166,26 @@
     $app.onclick = onClick; $app.oninput = onInput; $app.onkeydown = onKey;
   }
   const itemFor = (i) => { const { ws, P } = CUR; const base = ws.items[i]; const v = P.slots[i].variant; return v ? ENG.regenMath(base, v) : base; };
+  // Multiple-choice order shown for slot i. Non-math MC questions get a new order on every "Try again"
+  // (slot.order = list of indexes into item.choices). Grading compares the chosen TEXT with item.answer, so order never affects correctness.
+  function choicesFor(i) {
+    const it = itemFor(i); if (it.type !== 'mc') return null;
+    const o = CUR.P.slots[i].order;
+    return Array.isArray(o) && o.length === it.choices.length && new Set(o).size === o.length && o.every((k) => k >= 0 && k < it.choices.length) ? o.map((k) => it.choices[k]) : it.choices;
+  }
+  function reshuffleChoices(i) {
+    const it = itemFor(i); if (it.type !== 'mc' || it.genIdx != null) return;
+    const slot = CUR.P.slots[i]; const cur = choicesFor(i);
+    slot.retries = (slot.retries || 0) + 1;
+    const idx = cur.map((c) => it.choices.indexOf(c));
+    let next = idx;
+    for (let k = 0; k < 20; k++) {
+      next = WW.rng(`${SK}|retry-order|${CUR.ws.key}|${it.id}|${slot.retries}|${k}`).shuffle(idx);
+      if (next.some((v, j) => it.choices[v] !== cur[j])) break;
+    }
+    if (next.every((v, j) => it.choices[v] === cur[j])) next = idx.slice().reverse(); // extremely unlikely fallback
+    slot.order = next;
+  }
 
   function qCardHtml(i) {
     const { P } = CUR; const slot = P.slots[i]; const it = itemFor(i);
@@ -178,7 +198,7 @@
     h += `<div class="prompt" ${/Input \(x\)/.test(it.prompt) ? 'style="font-family:ui-monospace,Menlo,monospace"' : ''}>${fmt(it.prompt)}</div>`;
     const dis = done || wrongNow ? 'disabled' : '';
     if (it.type === 'mc') {
-      h += `<div class="choices">` + it.choices.map((c, ci) => {
+      h += `<div class="choices">` + choicesFor(i).map((c, ci) => {
         let k = ''; if (slot.answer === c && !done) k = wrongNow ? 'miss' : 'picked'; if (done && c === it.answer) k = 'right'; if (done && slot.answer === c && c !== it.answer) k = 'miss';
         return `<button class="choice ${k}" data-choice="${ci}" ${dis}><span class="l">${'ABCD'[ci]}</span><span>${fmt(c)}</span></button>`;
       }).join('') + `</div>`;
@@ -220,9 +240,9 @@
     if (t.id === 'finish') return finishSheet();
     const i = slotIndex(t); if (i < 0) return;
     const slot = CUR.P.slots[i];
-    if (t.dataset.choice != null) { slot.answer = itemFor(i).choices[+t.dataset.choice]; saveCur(); return rerender(i); }
+    if (t.dataset.choice != null) { slot.answer = choicesFor(i)[+t.dataset.choice]; saveCur(); return rerender(i); }
     if (t.dataset.act === 'check') return doCheck(i);
-    if (t.dataset.act === 'retry') { slot.showReteach = false; slot.answer = ''; slot.hint = ''; if (itemFor(i).genIdx != null) slot.variant++; saveCur(); rerender(i); const inp = document.getElementById('in' + i); if (inp) inp.focus(); return; }
+    if (t.dataset.act === 'retry') { slot.showReteach = false; slot.answer = ''; slot.hint = ''; if (itemFor(i).genIdx != null) slot.variant++; else reshuffleChoices(i); saveCur(); rerender(i); const inp = document.getElementById('in' + i); if (inp) inp.focus(); return; }
     if (t.dataset.act === 'skip') { slot.status = 'reviewed'; slot.showReteach = false; saveCur(); return rerender(i); }
   }
   function doCheck(i) {
@@ -356,7 +376,7 @@
   }
   function retryNote(sid, it, subjName) {
     if (it.genIdx != null) return `<b>On retry:</b> “Try a new one like it” gives a brand-new problem for the same skill (${esc(it.code)}), with its own worked steps if missed again.`;
-    const kind = it.type === 'mc' ? 'the same question is asked again (the choices stay in the same order)' : 'the same question is asked again';
+    const kind = it.type === 'mc' ? 'the same question is asked again, but the multiple-choice options are reshuffled into a different order, so they have to read and think rather than remember a letter' : 'the same question is asked again';
     const extra = sid === 'ela' && it.passageId ? ' The passage stays on screen, so they can re-read it.' : it.stim ? ' The short text above the question stays on screen.' : '';
     return `<b>On retry:</b> “Try again” — ${kind}, after reading the explanation.${extra} After ${CFG.maxAttemptsBeforeReveal} misses, “Got it, move on” shows the answer and marks the question reviewed.`;
   }

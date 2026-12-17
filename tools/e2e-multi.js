@@ -56,7 +56,11 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
         let info = await ans(key, i);
         if (i === 0) check(info.code.startsWith(codePrefix[sid]), `${sid} Q1 uses ${codePrefix[sid]}… standard (${info.code})`);
         const answer = async (txt) => {
-          if (info.type === 'mc') { await p.click(`#q${i} [data-choice="${info.choices.indexOf(txt)}"]`); }
+          if (info.type === 'mc') { // click by displayed text, because choices can be reshuffled on retry
+            const shown = await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent));
+            const ci = shown.findIndex((t) => t.trim() === String(txt).replace(/\*\*/g, '').trim());
+            if (ci < 0) throw new Error(`choice "${txt}" not displayed: ${shown.join(' | ')}`);
+            await p.click(`#q${i} [data-choice="${ci}"]`); }
           else { await p.click(`#in${i}`, { clickCount: 3 }); await p.type(`#in${i}`, txt); }
           await p.click(`#q${i} [data-act=check]`);
         };
@@ -66,7 +70,24 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
           const btn = await p.$eval(`#q${i} [data-act=retry]`, (x) => x.textContent);
           check(sid === 'math' ? btn === 'Try a new one like it' : btn === 'Try again', `${sid} Q${i + 1}: retry button "${btn}"`);
           if (i === 1 && sid === 'math' && shotName) { await p.setViewport({ width: 1180, height: 1500 }); await p.evaluate(() => window.scrollTo(0, 0)); await shot(shotName); await p.setViewport({ width: 1180, height: 900 }); }
+          const orderBefore = info.type === 'mc' ? await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim())) : null;
+          const reteachWords = await p.$$eval(`#q${i} .reteach li`, (e) => e.map((x) => x.textContent).join(' ').split(/\s+/).filter(Boolean).length);
+          if (sid === 'ss' || sid === 'science') check(reteachWords >= 40, `${sid} Q${i + 1}: expanded mini-lesson reteach shown (${reteachWords} words)`);
           await p.click(`#q${i} [data-act=retry]`);
+          if (orderBefore && sid !== 'math') {
+            const orderAfter = await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim()));
+            const sameSet = JSON.stringify(orderBefore.slice().sort()) === JSON.stringify(orderAfter.slice().sort());
+            check(sameSet && JSON.stringify(orderBefore) !== JSON.stringify(orderAfter), `${sid} Q${i + 1}: "Try again" reshuffles the choices (${orderBefore.map((t) => t.slice(0, 14)).join(' / ')}  ->  ${orderAfter.map((t) => t.slice(0, 14)).join(' / ')})`);
+            // reload: the reshuffled order must persist (saved in progress)
+            await go(`#/ws/${date}/${sid}`); await p.waitForSelector('.q');
+            const orderReload = await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim()));
+            check(JSON.stringify(orderReload) === JSON.stringify(orderAfter), `${sid} Q${i + 1}: reshuffled order kept after reload`);
+            if (i === 3) { // second miss + retry: reshuffles again and differs from the previous retry order
+              await answer(info.wrongAns); await p.click(`#q${i} [data-act=retry]`);
+              const order3 = await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim()));
+              check(JSON.stringify(order3) !== JSON.stringify(orderAfter), `${sid} Q${i + 1}: second retry reshuffles again`);
+            }
+          }
           const info2 = await ans(key, i);
           if (sid === 'math') check(info2.prompt !== info.prompt && info2.code === info.code, `math Q${i + 1}: retry is a fresh problem on the same standard`);
           info = info2;
@@ -114,6 +135,8 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
     check(title.includes('Sample Questions & Reteach Preview'), `${kid}: "Sample Questions & Reteach Preview" section present`);
     check(JSON.stringify(cards.map((c) => c.sid)) === '["math","ela","science","ss"]', `${kid}: sample cards for all 4 subjects (${cards.map((c) => c.sid).join(', ')})`);
     check(cards.every((c) => c.prompt.trim() && c.ans && c.reteach > 0 && c.label && c.retry && c.next), `${kid}: every sample shows prompt, correct answer, inline reteach, retry note, Next sample`);
+    const notes = await p.$$eval('.sample', (cs) => cs.map((c) => [c.dataset.subject, (c.querySelector('.retrynote') || {}).textContent || '']));
+    check(notes.filter(([sid]) => sid !== 'math').every(([, t]) => /reshuffled/.test(t)), `${kid}: sample retry notes say non-math choices are reshuffled on retry`);
     check(cards.find((c) => c.sid === 'ela').passage, `${kid}: ELA sample includes the passage`);
     check(cards.every((c) => /\.(5|7)\./.test(c.code) && c.code.includes(kid === 'ethan' ? '.5.' : '.7.')), `${kid}: samples use grade-${kid === 'ethan' ? 5 : 7} standards (${cards.map((c) => c.code).join(', ')})`);
     if (shotsDir) { await p.$eval('#samplesBox', (e) => e.scrollIntoView()); await shot(`04-samples-${kid}.png`); }

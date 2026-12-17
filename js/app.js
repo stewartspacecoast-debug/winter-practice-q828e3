@@ -299,6 +299,7 @@
         return `<tr><td><span class="std">${esc(c)}</span></td><td>${esc(std[c].title)}</td><td><span class="tier ${tc}">${tl}</span></td><td>${a.planned[c] || 0}</td><td>${x ? x.n : '–'}</td><td>${p == null ? '<span class="muted">not yet</span>' : p + '%'}</td><td>${p == null ? '' : `<span class="meter"><i style="width:${p}%;background:${pctColor(p)}"></i></span>`}</td></tr>`;
       }).join('') + `</table></div>`;
     });
+    h += sampleSection(key);
     h += `<div class="row noprint" style="margin-top:20px"><button class="btn alt" data-export="${key}">Download ${esc(st.name)}'s progress (JSON)</button><button class="btn red" data-reset="${key}">Reset ${esc(st.name)}'s progress</button></div>`;
     return h;
   }
@@ -322,10 +323,18 @@
       <section id="kidDetail" data-kid="${cur}">${kidDetail(cur)}</section>`;
     $app.innerHTML = h;
     $app.onchange = (e) => { if (e.target.id === 'pvAll') { setPreviewAll(e.target.checked); viewParent(cur); } };
+    const sb = document.getElementById('samplesBox'); if (sb) sb.addEventListener('toggle', () => { try { sessionStorage.setItem('ww:samples-open', sb.open ? '1' : '0'); } catch (err) { /* ignore */ } });
     $app.onclick = async (e) => {
       const t = e.target.closest('button'); if (!t) return;
       if (t.dataset.export) return exportJson(t.dataset.export === 'all' ? keys : [t.dataset.export]);
       if (t.id === 'refresh') { t.disabled = true; for (const k of keys) S[k].DB = await Store.pull(k); return viewParent(cur); }
+      if (t.dataset.nextSample) {
+        const sid = t.dataset.nextSample; SAMPLE_IDX[cur] = SAMPLE_IDX[cur] || {};
+        SAMPLE_IDX[cur][sid] = (SAMPLE_IDX[cur][sid] || 0) + 1;
+        const y = window.scrollY; viewParent(cur); window.scrollTo(0, y);
+        const b = $app.querySelector(`[data-next-sample="${sid}"]`); if (b) b.focus({ preventScroll: true });
+        return;
+      }
       if (t.dataset.reset) {
         const k = t.dataset.reset, nm = S[k].student.name;
         if (!confirm(`Erase ALL of ${nm}'s saved answers and scores${Store.mode === 'supabase' ? ' (on every device)' : ' on this device'}? This cannot be undone.`)) return;
@@ -333,6 +342,51 @@
       }
     };
   }
+  // ---------- parent: sample questions + reteach preview ----------
+  const SAMPLE_IDX = {}; // kid -> subject -> index into that subject's sample list
+  const samplesOpen = () => { try { return sessionStorage.getItem('ww:samples-open') !== '0'; } catch (e) { return true; } };
+  function sampleList(key, sid) {
+    const eng = S[key].ENG; const out = []; const seen = new Set();
+    eng.days.forEach((d, di) => {
+      const ws = eng.worksheets[wsKey(d, sid)];
+      ws.items.forEach((it, qi) => { if (seen.has(it.id)) return; seen.add(it.id); out.push({ it, ws, day: di + 1, n: qi + 1 }); });
+    });
+    // ELA: passage questions first, so the first sample shows the passage and its question together
+    return sid === 'ela' ? out.filter((x) => x.it.passageId).concat(out.filter((x) => !x.it.passageId)) : out;
+  }
+  function retryNote(sid, it, subjName) {
+    if (it.genIdx != null) return `<b>On retry:</b> “Try a new one like it” gives a brand-new problem for the same skill (${esc(it.code)}), with its own worked steps if missed again.`;
+    const kind = it.type === 'mc' ? 'the same question is asked again (the choices stay in the same order)' : 'the same question is asked again';
+    const extra = sid === 'ela' && it.passageId ? ' The passage stays on screen, so they can re-read it.' : it.stim ? ' The short text above the question stays on screen.' : '';
+    return `<b>On retry:</b> “Try again” — ${kind}, after reading the explanation.${extra} After ${CFG.maxAttemptsBeforeReveal} misses, “Got it, move on” shows the answer and marks the question reviewed.`;
+  }
+  function sampleCard(key, s) {
+    const list = sampleList(key, s.id); const idx = ((SAMPLE_IDX[key] || {})[s.id] || 0) % list.length;
+    const { it, ws, day, n } = list[idx]; const std = S[key].STD[it.code] || { title: '' };
+    const passage = it.passageId && ws.passage ? ws.passage : null;
+    let h = `<article class="card sample" data-subject="${s.id}" style="--c:${s.color}"><header class="samplehead"><h3>${s.icon} ${esc(s.name)}</h3><span class="small muted">Sample ${idx + 1} of ${list.length} · Day ${day}, question ${n}</span></header>`;
+    if (passage) h += `<section class="passage"><h3>📄 ${esc(passage.title)}</h3>${esc(passage.text)}</section>`;
+    else if (s.id === 'ela') h += `<p class="small muted">Stand-alone reading item (no long passage; any short text is shown with the question).</p>`;
+    h += `<div class="qtop"><span class="qnum">Question</span><span class="std" title="${esc(std.title)}">${esc(it.code)}</span></div>`;
+    if (std.title) h += `<div class="small muted" style="margin-bottom:6px">${esc(std.title)}</div>`;
+    if (it.stim) h += `<div class="stim">${fmt(it.stim)}</div>`;
+    if (it.svg) h += it.svg;
+    h += `<div class="prompt">${fmt(it.prompt)}</div>`;
+    if (it.type === 'mc') h += `<ol type="A" class="choices-ro">` + it.choices.map((c) => `<li${c === it.answer ? ' class="okc"' : ''}>${fmt(c)}</li>`).join('') + `</ol>`;
+    h += `<div class="fb ok"><b>Correct answer:</b> ${fmt(answerText(it))}</div>`;
+    h += `<div class="misslabel">When missed — inline reteach <span class="muted">(exactly what ${esc(S[key].student.name)} sees under the question)</span></div>`;
+    h += `<div class="fb no">Not quite. Let's walk through how to do it:</div>` + reteachHtml(it);
+    h += `<p class="small retrynote">${retryNote(s.id, it, s.name)}</p>`;
+    h += `<div class="row noprint"><button class="btn alt" data-next-sample="${s.id}">Next sample →</button></div></article>`;
+    return h;
+  }
+  function sampleSection(key) {
+    const st = S[key].student; const eng = S[key].ENG;
+    return `<details class="samples" id="samplesBox" ${samplesOpen() ? 'open' : ''}><summary><h2 style="display:inline">Sample Questions &amp; Reteach Preview <span class="muted small">· ${esc(st.name)}, grade ${st.grade}</span></h2></summary>
+      <p class="small muted">Real questions from ${esc(st.name)}'s Day 1–15 worksheets, with the correct answer and the explanation shown when a question is missed. Use “Next sample” to see more examples in each subject.</p>
+      <div class="samplegrid">${eng.subjects.map((s) => sampleCard(key, s)).join('')}</div></details>`;
+  }
+
   // read-only worksheet preview with answers, for the parent
   function viewPreview(key, date, sid) {
     CUR = null; clearHandlers();

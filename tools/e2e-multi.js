@@ -106,6 +106,28 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
   check((await tabTxt()).startsWith('ethan|') && (await tabTxt()).includes('MA.5.'), 'Ethan tab shows his grade-5 standards');
   await p.click('.tab:nth-child(2)'); await p.waitForFunction(() => document.querySelector('#kidDetail').dataset.kid === 'keira');
   const kt = await tabTxt(); check(kt.includes('MA.7.') && kt.includes('Civics') && kt.includes('Day by day') && kt.includes('Standard mastery'), 'Keira tab shows subject breakdown, day grid, MA.7 mastery table, Civics');
+  // sample questions & reteach preview
+  for (const kid of ['ethan', 'keira']) {
+    await go('#/parent/' + kid); await p.waitForSelector('#kidDetail[data-kid="' + kid + '"] .sample');
+    const cards = await p.$$eval('.sample', (cs) => cs.map((c) => ({ sid: c.dataset.subject, prompt: (c.querySelector('.prompt') || {}).textContent || '', ans: !!c.querySelector('.fb.ok') && c.innerText.includes('Correct answer:'), reteach: c.querySelectorAll('.reteach li').length, label: c.innerText.includes('When missed'), retry: c.innerText.includes('On retry:'), next: !!c.querySelector('[data-next-sample]'), passage: !!c.querySelector('.passage'), code: (c.querySelector('.std') || {}).textContent || '' })));
+    const title = await p.$eval('#samplesBox summary', (x) => x.innerText);
+    check(title.includes('Sample Questions & Reteach Preview'), `${kid}: "Sample Questions & Reteach Preview" section present`);
+    check(JSON.stringify(cards.map((c) => c.sid)) === '["math","ela","science","ss"]', `${kid}: sample cards for all 4 subjects (${cards.map((c) => c.sid).join(', ')})`);
+    check(cards.every((c) => c.prompt.trim() && c.ans && c.reteach > 0 && c.label && c.retry && c.next), `${kid}: every sample shows prompt, correct answer, inline reteach, retry note, Next sample`);
+    check(cards.find((c) => c.sid === 'ela').passage, `${kid}: ELA sample includes the passage`);
+    check(cards.every((c) => /\.(5|7)\./.test(c.code) && c.code.includes(kid === 'ethan' ? '.5.' : '.7.')), `${kid}: samples use grade-${kid === 'ethan' ? 5 : 7} standards (${cards.map((c) => c.code).join(', ')})`);
+    if (shotsDir) { await p.$eval('#samplesBox', (e) => e.scrollIntoView()); await shot(`04-samples-${kid}.png`); }
+    for (const c of cards) {
+      const sel = `.sample[data-subject="${c.sid}"]`;
+      const snap = () => p.$eval(sel, (x) => x.querySelector('.samplehead .muted').textContent + '|' + x.querySelector('.prompt').textContent);
+      const seen = [await snap()]; const total = +seen[0].match(/of (\d+)/)[1];
+      for (let i = 0; i < total; i++) { await p.click(`${sel} [data-next-sample]`); await new Promise((r) => setTimeout(r, 30)); seen.push(await snap()); }
+      const distinct = new Set(seen.slice(0, total)).size;
+      check(seen[total] === seen[0] && distinct === total, `${kid} ${c.sid}: Next sample cycles through ${total} distinct samples and wraps back to the first`);
+      if (c.sid === 'ela') { const withP = await p.$eval(sel, (x) => !!x.querySelector('.passage')); check(withP, `${kid} ela: first sample after wrap still shows the passage`); }
+    }
+  }
+  await go('#/parent/ethan'); await p.waitForSelector('.sample');
   // preview toggle
   const futureLinksOff = await p.$$eval('table.grid a', (a) => a.filter((x) => x.getAttribute('href').includes('2027-01-04')).length);
   await p.click('#pvAll'); await p.waitForFunction(() => document.querySelector('#pvAll') && document.querySelector('#pvAll').checked);

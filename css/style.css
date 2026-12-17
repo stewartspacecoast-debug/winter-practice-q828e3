@@ -123,3 +123,15 @@ table.grid td{white-space:nowrap}.okc{color:var(--ok);font-weight:700}
 table.mini{width:auto;margin:6px 0;font-size:.95rem}table.mini td,table.mini th{border:1px solid var(--line);padding:3px 12px;text-align:center}
 sup{font-size:.7em}
 @media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.sync{display:none}}
+
+/* parent: sample questions & reteach preview */
+details.samples{margin-top:26px;border-top:2px solid var(--line);padding-top:10px}
+details.samples>summary{cursor:pointer;list-style-position:outside}
+.samplegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:10px}
+.sample{border-top:6px solid var(--c)}
+.samplehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.samplehead h3{margin:0}
+.sample .passage{font-size:.98rem;max-height:340px;overflow:auto}
+ol.choices-ro{margin:8px 0 10px;padding-left:1.8em}ol.choices-ro li{margin:3px 0}
+.misslabel{margin-top:12px;font-weight:700;font-size:.92rem}
+.retrynote{margin:10px 0;color:#3b4658}

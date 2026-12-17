@@ -83,7 +83,7 @@ All content (passages, questions, explanations) was written for this app. Please
 | Science | 8 | `js/bank7-science.js`: **124 items over 34 SC.7 benchmarks**. Even weights. |
 | Civics | 8 | `js/bank7-civics.js`: **125 items covering all 40 SS.7.CG benchmarks**. Even weights. |
 
-**Totals per child: 60 worksheets, 510 question slots.** Keira's standards are weighted evenly (every weight is 1). Edit `data/weights-g7.json` to change that. Grade-7 sources are listed in `STANDARDS.md`.
+**Totals per child: 60 worksheets, 510 question slots.** Keira's standards use targeted focus weights (3 = gap, 2 = medium, 1 = standard practice): her Geometry standards are weighted 3 and math `highShare` is 0.5, so about 5 of her 10 daily math questions are Geometry. Edit `data/weights-g7.json` to change that. Grade-7 sources are listed in `STANDARDS.md`.
 
 ## Supabase setup (cross-device sync)
 
@@ -117,7 +117,7 @@ Open `data/weights.json`. No code change, no rebuild:
 
 Current numeric settings (see `STANDARDS.md` for the full table):
 
-* **Math gaps (weight 3):** NSO.2.1, 2.2, 1.3, 1.4, 1.5; FR.1.1, 2.1, 2.2; AR.1.2, 1.3, 2.3, 3.2; GR.1.2, 2.1, 3.3, 4.1, 4.2; M.1.1; DP.1.2. **Medium (2):** AR.3.1, FR.2.4. **Strength (1):** NSO.1.1, 1.2, 2.3, 2.5; FR.2.3; M.2.1; AR.1.1, 2.1, 2.2, 2.4; GR.3.2; DP.1.1. Remaining math standards not listed above are weight 1.5 (no data).
+* **Math gaps (weight 3):** NSO.2.1, 2.2, 1.3, 1.4, 1.5; FR.1.1, 2.1, 2.2, 2.4; AR.1.2, 1.3, 2.3, 3.2; GR.1.2, 2.1, 3.3, 4.1, 4.2; M.1.1; DP.1.2. **Medium (2):** AR.3.1. **Strength (1):** NSO.1.1, 1.2, 2.3, 2.5; FR.2.3; M.2.1; AR.1.1, 2.1, 2.2, 2.4; GR.3.2; DP.1.1. Remaining math standards not listed above are weight 1.5 (no data).
 * **ELA gaps (3):** R.3.2, R.2.4, R.1.2, R.1.3, R.1.1. **Medium (2):** R.3.3, R.2.3, R.3.1, V.1.3. **Strength (1):** R.2.2, R.2.1, V.1.2, R.1.4.
 * **Science and Social Studies** are even (weight 1).
 
@@ -167,7 +167,7 @@ js/sync.js              sign-in + progress storage (Supabase sync, localStorage 
 js/app.js               UI: login, day picker, worksheet player, parent dashboard
 data/config.json        first names, grades, break dates, subjects, seeds
 data/weights.json       grade 5 per-standard / per-domain weights (edit me)
-data/weights-g7.json    grade 7 weights (even by default)
+data/weights-g7.json    grade 7 weights (targeted focus weights)
 data/parent-gate.json   salted SHA-256 hash for the parent PIN used in demo mode (no plain PIN)
 data/standards.json     grade 5 standard code -> short title / domain / subject
 data/standards-g7.json  grade 7 standards

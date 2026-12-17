@@ -26,7 +26,7 @@ Weight tiers: 3 = gap, 2 = medium, 1 = strength, 1.5 = no data. Science and Soci
 | MA.5.FR.2.1 | Add/subtract fractions with unlike denominators | Fractions | 3 | High |
 | MA.5.FR.2.2 | Multiply fractions and mixed numbers | Fractions | 3 | High |
 | MA.5.FR.2.3 | Predict relative size of a product (scaling) | Fractions | 1 | Low/maintenance |
-| MA.5.FR.2.4 | Divide unit fractions and whole numbers | Fractions | 2 | Medium |
+| MA.5.FR.2.4 | Divide unit fractions and whole numbers | Fractions | 3 | High |
 | MA.5.AR.1.1 | Multi-step whole-number word problems; interpret remainders | Algebraic Reasoning | 1 | Low/maintenance |
 | MA.5.AR.1.2 | Fraction word problems (add, subtract, multiply) | Algebraic Reasoning | 3 | High |
 | MA.5.AR.1.3 | Unit-fraction division word problems | Algebraic Reasoning | 3 | High |
@@ -148,7 +148,7 @@ Weight tiers: 3 = gap, 2 = medium, 1 = strength, 1.5 = no data. Science and Soci
 
 Generated from `data/standards-g7.json` + `data/weights-g7.json`. Titles are short plain-English summaries, **not** the official wording.
 
-Every grade-7 standard has weight **1** and `highShare` is 0, so questions are spread evenly across all standards over the 15 days.
+Targeted focus weights are active: **3 = gap (focus)**, **2 = medium**, **1 = standard practice**. Math `highShare` is 0.5, so about half of each daily math worksheet comes from standards weighted 3. Science and Civics are even (every standard weighted 1).
 
 Sources for the official wording:
 
@@ -170,40 +170,40 @@ Sources for the official wording:
 | MA.7.AR.1.2 | Decide whether two linear expressions are equivalent | Algebraic Reasoning | 1 |
 | MA.7.AR.2.1 | Write and solve two-step linear inequalities | Algebraic Reasoning | 1 |
 | MA.7.AR.2.2 | Write and solve two-step linear equations | Algebraic Reasoning | 1 |
-| MA.7.AR.3.1 | Multi-step percent problems (discount, tax, tip, interest, % change) | Algebraic Reasoning | 1 |
-| MA.7.AR.3.2 | Multi-step ratio and rate problems | Algebraic Reasoning | 1 |
-| MA.7.AR.3.3 | Convert units across measurement systems | Algebraic Reasoning | 1 |
-| MA.7.AR.4.1 | Decide whether a relationship is proportional | Algebraic Reasoning | 1 |
-| MA.7.AR.4.2 | Find the constant of proportionality | Algebraic Reasoning | 1 |
-| MA.7.AR.4.3 | Interpret y = px in context | Algebraic Reasoning | 1 |
-| MA.7.AR.4.4 | Translate between proportional representations | Algebraic Reasoning | 1 |
-| MA.7.AR.4.5 | Real-world proportional relationship problems | Algebraic Reasoning | 1 |
-| MA.7.GR.1.1 | Area of trapezoids, parallelograms, rhombi | Geometric Reasoning | 1 |
-| MA.7.GR.1.2 | Area of composite figures | Geometric Reasoning | 1 |
-| MA.7.GR.1.3 | Circumference of a circle | Geometric Reasoning | 1 |
-| MA.7.GR.1.4 | Area of a circle | Geometric Reasoning | 1 |
-| MA.7.GR.1.5 | Scale drawings and scale factors | Geometric Reasoning | 1 |
-| MA.7.GR.2.1 | Surface area of a cylinder from its net | Geometric Reasoning | 1 |
-| MA.7.GR.2.2 | Real-world cylinder surface area | Geometric Reasoning | 1 |
-| MA.7.GR.2.3 | Volume of a cylinder | Geometric Reasoning | 1 |
-| MA.7.DP.1.1 | Choose and use measures of center/variation (outliers) | Data Analysis & Probability | 1 |
-| MA.7.DP.1.2 | Compare two populations using center and spread | Data Analysis & Probability | 1 |
-| MA.7.DP.1.3 | Use a random sample to make predictions | Data Analysis & Probability | 1 |
-| MA.7.DP.1.4 | Circle graphs and proportional reasoning | Data Analysis & Probability | 1 |
-| MA.7.DP.1.5 | Choose an appropriate data display | Data Analysis & Probability | 1 |
-| MA.7.DP.2.1 | Sample space of a simple experiment | Data Analysis & Probability | 1 |
-| MA.7.DP.2.2 | Compare likelihood of chance events | Data Analysis & Probability | 1 |
-| MA.7.DP.2.3 | Theoretical probability | Data Analysis & Probability | 1 |
-| MA.7.DP.2.4 | Experimental vs. theoretical probability | Data Analysis & Probability | 1 |
+| MA.7.AR.3.1 | Multi-step percent problems (discount, tax, tip, interest, % change) | Algebraic Reasoning | 2 |
+| MA.7.AR.3.2 | Multi-step ratio and rate problems | Algebraic Reasoning | 2 |
+| MA.7.AR.3.3 | Convert units across measurement systems | Algebraic Reasoning | 2 |
+| MA.7.AR.4.1 | Decide whether a relationship is proportional | Algebraic Reasoning | 2 |
+| MA.7.AR.4.2 | Find the constant of proportionality | Algebraic Reasoning | 2 |
+| MA.7.AR.4.3 | Interpret y = px in context | Algebraic Reasoning | 2 |
+| MA.7.AR.4.4 | Translate between proportional representations | Algebraic Reasoning | 2 |
+| MA.7.AR.4.5 | Real-world proportional relationship problems | Algebraic Reasoning | 2 |
+| MA.7.GR.1.1 | Area of trapezoids, parallelograms, rhombi | Geometric Reasoning | 3 |
+| MA.7.GR.1.2 | Area of composite figures | Geometric Reasoning | 3 |
+| MA.7.GR.1.3 | Circumference of a circle | Geometric Reasoning | 3 |
+| MA.7.GR.1.4 | Area of a circle | Geometric Reasoning | 3 |
+| MA.7.GR.1.5 | Scale drawings and scale factors | Geometric Reasoning | 3 |
+| MA.7.GR.2.1 | Surface area of a cylinder from its net | Geometric Reasoning | 3 |
+| MA.7.GR.2.2 | Real-world cylinder surface area | Geometric Reasoning | 3 |
+| MA.7.GR.2.3 | Volume of a cylinder | Geometric Reasoning | 3 |
+| MA.7.DP.1.1 | Choose and use measures of center/variation (outliers) | Data Analysis & Probability | 2 |
+| MA.7.DP.1.2 | Compare two populations using center and spread | Data Analysis & Probability | 2 |
+| MA.7.DP.1.3 | Use a random sample to make predictions | Data Analysis & Probability | 2 |
+| MA.7.DP.1.4 | Circle graphs and proportional reasoning | Data Analysis & Probability | 2 |
+| MA.7.DP.1.5 | Choose an appropriate data display | Data Analysis & Probability | 2 |
+| MA.7.DP.2.1 | Sample space of a simple experiment | Data Analysis & Probability | 2 |
+| MA.7.DP.2.2 | Compare likelihood of chance events | Data Analysis & Probability | 2 |
+| MA.7.DP.2.3 | Theoretical probability | Data Analysis & Probability | 2 |
+| MA.7.DP.2.4 | Experimental vs. theoretical probability | Data Analysis & Probability | 2 |
 
 ### ELA / Reading - Florida B.E.S.T. Standards for ELA, Grade 7 (ELA.7) - tested on the Grade 7 FAST ELA Reading assessment (15 standards)
 
 | Code | Skill | Domain | Weight |
 |---|---|---|---|
-| ELA.7.R.1.1 | Impact of setting on character and plot | Reading | 1 |
-| ELA.7.R.1.2 | Compare themes and their development | Reading | 1 |
-| ELA.7.R.1.3 | Narrators (incl. unreliable) and shifts in point of view | Reading | 1 |
-| ELA.7.R.1.4 | Impact of poetic forms on meaning and style | Reading | 1 |
+| ELA.7.R.1.1 | Impact of setting on character and plot | Reading | 2 |
+| ELA.7.R.1.2 | Compare themes and their development | Reading | 2 |
+| ELA.7.R.1.3 | Narrators (incl. unreliable) and shifts in point of view | Reading | 2 |
+| ELA.7.R.1.4 | Impact of poetic forms on meaning and style | Reading | 2 |
 | ELA.7.R.2.1 | How text sections/features convey purpose | Reading | 1 |
 | ELA.7.R.2.2 | Compare central ideas and their development | Reading | 1 |
 | ELA.7.R.2.3 | Author’s purpose through diction and syntax | Reading | 1 |

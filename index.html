@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Winter Break Worksheets</title>
+<title>Winter Break Practice</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/" id="brand">❄️ <span id="brandName">Winter Break Worksheets</span></a>
-  <nav><a href="#/" id="navHome">Home</a><a href="#/parent" id="navParent">Parent summary</a></nav>
+  <a class="brand" href="#/" id="brand">❄️ <span id="brandName">Winter Break Practice</span></a>
+  <span class="sync" id="syncPill" aria-live="polite"></span>
+  <nav id="nav"></nav>
 </header>
 <main id="app" aria-live="polite"><p class="loading">Loading worksheets…</p></main>
 <footer class="foot"><span id="footNote"></span></footer>
@@ -23,7 +24,14 @@
 <script src="js/bank-science.js"></script>
 <script src="js/bank-ss.js"></script>
 <script src="js/bank-ela.js"></script>
+<!-- grade 7 content (Keira) -->
+<script src="js/gen-math7.js"></script>
+<script src="js/bank7-science.js"></script>
+<script src="js/bank7-civics.js"></script>
+<script src="js/bank7-ela.js"></script>
 <script src="js/engine.js"></script>
+<!-- sign-in + sync (loads @supabase/supabase-js v2 from a CDN as ESM only when data/supabase-config.json is filled in) -->
+<script src="js/sync.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,12 +1,33 @@
 # Winter Break Worksheets
 
-A small **static website** (plain HTML + JavaScript, no build step, no server code, no dependencies) that gives a Brevard County 5th grader **one new worksheet per subject per day** for winter break: **Math, Reading/ELA, Science, Social Studies**.
+A small **static website** (plain HTML + JavaScript, no build step, no server code) that gives two Brevard County students **one new worksheet per subject per day** for winter break:
+
+* **Ethan, grade 5:** Math, Reading/ELA, Science, Social Studies
+* **Keira, grade 7:** Math, Reading/ELA, Science, Civics (Grade 7 Civics EOC standards)
+
+Each child has a **separate login**. A separate **Parent Dashboard** shows both kids together. Progress syncs across devices through **Supabase**. If Supabase isn't configured, the app runs in demo mode and saves progress in the browser only.
 
 * Answers are **graded instantly**. Types: multiple choice, numeric (accepts `3/4`, `1 3/4`, `0.75`, `$4.50`, commas…), short exact answer, ordered pair, and ordered list.
 * A wrong answer shows a **step-by-step "How to do it" reteach box right under the question**, then the student retries. (Math retries are a *fresh problem of the same kind*; other subjects retry the same question with the choices reshuffled.) After 2 misses a "Got it, move on" button appears so one hard question never blocks finishing.
 * Every question carries its **standard code** (e.g. `MA.5.NSO.2.1`).
 * Worksheets **unlock by date**; a **day picker** lets the student catch up on earlier days.
-* Scores and progress are saved in the browser's **localStorage**. A **Parent summary** page (`#/parent`) is protected by a PIN (ask the family; this repo stores only a salted SHA-256 hash, never the PIN itself). After unlocking, it shows scores per subject and per standard, day-by-day results, export, and reset. Unlock lasts for the browser tab session.
+* Progress is saved in **localStorage** (cache/offline copy) and synced to **Supabase** after every answer and worksheet completion when Supabase is configured (see below).
+* **Login screen:** tiles for Ethan, Keira and Parent, plus a **Sign out** button in the header.
+* **Parent Dashboard** (`#/parent`), for the parent only. It has:
+  * summary cards for each child (worksheets completed, first-try accuracy, full days done, day streak, top gaps)
+  * per-child tabs showing scores by subject, a mastery table by standard, and a day-by-day grid
+  * a *Preview all days* toggle, which unlocks links to any day's worksheets in answer-key view
+  * JSON export for one or both kids, and a reset for each child
+
+## Signing in
+
+| Who | Supabase mode | Demo mode (no Supabase config) |
+|---|---|---|
+| Ethan | username `ethan` + password (Supabase user `ethan@winterpractice.local`) | tap the Ethan tile |
+| Keira | username `keira` + password (Supabase user `keira@winterpractice.local`) | tap the Keira tile |
+| Parent | username `parent` + password (Supabase user `parent@winterpractice.local`) | Parent PIN (ask the family; the repo stores only a salted SHA-256 hash of it) |
+
+In Supabase mode, each person's role comes from the `profiles` table. A student can open only their own worksheets. Only the parent can open `#/parent`. Row Level Security enforces this in the database (see `supabase/schema.sql`).
 * **`data/weights.json`** biases which standards get picked. Weights are plain numbers: **3 = gap**, **2 = medium**, **1 = strength**, **1.5 = no data**, **0 = off**. See "Changing the weights" below.
 
 ## Run it locally
@@ -24,10 +45,12 @@ Handy URL switches (for testing / parents):
 |---|---|
 | `/?today=2026-12-25` | Pretend today is that date (tests unlocking) |
 | `/?unlock=all` | Unlock every day (preview) |
-| `/#/parent` | Parent summary (PIN required) |
+| `/#/parent` | Parent Dashboard (parent sign-in required) |
+| `/#/parent/keira` | Parent Dashboard, Keira tab |
+| `/#/preview/keira/2026-12-21/math` | Parent answer-key view of one worksheet |
 | `/#/ws/2026-12-21/math` | Direct link to one worksheet |
 
-Check the content any time with `node tools/audit.js` (builds all 60 worksheets and verifies codes, answers, reteach text, duplicates, and the share of questions from high-weight standards).
+Check the content any time with `node tools/audit.js` (builds all 60 worksheets for each child and verifies codes, answers, reteach text, duplicates, and the share of questions from high-weight standards).
 
 ## Winter break dates used
 
@@ -36,6 +59,8 @@ Brevard Public Schools 2026-27 calendar: **winter break Monday Dec 21, 2026 thro
 Sources: [myschooldates.com BPS 2026-27](https://myschooldates.com/brevard-public-schools-calendar/2026-2027), [Space Coast Daily, Aug 9 2026](https://spacecoastdaily.com/2026/08/brevard-public-schools-prepares-to-welcome-students-back-to-class-on-monday/), [USA TODAY Network Florida county list, Dec 1 2026](https://www.news-press.com/story/news/state/2026/12/01/florida-schools-christmas-break-calendars-by-county/93029318007/), [Yahoo/Florida Today](https://www.yahoo.com/news/articles/mark-calendars-see-brevards-26-090554406.html). The district's own calendar page is <https://www.brevardschools.org/events>. Please double-check it once; these dates were confirmed through secondary sources.
 
 ## What is in each worksheet
+
+### Ethan (grade 5)
 
 | Subject | Questions/day | How it is built |
 |---|---|---|
@@ -48,6 +73,32 @@ Sources: [myschooldates.com BPS 2026-27](https://myschooldates.com/brevard-publi
 Distinct questions across the break: Math 150 (all unique, generated) · ELA 120 (no repeats) · Science 93 and Social Studies 88 in the hand-written banks, so some science and social-studies slots late in the break reuse an earlier question (the engine only reuses after a standard's bank runs out, and picks the least-used one). Adding more bank items removes the repeats automatically.
 
 All content (passages, questions, explanations) was written for this app. Please skim it before sharing the link; it is a scaffold, not teacher-reviewed material.
+
+### Keira (grade 7)
+
+| Subject | Questions/day | How it is built |
+|---|---|---|
+| Math | 10 | `js/gen-math7.js`: **73 procedural generators covering 34 MA.7 benchmarks**. Each problem has its standard code, a step-by-step reteach, and a fresh retry problem. |
+| ELA | 8 | 1 original passage + 4 questions, then 4 stand-alone items. `js/bank7-ela.js`: **15 distinct passages / 60 passage questions + 69 stand-alone items**. |
+| Science | 8 | `js/bank7-science.js`: **124 items over 34 SC.7 benchmarks**. Even weights. |
+| Civics | 8 | `js/bank7-civics.js`: **125 items covering all 40 SS.7.CG benchmarks**. Even weights. |
+
+**Totals per child: 60 worksheets, 510 question slots.** Keira's standards are weighted evenly (every weight is 1). Edit `data/weights-g7.json` to change that. Grade-7 sources are listed in `STANDARDS.md`.
+
+## Supabase setup (cross-device sync)
+
+1. Create a free account at <https://supabase.com>, then create a project.
+2. In **SQL Editor**, run all of `supabase/schema.sql`. It creates `profiles` and `worksheet_progress`, turns on Row Level Security, and adds the policies. Students can read and write only their own rows. The parent can read, write and delete every row. Signed-out visitors can't access either table.
+3. In **Authentication -> Users -> Add user**, create three users with **Auto Confirm User** checked: `ethan@winterpractice.local`, `keira@winterpractice.local`, `parent@winterpractice.local`. Each password must be at least 6 characters.
+4. Run the **PROFILE LINKS** block at the bottom of `schema.sql` again. It links each login to its role. The check query at the end should list 3 rows.
+5. Put the **Project URL** and the **publishable / anon key** in `data/supabase-config.json`:
+   ```json
+   { "url": "https://<project-ref>.supabase.co", "anonKey": "<publishable or anon key>" }
+   ```
+   Both the new `sb_publishable_...` keys and the older JWT-style `anon` keys work. The publishable key is designed to be public in browser apps. Data access is controlled by Row Level Security, not by hiding this key. Never put a *secret* / `service_role` key here.
+6. Reload the site. The login tiles now ask for a password, and the header shows the sync status.
+
+How sync works: `js/sync.js` loads supabase-js v2 from the jsDelivr CDN as an ES module, so there's no build step. It saves progress to `worksheet_progress` (one row per student, day and subject) shortly after each answer and on completion, and loads it at sign-in. If the same worksheet changed on two devices, the copy with the newest `payload.updatedAt` wins. When the device is offline, changes stay queued in localStorage and are sent once it's back online. Leaving `url` / `anonKey` empty switches the app to demo mode.
 
 ## Changing the weights
 
@@ -72,7 +123,8 @@ Current numeric settings (see `STANDARDS.md` for the full table):
 
 ## Adding or editing questions
 
-* **Math:** add a generator in `js/gen-math.js` with `add('MA.5.XX.N.N', (r) => ({ type, prompt, answer, reteach: [...] }))`. `r` is a seeded random helper (`r.int(a,b)`, `r.pick(list)`, `r.shuffle(list)`).
+* **Grade 7 content:** the same formats apply in `js/gen-math7.js` and `js/bank7-*.js`. Standards go in `data/standards-g7.json` and `data/weights-g7.json`.
+* **Grade 5 Math:** add a generator in `js/gen-math.js` with `add('MA.5.XX.N.N', (r) => ({ type, prompt, answer, reteach: [...] }))`. `r` is a seeded random helper (`r.int(a,b)`, `r.pick(list)`, `r.shuffle(list)`).
 * **Science / Social Studies / ELA stand-alone:** add a line using the helpers in `js/bank-helpers.js`, e.g. `mc('SC.5.P.9.1', 'Question?', 'Correct answer', ['wrong 1','wrong 2','wrong 3'], 'Step 1 || Step 2 || Step 3')`. (Also `sa(...)` for short exact answers and `num(...)` for numbers.)
 * Add the standard to `data/standards.json` and `data/weights.json` if it is a new code, then run `node tools/audit.js`.
 
@@ -80,9 +132,7 @@ Current numeric settings (see `STANDARDS.md` for the full table):
 
 This is a static site. Publish the project root as-is (no build command). GitHub Pages is configured from the `main` branch root. `netlify.toml`, `_headers`, `robots.txt`, and `.nojekyll` are included for other hosts if needed.
 
-The site sends `noindex` headers and `robots.txt` so search engines skip it, but **anyone with the link can open the public repository and the site**. Progress and scores stay in the student's browser, not in this repo.
-
-**Important limitation:** progress is stored per browser. Switching browsers or devices, or clearing site data, starts progress fresh. Use the parent page's *Download progress* button to keep a copy.
+The site sends `noindex` headers and `robots.txt` so search engines skip it, but **anyone with the link can open the public repository and the site**. Progress is kept in Supabase (protected by sign-in and Row Level Security) and in each browser's localStorage. It is not stored in this repo.
 
 ## Standards and sources
 
@@ -107,16 +157,23 @@ What Brevard covers by mid-year (what could be verified from public sources):
 index.html              app shell (hash-routed single page)
 css/style.css
 js/util.js              seeded RNG, fraction math, answer parsing, grading
-js/gen-math.js          Math problem generators (all MA.5 benchmarks)
+js/gen-math.js          grade 5 Math problem generators (all MA.5 benchmarks)
 js/bank-helpers.js      mc()/sa()/num() authoring helpers
-js/bank-science.js  js/bank-ss.js  js/bank-ela.js    question banks
-js/engine.js            builds all worksheets deterministically from banks + weights
-js/app.js               UI: day picker, worksheet player, parent summary
-data/config.json        first name for the greeting, break dates, subjects, seed
-data/weights.json       per-standard / per-domain weights (edit me)
-data/parent-gate.json   salted SHA-256 hash for the parent-page PIN (no plain PIN)
-data/standards.json     standard code -> short title / domain / subject
-tools/audit.js          content audit (node)       tools/e2e-grade-all.js  browser test (optional)
+js/bank-science.js  js/bank-ss.js  js/bank-ela.js    grade 5 question banks
+js/gen-math7.js         grade 7 Math generators (MA.7)
+js/bank7-science.js  js/bank7-civics.js  js/bank7-ela.js    grade 7 question banks
+js/engine.js            builds all worksheets deterministically from banks + weights (per student)
+js/sync.js              sign-in + progress storage (Supabase sync, localStorage cache/fallback)
+js/app.js               UI: login, day picker, worksheet player, parent dashboard
+data/config.json        first names, grades, break dates, subjects, seeds
+data/weights.json       grade 5 per-standard / per-domain weights (edit me)
+data/weights-g7.json    grade 7 weights (even by default)
+data/parent-gate.json   salted SHA-256 hash for the parent PIN used in demo mode (no plain PIN)
+data/standards.json     grade 5 standard code -> short title / domain / subject
+data/standards-g7.json  grade 7 standards
+data/supabase-config.json  Supabase project URL + publishable/anon key (empty = demo mode)
+supabase/schema.sql     tables, Row Level Security policies, profile links
+tools/audit.js          content audit for both kids (node)    tools/e2e-multi.js  headless browser test (optional)
 STANDARDS.md            full standards + weights table
 netlify.toml _headers robots.txt .nojekyll         host-ready config
 ```
@@ -125,5 +182,5 @@ netlify.toml _headers robots.txt .nojekyll         host-ready config
 
 * Teacher/parent review of the content (reading levels, wording, answer keys) and confirmation of the Brevard calendar from brevardschools.org.
 * More Science / Social Studies questions to remove the late-break repeats; Science/SS weights once those subjects have data.
-* Optional: saving progress to a free cloud database so it syncs across devices, printable PDF worksheets, a "gap standards" review day, more passage-based items, audio read-aloud.
+* Optional: printable PDF worksheets, a "gap standards" review day, more passage-based items, audio read-aloud.
 * Accessibility pass (screen reader labels on the coordinate-plane SVG are minimal).

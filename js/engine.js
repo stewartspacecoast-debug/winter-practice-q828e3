@@ -10,7 +10,9 @@
     return out;
   }
 
-  function createEngine(config, weights, standards) {
+  function createEngine(config, weights, standards, content) {
+    content = content || { mathGens: WW.mathGens, banks: WW.banks };
+    const GENS = content.mathGens, BANKS = content.banks;
     const days = dateRange(config.breakStart, config.breakEnd);
     const stdW = weights.standards || {}; const domW = weights.domains || {};
     const domainKeys = Object.keys(domW).sort((a, b) => b.length - a.length);
@@ -29,25 +31,33 @@
       return it;
     }
     function makeMath(code, genIdx, seedStr, id) {
-      const gens = WW.mathGens[code];
+      const gens = GENS[code];
       const raw = gens[genIdx % gens.length](WW.rng(seedStr));
       const it = finish('math', raw, id || code + '#' + WW.hashStr(seedStr).toString(36), { code, genIdx });
       return it;
     }
     // exposed so the UI can offer "try a new one like it" after a miss
     function regenMath(item, attemptNo) {
-      const seedStr = config.seed + '|retry|' + item.id + '|' + attemptNo;
-      return makeMath(item.code, item.genIdx, seedStr, item.code + '#r' + WW.hashStr(seedStr).toString(36));
+      // deterministic, but re-draw (up to 12 times) if the "new" problem would repeat the original or the previous retry
+      const avoid = new Set([item.prompt + '|' + JSON.stringify(item.answer)]);
+      if (attemptNo > 1) { const prev = regenMath(item, attemptNo - 1); avoid.add(prev.prompt + '|' + JSON.stringify(prev.answer)); }
+      let out = null;
+      for (let k = 0; k < 12; k++) {
+        const seedStr = config.seed + '|retry|' + item.id + '|' + attemptNo + (k ? '|' + k : '');
+        out = makeMath(item.code, item.genIdx, seedStr, item.code + '#r' + WW.hashStr(seedStr).toString(36));
+        if (!avoid.has(out.prompt + '|' + JSON.stringify(out.answer))) break;
+      }
+      return out;
     }
 
     // bank index: code -> [items]
     const bankIndex = {};
     function addBank(subject, list) { list.forEach((raw) => { (bankIndex[subject + '|' + raw.code] = bankIndex[subject + '|' + raw.code] || []).push(raw); }); }
-    addBank('science', WW.banks.science); addBank('ss', WW.banks.ss); addBank('ela', WW.banks.ela.items);
+    addBank('science', BANKS.science); addBank('ss', BANKS.ss); addBank('ela', BANKS.ela.items);
     const bankId = (subject, raw) => subject + '-' + WW.hashStr(raw.prompt + '|' + raw.answer + '|' + (raw.stim || '')).toString(36);
 
     function codesFor(subject) {
-      if (subject === 'math') return Object.keys(WW.mathGens);
+      if (subject === 'math') return Object.keys(GENS);
       return Object.keys(bankIndex).filter((k) => k.startsWith(subject + '|')).map((k) => k.split('|')[1]);
     }
 
@@ -84,7 +94,7 @@
       const subject = s.id; const sc = weights.subjects[subject] || { questions: 8 };
       const codes = codesFor(subject).filter((c) => weightOf(c) > 0);
       const usedCount = {}; const usedIds = new Set(); const usedPrompts = new Set(); const reuse = {};
-      const setPool = subject === 'ela' ? WW.banks.ela.sets.slice() : null; let setsLeft = setPool ? setPool.slice() : null;
+      const setPool = subject === 'ela' ? BANKS.ela.sets.slice() : null; let setsLeft = setPool ? setPool.slice() : null;
       stats[subject] = { reused: 0, total: 0 };
 
       days.forEach((date, di) => {
@@ -114,7 +124,7 @@
         chosen.forEach((code, qi) => {
           usedCount[code] = (usedCount[code] || 0) + 1;
           if (subject === 'math') {
-            const gens = WW.mathGens[code]; let it = null;
+            const gens = GENS[code]; let it = null;
             for (let tries = 0; tries < 30; tries++) {
               const gi = Math.floor(rand() * gens.length); const seedStr = `${config.seed}|${date}|${code}|${qi}|${tries}`;
               it = makeMath(code, gi, seedStr, code + '#' + date + '-' + qi);
@@ -146,5 +156,11 @@
   }
 
   WW.createEngine = createEngine;
+  // per-grade content packs: g5 = Ethan's banks/generators, g7 = Keira's
+  WW.contentFor = (key) => (key === 'g7' ? { mathGens: WW.mathGens7, banks: WW.banks7 } : { mathGens: WW.mathGens, banks: WW.banks });
+  // build one student's engine from the shared config + that student's entry in config.students
+  WW.createStudentEngine = (cfg, student, weights, standards) => createEngine(
+    Object.assign({}, cfg, { seed: student.seed, subjects: student.subjects, studentName: student.name, studentKey: student.key, grade: student.grade }),
+    weights, standards, WW.contentFor(student.content));
   WW.dateRange = dateRange;
 })();

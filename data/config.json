@@ -1,44 +1,116 @@
 {
- "studentName": "Ethan",
- "grade": 5,
+ "appTitle": "Winter Break Practice",
  "district": "Brevard Public Schools (Florida)",
  "breakStart": "2026-12-21",
  "breakEnd": "2027-01-04",
  "breakNote": "Brevard Public Schools 2026-27 winter break: Mon Dec 21, 2026 through Mon Jan 4, 2027 (students return Tue Jan 5, 2027).",
- "subjects": [
+ "maxAttemptsBeforeReveal": 2,
+ "authEmailDomain": "winterpractice.local",
+ "users": [
   {
-   "id": "math",
-   "name": "Math",
-   "icon": "➗",
-   "color": "#2563eb",
-   "standardsLabel": "Florida B.E.S.T. Math (MA.5)"
+   "username": "ethan",
+   "role": "student",
+   "student": "ethan",
+   "label": "Ethan",
+   "sub": "5th grade"
   },
   {
-   "id": "ela",
-   "name": "Reading / ELA",
-   "icon": "📖",
-   "color": "#7c3aed",
-   "standardsLabel": "Florida B.E.S.T. ELA (ELA.5)"
+   "username": "keira",
+   "role": "student",
+   "student": "keira",
+   "label": "Keira",
+   "sub": "7th grade"
   },
   {
-   "id": "science",
-   "name": "Science",
-   "icon": "🔬",
-   "color": "#16a34a",
-   "standardsLabel": "NGSSS Science (SC.5)"
-  },
-  {
-   "id": "ss",
-   "name": "Social Studies",
-   "icon": "🗺️",
-   "color": "#ea580c",
-   "standardsLabel": "Social Studies (SS.5)"
+   "username": "parent",
+   "role": "parent",
+   "label": "Parent",
+   "sub": "Dashboard for both kids"
   }
  ],
- "maxAttemptsBeforeReveal": 2,
- "seed": "winter-break-2026",
+ "students": [
+  {
+   "key": "ethan",
+   "name": "Ethan",
+   "grade": 5,
+   "content": "g5",
+   "seed": "winter-break-2026",
+   "weights": "weights.json",
+   "standards": "standards.json",
+   "subjects": [
+    {
+     "id": "math",
+     "name": "Math",
+     "icon": "➗",
+     "color": "#2563eb",
+     "standardsLabel": "Florida B.E.S.T. Math (MA.5)"
+    },
+    {
+     "id": "ela",
+     "name": "Reading / ELA",
+     "icon": "📖",
+     "color": "#7c3aed",
+     "standardsLabel": "Florida B.E.S.T. ELA (ELA.5)"
+    },
+    {
+     "id": "science",
+     "name": "Science",
+     "icon": "🔬",
+     "color": "#16a34a",
+     "standardsLabel": "NGSSS Science (SC.5)"
+    },
+    {
+     "id": "ss",
+     "name": "Social Studies",
+     "icon": "🗺️",
+     "color": "#ea580c",
+     "standardsLabel": "Social Studies (SS.5)"
+    }
+   ]
+  },
+  {
+   "key": "keira",
+   "name": "Keira",
+   "grade": 7,
+   "content": "g7",
+   "seed": "winter-break-2026-g7",
+   "weights": "weights-g7.json",
+   "standards": "standards-g7.json",
+   "subjects": [
+    {
+     "id": "math",
+     "name": "Math",
+     "icon": "➗",
+     "color": "#2563eb",
+     "standardsLabel": "Florida B.E.S.T. Math (MA.7)"
+    },
+    {
+     "id": "ela",
+     "name": "ELA",
+     "icon": "📖",
+     "color": "#7c3aed",
+     "standardsLabel": "Florida B.E.S.T. ELA (ELA.7)"
+    },
+    {
+     "id": "science",
+     "name": "Science",
+     "icon": "🔬",
+     "color": "#16a34a",
+     "standardsLabel": "NGSSS Science (SC.7)"
+    },
+    {
+     "id": "ss",
+     "name": "Civics",
+     "icon": "🏛️",
+     "color": "#ea580c",
+     "standardsLabel": "Florida Civics (SS.7.CG, Civics EOC)"
+    }
+   ]
+  }
+ ],
  "_notes": {
-  "maxAttemptsBeforeReveal": "After this many wrong tries on one question, a 'Got it, move on' button appears so a stuck question never blocks finishing the worksheet.",
-  "seed": "Changing the seed re-draws every worksheet (do not change mid-break)."
+  "users": "Sign-in tiles. In Supabase mode each username signs in as <username>@authEmailDomain with its own password. In local demo mode (data/supabase-config.json empty) students sign in by tapping their name and the parent uses the parent PIN.",
+  "students.seed": "Changing a seed re-draws that student's worksheets (do not change mid-break). Ethan keeps the original seed so his worksheets are unchanged.",
+  "maxAttemptsBeforeReveal": "After this many wrong tries on one question, a 'Got it, move on' button appears so a stuck question never blocks finishing the worksheet."
  }
 }

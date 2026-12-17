@@ -1,0 +1,617 @@
+{
+ "MA.7.NSO.1.1": {
+  "subject": "math",
+  "title": "Laws of Exponents with whole-number exponents",
+  "domain": "Number Sense & Operations"
+ },
+ "MA.7.NSO.1.2": {
+  "subject": "math",
+  "title": "Rewrite rational numbers: fractions, decimals, percents",
+  "domain": "Number Sense & Operations"
+ },
+ "MA.7.NSO.2.1": {
+  "subject": "math",
+  "title": "Multi-step expressions with rationals, exponents, absolute value",
+  "domain": "Number Sense & Operations"
+ },
+ "MA.7.NSO.2.2": {
+  "subject": "math",
+  "title": "Add, subtract, multiply, divide rational numbers",
+  "domain": "Number Sense & Operations"
+ },
+ "MA.7.NSO.2.3": {
+  "subject": "math",
+  "title": "Real-world problems with rational numbers",
+  "domain": "Number Sense & Operations"
+ },
+ "MA.7.AR.1.1": {
+  "subject": "math",
+  "title": "Add/subtract linear expressions with rational coefficients",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.1.2": {
+  "subject": "math",
+  "title": "Decide whether two linear expressions are equivalent",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.2.1": {
+  "subject": "math",
+  "title": "Write and solve two-step linear inequalities",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.2.2": {
+  "subject": "math",
+  "title": "Write and solve two-step linear equations",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.3.1": {
+  "subject": "math",
+  "title": "Multi-step percent problems (discount, tax, tip, interest, % change)",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.3.2": {
+  "subject": "math",
+  "title": "Multi-step ratio and rate problems",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.3.3": {
+  "subject": "math",
+  "title": "Convert units across measurement systems",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.4.1": {
+  "subject": "math",
+  "title": "Decide whether a relationship is proportional",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.4.2": {
+  "subject": "math",
+  "title": "Find the constant of proportionality",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.4.3": {
+  "subject": "math",
+  "title": "Interpret y = px in context",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.4.4": {
+  "subject": "math",
+  "title": "Translate between proportional representations",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.AR.4.5": {
+  "subject": "math",
+  "title": "Real-world proportional relationship problems",
+  "domain": "Algebraic Reasoning"
+ },
+ "MA.7.GR.1.1": {
+  "subject": "math",
+  "title": "Area of trapezoids, parallelograms, rhombi",
+  "domain": "Geometric Reasoning"
+ },
+ "MA.7.GR.1.2": {
+  "subject": "math",
+  "title": "Area of composite figures",
+  "domain": "Geometric Reasoning"
+ },
+ "MA.7.GR.1.3": {
+  "subject": "math",
+  "title": "Circumference of a circle",
+  "domain": "Geometric Reasoning"
+ },
+ "MA.7.GR.1.4": {
+  "subject": "math",
+  "title": "Area of a circle",
+  "domain": "Geometric Reasoning"
+ },
+ "MA.7.GR.1.5": {
+  "subject": "math",
+  "title": "Scale drawings and scale factors",
+  "domain": "Geometric Reasoning"
+ },
+ "MA.7.GR.2.1": {
+  "subject": "math",
+  "title": "Surface area of a cylinder from its net",
+  "domain": "Geometric Reasoning"
+ },
+ "MA.7.GR.2.2": {
+  "subject": "math",
+  "title": "Real-world cylinder surface area",
+  "domain": "Geometric Reasoning"
+ },
+ "MA.7.GR.2.3": {
+  "subject": "math",
+  "title": "Volume of a cylinder",
+  "domain": "Geometric Reasoning"
+ },
+ "MA.7.DP.1.1": {
+  "subject": "math",
+  "title": "Choose and use measures of center/variation (outliers)",
+  "domain": "Data Analysis & Probability"
+ },
+ "MA.7.DP.1.2": {
+  "subject": "math",
+  "title": "Compare two populations using center and spread",
+  "domain": "Data Analysis & Probability"
+ },
+ "MA.7.DP.1.3": {
+  "subject": "math",
+  "title": "Use a random sample to make predictions",
+  "domain": "Data Analysis & Probability"
+ },
+ "MA.7.DP.1.4": {
+  "subject": "math",
+  "title": "Circle graphs and proportional reasoning",
+  "domain": "Data Analysis & Probability"
+ },
+ "MA.7.DP.1.5": {
+  "subject": "math",
+  "title": "Choose an appropriate data display",
+  "domain": "Data Analysis & Probability"
+ },
+ "MA.7.DP.2.1": {
+  "subject": "math",
+  "title": "Sample space of a simple experiment",
+  "domain": "Data Analysis & Probability"
+ },
+ "MA.7.DP.2.2": {
+  "subject": "math",
+  "title": "Compare likelihood of chance events",
+  "domain": "Data Analysis & Probability"
+ },
+ "MA.7.DP.2.3": {
+  "subject": "math",
+  "title": "Theoretical probability",
+  "domain": "Data Analysis & Probability"
+ },
+ "MA.7.DP.2.4": {
+  "subject": "math",
+  "title": "Experimental vs. theoretical probability",
+  "domain": "Data Analysis & Probability"
+ },
+ "ELA.7.R.1.1": {
+  "subject": "ela",
+  "title": "Impact of setting on character and plot",
+  "domain": "Reading"
+ },
+ "ELA.7.R.1.2": {
+  "subject": "ela",
+  "title": "Compare themes and their development",
+  "domain": "Reading"
+ },
+ "ELA.7.R.1.3": {
+  "subject": "ela",
+  "title": "Narrators (incl. unreliable) and shifts in point of view",
+  "domain": "Reading"
+ },
+ "ELA.7.R.1.4": {
+  "subject": "ela",
+  "title": "Impact of poetic forms on meaning and style",
+  "domain": "Reading"
+ },
+ "ELA.7.R.2.1": {
+  "subject": "ela",
+  "title": "How text sections/features convey purpose",
+  "domain": "Reading"
+ },
+ "ELA.7.R.2.2": {
+  "subject": "ela",
+  "title": "Compare central ideas and their development",
+  "domain": "Reading"
+ },
+ "ELA.7.R.2.3": {
+  "subject": "ela",
+  "title": "Author’s purpose through diction and syntax",
+  "domain": "Reading"
+ },
+ "ELA.7.R.2.4": {
+  "subject": "ela",
+  "title": "Track an argument; evaluate reasoning",
+  "domain": "Reading"
+ },
+ "ELA.7.R.3.1": {
+  "subject": "ela",
+  "title": "Figurative language, tone, and allusions",
+  "domain": "Reading"
+ },
+ "ELA.7.R.3.2": {
+  "subject": "ela",
+  "title": "Paraphrase grade-level text",
+  "domain": "Reading"
+ },
+ "ELA.7.R.3.3": {
+  "subject": "ela",
+  "title": "Compare authors’ differing perspectives",
+  "domain": "Reading"
+ },
+ "ELA.7.R.3.4": {
+  "subject": "ela",
+  "title": "Meaning/significance of rhetorical devices",
+  "domain": "Reading"
+ },
+ "ELA.7.V.1.2": {
+  "subject": "ela",
+  "title": "Greek and Latin roots and affixes",
+  "domain": "Vocabulary"
+ },
+ "ELA.7.V.1.3": {
+  "subject": "ela",
+  "title": "Context clues, connotation, word relationships",
+  "domain": "Vocabulary"
+ },
+ "ELA.7.C.3.1": {
+  "subject": "ela",
+  "title": "Grade-level grammar and punctuation conventions",
+  "domain": "Conventions"
+ },
+ "SC.7.N.1.1": {
+  "subject": "science",
+  "title": "Plan investigations, identify variables, analyze data",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.1.2": {
+  "subject": "science",
+  "title": "Replication and repeated trials",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.1.3": {
+  "subject": "science",
+  "title": "Experiments vs. other types of investigation",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.1.4": {
+  "subject": "science",
+  "title": "Test (independent) and outcome (dependent) variables",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.1.5": {
+  "subject": "science",
+  "title": "Methods in different fields of science",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.1.6": {
+  "subject": "science",
+  "title": "Empirical evidence",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.1.7": {
+  "subject": "science",
+  "title": "Debate and confirmation in science",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.2.1": {
+  "subject": "science",
+  "title": "Scientific knowledge changes with new evidence",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.3.1": {
+  "subject": "science",
+  "title": "Theories vs. laws",
+  "domain": "Nature of Science"
+ },
+ "SC.7.N.3.2": {
+  "subject": "science",
+  "title": "Benefits and limits of models",
+  "domain": "Nature of Science"
+ },
+ "SC.7.E.6.1": {
+  "subject": "science",
+  "title": "Layers of the solid Earth",
+  "domain": "Earth Structures"
+ },
+ "SC.7.E.6.2": {
+  "subject": "science",
+  "title": "Rock cycle, surface and sub-surface events",
+  "domain": "Earth Structures"
+ },
+ "SC.7.E.6.3": {
+  "subject": "science",
+  "title": "Measuring Earth’s age (superposition, radioactive dating)",
+  "domain": "Earth Structures"
+ },
+ "SC.7.E.6.4": {
+  "subject": "science",
+  "title": "Evidence that Earth changed over geologic time",
+  "domain": "Earth Structures"
+ },
+ "SC.7.E.6.5": {
+  "subject": "science",
+  "title": "Plate tectonics: slow and rapid surface changes",
+  "domain": "Earth Structures"
+ },
+ "SC.7.E.6.6": {
+  "subject": "science",
+  "title": "Human impact on Earth",
+  "domain": "Earth Structures"
+ },
+ "SC.7.E.6.7": {
+  "subject": "science",
+  "title": "Heat flow and plate boundaries: quakes, volcanoes, mountains",
+  "domain": "Earth Structures"
+ },
+ "SC.7.P.10.1": {
+  "subject": "science",
+  "title": "Sun’s radiation and the electromagnetic spectrum",
+  "domain": "Energy & Waves"
+ },
+ "SC.7.P.10.2": {
+  "subject": "science",
+  "title": "Light reflected, refracted, absorbed",
+  "domain": "Energy & Waves"
+ },
+ "SC.7.P.10.3": {
+  "subject": "science",
+  "title": "Waves travel at different speeds in different materials",
+  "domain": "Energy & Waves"
+ },
+ "SC.7.P.11.1": {
+  "subject": "science",
+  "title": "Adding/removing heat: temperature and state",
+  "domain": "Energy & Waves"
+ },
+ "SC.7.P.11.2": {
+  "subject": "science",
+  "title": "Energy transformations",
+  "domain": "Energy & Waves"
+ },
+ "SC.7.P.11.3": {
+  "subject": "science",
+  "title": "Conservation of energy",
+  "domain": "Energy & Waves"
+ },
+ "SC.7.P.11.4": {
+  "subject": "science",
+  "title": "Heat flows from warmer to cooler",
+  "domain": "Energy & Waves"
+ },
+ "SC.7.L.15.1": {
+  "subject": "science",
+  "title": "Fossil evidence and evolution",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.15.2": {
+  "subject": "science",
+  "title": "Variation and natural selection",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.15.3": {
+  "subject": "science",
+  "title": "Failure to adapt and extinction",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.16.1": {
+  "subject": "science",
+  "title": "DNA, genes, chromosomes, heredity",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.16.2": {
+  "subject": "science",
+  "title": "Punnett squares and pedigrees",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.16.3": {
+  "subject": "science",
+  "title": "Sexual vs. asexual reproduction (meiosis/mitosis)",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.16.4": {
+  "subject": "science",
+  "title": "Biotechnology impacts",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.17.1": {
+  "subject": "science",
+  "title": "Producers, consumers, decomposers; energy in food webs",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.17.2": {
+  "subject": "science",
+  "title": "Mutualism, predation, parasitism, competition, commensalism",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SC.7.L.17.3": {
+  "subject": "science",
+  "title": "Limiting factors in local ecosystems",
+  "domain": "Heredity, Evolution & Ecology"
+ },
+ "SS.7.CG.1.1": {
+  "subject": "ss",
+  "title": "Influence of Greece, Rome, Judeo-Christian tradition",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.2": {
+  "subject": "ss",
+  "title": "Founding principles on law and government",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.3": {
+  "subject": "ss",
+  "title": "Magna Carta, Mayflower Compact, English Bill of Rights, Common Sense",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.4": {
+  "subject": "ss",
+  "title": "Enlightenment: Montesquieu and Locke",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.5": {
+  "subject": "ss",
+  "title": "British policies leading to the Declaration",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.6": {
+  "subject": "ss",
+  "title": "Ideas and grievances in the Declaration",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.7": {
+  "subject": "ss",
+  "title": "Weaknesses of the Articles of Confederation",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.8": {
+  "subject": "ss",
+  "title": "Purpose of the Preamble",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.9": {
+  "subject": "ss",
+  "title": "How the Constitution limits government power",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.10": {
+  "subject": "ss",
+  "title": "Federalists vs. Anti-Federalists",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.1.11": {
+  "subject": "ss",
+  "title": "Rule of law",
+  "domain": "Foundations of Government"
+ },
+ "SS.7.CG.2.1": {
+  "subject": "ss",
+  "title": "Citizenship and naturalization",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.2": {
+  "subject": "ss",
+  "title": "Obligations vs. responsibilities",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.3": {
+  "subject": "ss",
+  "title": "Bill of Rights and other amendments",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.4": {
+  "subject": "ss",
+  "title": "How the Constitution safeguards and limits rights",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.5": {
+  "subject": "ss",
+  "title": "Trial process and juries",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.6": {
+  "subject": "ss",
+  "title": "Elections, voting, and political parties",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.7": {
+  "subject": "ss",
+  "title": "Qualifications for office",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.8": {
+  "subject": "ss",
+  "title": "Media, individuals, interest groups",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.9": {
+  "subject": "ss",
+  "title": "Bias, symbolism, propaganda",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.2.10": {
+  "subject": "ss",
+  "title": "Solving state/local problems",
+  "domain": "Citizenship & Participation"
+ },
+ "SS.7.CG.3.1": {
+  "subject": "ss",
+  "title": "Constitutional republic vs. other forms",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.2": {
+  "subject": "ss",
+  "title": "Federal vs. confederal and unitary systems",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.3": {
+  "subject": "ss",
+  "title": "Three branches: structure and function",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.4": {
+  "subject": "ss",
+  "title": "Federalism: Article IV and the 10th Amendment",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.5": {
+  "subject": "ss",
+  "title": "Amendment process (Article V)",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.6": {
+  "subject": "ss",
+  "title": "13th, 14th, 15th, 19th, 24th, 26th Amendments",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.7": {
+  "subject": "ss",
+  "title": "Legislative branch",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.8": {
+  "subject": "ss",
+  "title": "Executive branch",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.9": {
+  "subject": "ss",
+  "title": "Judicial branch",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.10": {
+  "subject": "ss",
+  "title": "Sources and types of law",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.11": {
+  "subject": "ss",
+  "title": "Landmark Supreme Court cases",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.12": {
+  "subject": "ss",
+  "title": "U.S. vs. Florida constitutions",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.13": {
+  "subject": "ss",
+  "title": "Government services by level",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.14": {
+  "subject": "ss",
+  "title": "Electoral College",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.3.15": {
+  "subject": "ss",
+  "title": "Free market vs. government-controlled economies",
+  "domain": "Structure & Functions of Government"
+ },
+ "SS.7.CG.4.1": {
+  "subject": "ss",
+  "title": "Foreign vs. domestic policy",
+  "domain": "U.S. & the World"
+ },
+ "SS.7.CG.4.2": {
+  "subject": "ss",
+  "title": "International organizations",
+  "domain": "U.S. & the World"
+ },
+ "SS.7.CG.4.3": {
+  "subject": "ss",
+  "title": "U.S. actions in international conflicts",
+  "domain": "U.S. & the World"
+ },
+ "SS.7.CG.4.4": {
+  "subject": "ss",
+  "title": "Significance of September 11, 2001",
+  "domain": "U.S. & the World"
+ }
+}

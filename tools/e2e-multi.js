@@ -1,0 +1,135 @@
+// End-to-end test (local demo mode): drives the real UI in headless Chrome.
+//   Ethan and Keira each sign in, answer right and wrong (reteach + "new one like it" retry + "Try again"),
+//   finish worksheets; then the Parent signs in and checks both kids on one dashboard (tabs, preview, export, reset).
+// Forces local demo mode by serving an empty data/supabase-config.json, so no live Supabase project is touched.
+// The parent PIN is NOT used: the test serves its own throwaway PIN hash in place of data/parent-gate.json.
+// Needs: python3 -m http.server 8765 --bind 127.0.0.1 (from the project folder) and puppeteer-core on NODE_PATH.
+// Usage: node tools/e2e-multi.js [--shots screens]
+const puppeteer = require('puppeteer-core'); const crypto = require('crypto'); const path = require('path'); const fs = require('fs');
+const BASE = 'http://127.0.0.1:8765/';
+const shotsDir = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
+const TEST_PIN = String(100000 + crypto.randomInt(899999)); const salt = crypto.randomBytes(16);
+const gate = { algo: 'SHA-256', salt: salt.toString('hex'), hash: crypto.createHash('sha256').update(Buffer.concat([salt, Buffer.from(TEST_PIN)])).digest('hex'), note: 'test-only' };
+let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fails.push(m); };
+
+(async () => {
+  const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--headless=new'] });
+  const p = await b.newPage(); await p.setViewport({ width: 1180, height: 900 });
+  const errs = []; p.on('pageerror', (e) => errs.push('pageerror ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push('console ' + m.text()); });
+  await p.setRequestInterception(true);
+  p.on('request', (r) => (r.url().includes('/data/supabase-config.json') ? r.respond({ status: 200, contentType: 'application/json', body: '{"url":"","anonKey":""}' })
+    : r.url().endsWith('/data/parent-gate.json') ? r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(gate) }) : r.continue()));
+  p.on('dialog', (d) => d.accept());
+  const shot = async (name) => { if (shotsDir) { fs.mkdirSync(shotsDir, { recursive: true }); await p.screenshot({ path: path.join(shotsDir, name), fullPage: false }); } };
+  const go = async (hash, q = '?today=2026-12-23') => { await p.goto(BASE + q + hash, { waitUntil: 'networkidle0' }); };
+  const waitText = (t) => p.waitForFunction((t) => document.body.innerText.includes(t), { timeout: 8000 }, t);
+
+  // ---------- login screen ----------
+  await go('#/'); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await go('#/');
+  const tiles = await p.$$eval('.tile b', (e) => e.map((x) => x.textContent));
+  check(JSON.stringify(tiles) === '["Ethan","Keira","Parent"]', 'login screen shows Ethan, Keira, Parent tiles: ' + tiles.join(', '));
+  check(await p.$eval('body', (b) => b.innerText.includes('Demo mode')), 'demo-mode banner shown when supabase-config.json is empty');
+  await shot('01-login.png');
+
+  async function studentRun(user, expectGrade, codePrefix, shotName) {
+    console.log(`\n${user}:`);
+    await go('#/login'); await p.click(`.tile[data-user="${user}"]`); await p.waitForSelector('#loginForm');
+    await p.click('#signInBtn'); await p.waitForSelector('.subjects');
+    const hello = await p.$eval('h1', (h) => h.textContent);
+    check(hello.toLowerCase().includes(user), `${user} home greets them ("${hello.trim()}")`);
+    check(await p.$eval('body', (b, g) => b.innerText.includes('grade ' + g), expectGrade), `${user} home shows grade ${expectGrade}`);
+    check(await p.evaluate(() => !!document.querySelector('#signOut')), 'Sign out button present');
+    // student cannot open the parent dashboard
+    await p.evaluate(() => { location.hash = '#/parent'; }); await new Promise((r) => setTimeout(r, 300));
+    check(await p.evaluate(() => !document.body.innerText.includes('Parent Dashboard')), `${user} is redirected away from #/parent`);
+    const ans = (key, i) => p.evaluate((key, i, user) => {
+      const P = JSON.parse(localStorage.getItem('ww:v2:' + user)).progress[key]; const slot = P.slots[i]; const base = WW_ENGINE.worksheets[key].items[i];
+      const it = slot.variant ? WW_ENGINE.regenMath(base, slot.variant) : base;
+      const a = it.type === 'num' ? (typeof it.answer === 'object' ? WW.fstr(it.answer) : String(it.answer)) : it.type === 'pair' ? '(' + it.answer.join(', ') + ')' : it.type === 'numlist' ? it.answer.join(', ') : it.answer;
+      return { type: it.type, ans: a, code: it.code, prompt: it.prompt, choices: it.choices, wrongAns: it.type === 'mc' ? it.choices.find((c) => c !== it.answer) : '-98765' };
+    }, key, i, user);
+    let answered = 0;
+    for (const [date, sid] of [['2026-12-21', 'math'], ['2026-12-21', 'ss'], ['2026-12-21', 'ela'], ['2026-12-22', 'science']]) {
+      const key = date + '|' + sid; await go(`#/ws/${date}/${sid}`); await p.waitForSelector('.q');
+      const n = await p.$$eval('.q', (e) => e.length);
+      for (let i = 0; i < n; i++) {
+        let info = await ans(key, i);
+        if (i === 0) check(info.code.startsWith(codePrefix[sid]), `${sid} Q1 uses ${codePrefix[sid]}… standard (${info.code})`);
+        const answer = async (txt) => {
+          if (info.type === 'mc') { await p.click(`#q${i} [data-choice="${info.choices.indexOf(txt)}"]`); }
+          else { await p.click(`#in${i}`, { clickCount: 3 }); await p.type(`#in${i}`, txt); }
+          await p.click(`#q${i} [data-act=check]`);
+        };
+        if (i === 1 || i === 3) {
+          await answer(info.wrongAns);
+          check(!!(await p.$(`#q${i} .reteach li`)), `${sid} Q${i + 1}: wrong answer shows step-by-step reteach`);
+          const btn = await p.$eval(`#q${i} [data-act=retry]`, (x) => x.textContent);
+          check(sid === 'math' ? btn === 'Try a new one like it' : btn === 'Try again', `${sid} Q${i + 1}: retry button "${btn}"`);
+          if (i === 1 && sid === 'math' && shotName) { await p.setViewport({ width: 1180, height: 1500 }); await p.evaluate(() => window.scrollTo(0, 0)); await shot(shotName); await p.setViewport({ width: 1180, height: 900 }); }
+          await p.click(`#q${i} [data-act=retry]`);
+          const info2 = await ans(key, i);
+          if (sid === 'math') check(info2.prompt !== info.prompt && info2.code === info.code, `math Q${i + 1}: retry is a fresh problem on the same standard`);
+          info = info2;
+        }
+        await answer(info.ans); answered++;
+        const okNow = await p.$(`#q${i}.correct`); if (!okNow) check(false, `${key} Q${i + 1} correct answer not accepted (${info.ans})`);
+      }
+      await p.click('#finish'); await p.waitForSelector('.result .big');
+      const score = await p.$eval('.result .big', (e) => e.textContent);
+      check(score === `${n - 2} / ${n}`, `${sid} worksheet finished, first-try score ${score}`);
+    }
+    await go('#/'); await p.waitForSelector('#signOut'); await p.click('#signOut'); await p.waitForSelector('.tiles');
+    check(true, `${user} signed out (back on login screen)`);
+    return answered;
+  }
+
+  const e = await studentRun('ethan', 5, { math: 'MA.5', ss: 'SS.5', ela: 'ELA.5', science: 'SC.5' }, null);
+  const k = await studentRun('keira', 7, { math: 'MA.7', ss: 'SS.7.CG', ela: 'ELA.7', science: 'SC.7' }, '02-keira-worksheet.png');
+
+  // Keira's civics label
+  // ---------- parent ----------
+  console.log('\nparent:');
+  await go('#/login/parent'); await p.waitForSelector('#secret');
+  await p.type('#secret', '000000'); await p.click('#signInBtn'); await waitText('not right');
+  check(true, 'wrong parent PIN rejected');
+  await p.click('#secret', { clickCount: 3 }); await p.type('#secret', TEST_PIN); await p.click('#signInBtn');
+  await p.waitForSelector('.kids'); await new Promise((r) => setTimeout(r, 200));
+  const cards = await p.$$eval('.kid', (c) => c.map((x) => ({ kid: x.dataset.kid, txt: x.innerText })));
+  check(cards.length === 2 && cards[0].kid === 'ethan' && cards[1].kid === 'keira', 'dashboard shows side-by-side cards for Ethan and Keira');
+  check(cards.every((c) => /4\s*\/60/.test(c.txt.replace(/\n/g, ''))), 'each card shows 4/60 worksheets done');
+  check(cards.every((c) => c.txt.includes('first-try accuracy') && /\d+%/.test(c.txt)), 'each card shows accuracy %');
+  check(cards.every((c) => c.txt.includes('Top gaps')), 'each card lists top gap standards');
+  check(cards.every((c) => c.txt.includes('day streak')), 'each card shows streak');
+  await shot('03-parent-dashboard.png');
+  // tabs
+  const tabTxt = async () => p.$eval('#kidDetail', (d) => d.dataset.kid + '|' + d.innerText.slice(0, 4000));
+  check((await tabTxt()).startsWith('ethan|') && (await tabTxt()).includes('MA.5.'), 'Ethan tab shows his grade-5 standards');
+  await p.click('.tab:nth-child(2)'); await p.waitForFunction(() => document.querySelector('#kidDetail').dataset.kid === 'keira');
+  const kt = await tabTxt(); check(kt.includes('MA.7.') && kt.includes('Civics') && kt.includes('Day by day') && kt.includes('Standard mastery'), 'Keira tab shows subject breakdown, day grid, MA.7 mastery table, Civics');
+  // preview toggle
+  const futureLinksOff = await p.$$eval('table.grid a', (a) => a.filter((x) => x.getAttribute('href').includes('2027-01-04')).length);
+  await p.click('#pvAll'); await p.waitForFunction(() => document.querySelector('#pvAll') && document.querySelector('#pvAll').checked);
+  const futureLinksOn = await p.$$eval('table.grid a', (a) => a.filter((x) => x.getAttribute('href').includes('2027-01-04')).length);
+  check(futureLinksOff === 0 && futureLinksOn === 4, `preview-all toggle unlocks future-day previews (${futureLinksOff} -> ${futureLinksOn})`);
+  await go('#/preview/keira/2027-01-04/math'); await p.waitForSelector('.q');
+  const pv = await p.$$eval('.q', (q) => q.map((x) => !!x.querySelector('.reteach') && x.innerText.includes('Answer:')));
+  check(pv.length === 10 && pv.every(Boolean), 'read-only preview of a future Keira math sheet shows 10 answers + reteach');
+  await go('#/parent/keira'); await p.waitForSelector('.kids');
+  // export (both) -> download blob created without errors
+  await p.evaluate(() => { window.__dl = []; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__dl.push(this.download); return; } return o.call(this); }; });
+  await p.click('[data-export="all"]'); await p.click('[data-export="keira"]');
+  const dls = await p.evaluate(() => window.__dl); check(dls.length === 2 && /all/.test(dls[0]) && /keira/.test(dls[1]), 'JSON export for both kids and for one kid: ' + dls.join(', '));
+  // per-child reset
+  await p.click('[data-reset="keira"]'); await p.waitForFunction(() => /0\s*\/\s*60/.test(document.querySelector('.kid[data-kid="keira"]').innerText.replace(/\n/g, '')));
+  const after = await p.$$eval('.kid', (c) => c.map((x) => x.innerText.replace(/\n/g, ' ')));
+  check(/0\s*\/\s*60/.test(after[1]) && /4\s*\/\s*60/.test(after[0]), 'reset Keira clears only Keira (Ethan still 4/60)');
+  await p.click('#signOut'); await p.waitForSelector('.tiles'); check(true, 'parent signed out');
+  // parent session must not survive: going to #/parent shows the login
+  await go('#/parent'); check(!!(await p.$('.tiles')), 'after sign-out, #/parent shows login screen');
+
+  console.log(`\nanswered ${e} (Ethan) + ${k} (Keira) questions through the UI`);
+  check(errs.length === 0, 'no page/console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
+  await b.close();
+  console.log(fails.length ? `\n${fails.length} FAILED` : '\nE2E OK');
+  process.exit(fails.length ? 1 : 0);
+})().catch((err) => { console.error(err); process.exit(2); });

@@ -1,9 +1,12 @@
-/* app.js - UI: home/day picker, worksheet player (auto-grade + inline reteach + retry), parent summary.
-   Progress lives only in this browser's localStorage (key "ww:v1"). */
+/* app.js - UI: sign-in screen, per-student home/day picker, worksheet player (auto-grade + inline reteach + retry),
+   and the unified Parent Dashboard (#/parent) covering every student.
+   Storage/auth is in sync.js (Supabase when configured, otherwise this browser only). */
 (function () {
-  const WW = window.WW; const qs = new URLSearchParams(location.search);
-  const STORE_KEY = 'ww:v1';
-  let ENG, CFG, STD, WGT, GATE, DB;
+  const WW = window.WW; const Store = WW.Store; const qs = new URLSearchParams(location.search);
+  let CFG, GATE, SB;            // app config, parent PIN hash (local mode), supabase config
+  const S = {};                 // per student: { student, WGT, STD, ENG, DB }
+  let USER = null;              // { username, role, student, label }
+  let SK = null, ENG, STD, DB;  // the student currently shown (student role, or parent preview)
   const $app = document.getElementById('app');
 
   // ---------- helpers ----------
@@ -17,30 +20,39 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function fmt(s) {
     let h = esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-    return h.replace(/(^|[^\d\/.])(\d+)\/(\d+)(?![\d\/])/g, (m, p, a, b) => p + '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>');
+    // simple "| a | b |" tables (one row per line)
+    h = h.replace(/(?:^|\n)((?:\|[^\n]*\|(?:\n|$))+)/g, (m, block) => {
+      const rows = block.trim().split('\n').map((r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+      return '\n<table class="mini">' + rows.map((r, i) => '<tr>' + r.map((c) => (i ? '<td>' : '<th>') + c + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
+    });
+    h = h.replace(/(^|[^\d\/.])(\d+)\/(\d+)(?![\d\/])/g, (m, p, a, b) => p + '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>');
+    return h.replace(/([\w)])\^(\d+|\?)/g, '$1<sup>$2</sup>');
   }
   const dlabel = (date, opts) => new Date(date + 'T12:00:00').toLocaleDateString(undefined, opts || { weekday: 'short', month: 'short', day: 'numeric' });
   const subj = (id) => ENG.subjectById(id);
   const wsKey = (date, s) => date + '|' + s;
-  const name = () => CFG.studentName;
   function answerText(it) {
     if (it.type === 'num') return typeof it.answer === 'object' ? WW.fstr(it.answer) : String(it.answer);
     if (it.type === 'pair') return '(' + it.answer.join(', ') + ')';
     if (it.type === 'numlist') return it.answer.join(', ');
     return it.answer;
   }
-  function load() { try { const d = JSON.parse(localStorage.getItem(STORE_KEY)); if (d && d.progress) return d; } catch (e) { /* ignore */ } return { progress: {} }; }
-  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) { /* storage full/blocked */ } }
+  function useStudent(key) { SK = key; const x = S[key]; ENG = x.ENG; STD = x.STD; DB = x.DB; window.WW_ENGINE = ENG; }
+  function saveCur() { if (CUR) Store.touch(SK, CUR.ws, CUR.P, DB); else Store.saveLocal(SK, DB); }
+  const isParent = () => USER && USER.role === 'parent';
+  const previewAll = () => { try { return sessionStorage.getItem('ww:preview-all') === '1'; } catch (e) { return false; } };
+  const setPreviewAll = (on) => { try { sessionStorage.setItem('ww:preview-all', on ? '1' : '0'); } catch (e) { /* ignore */ } };
+  const clearHandlers = () => { $app.onclick = null; $app.oninput = null; $app.onkeydown = null; $app.onchange = null; };
 
   // ---------- progress model ----------
   function getProgress(ws, create) {
     let P = DB.progress[ws.key];
-    if (P && !P.slots.every((s, i) => ws.items[i] && s.id === ws.items[i].id) || (P && P.slots.length !== ws.items.length)) {
+    if ((P && !P.slots.every((s, i) => ws.items[i] && s.id === ws.items[i].id)) || (P && P.slots.length !== ws.items.length)) {
       if (!P.completedAt) { delete DB.progress[ws.key]; P = null; } else P.stale = true; // worksheet changed (weights edited) after completion
     }
     if (!P && create) {
       P = DB.progress[ws.key] = { startedAt: Date.now(), slots: ws.items.map((it) => ({ id: it.id, code: it.code, attempts: 0, wrong: 0, status: 'open', firstTry: null, answer: '', variant: 0 })) };
-      save();
+      Store.touch(SK, ws, P, DB);
     }
     return P || null;
   }
@@ -48,27 +60,74 @@
     const done = P.slots.filter((s) => s.status !== 'open');
     return { total: P.slots.length, answered: done.length, firstTry: P.slots.filter((s) => s.firstTry === true).length, recovered: P.slots.filter((s) => s.status === 'correct' && s.firstTry === false).length, reviewed: P.slots.filter((s) => s.status === 'reviewed').length };
   };
-  function sheetStatus(ws) { const P = DB.progress[ws.key]; if (!P) return 'new'; if (P.completedAt) return 'done'; return P.slots.some((s) => s.status !== 'open' || s.answer) ? 'prog' : 'new'; }
+  const sheetStatusIn = (db, ws) => { const P = db.progress[ws.key]; if (!P) return 'new'; if (P.completedAt) return 'done'; return P.slots.some((s) => s.status !== 'open' || s.answer) ? 'prog' : 'new'; };
+  const sheetStatus = (ws) => sheetStatusIn(DB, ws);
 
-  // ---------- views ----------
-  function setBrand() {
-    document.getElementById('brandName').textContent = 'Winter Break Worksheets';
-    document.title = 'Winter Break Worksheets';
-    document.getElementById('footNote').textContent = 'Progress is saved on this device only. ' + CFG.breakNote;
+  // ---------- chrome ----------
+  const STATUS_TEXT = { local: '💾 Demo mode: saved on this device', idle: '☁️ Sync ready', saving: '☁️ Saving…', synced: '☁️ Synced', offline: '⚠️ Offline: saved here, will sync later' };
+  function paintHeader() {
+    const nav = document.getElementById('nav');
+    if (!USER) { nav.innerHTML = ''; return; }
+    const home = isParent() ? `<a href="#/parent" id="navHome">Dashboard</a>` : `<a href="#/" id="navHome">Home</a>`;
+    nav.innerHTML = `${home}<span class="who" id="who">${esc(USER.label)}${isParent() ? '' : ' · ' + esc(S[USER.student] ? 'grade ' + S[USER.student].student.grade : '')}</span><button class="signout" id="signOut">Sign out</button>`;
+    document.getElementById('signOut').onclick = async () => { await Store.signOut(); USER = null; SK = null; paintHeader(); location.hash = '#/login'; route(); };
   }
-  function defaultDay() {
-    const t = today(); const d = ENG.days;
-    if (t < d[0]) return d[0];
-    if (t > d[d.length - 1]) return d[d.length - 1];
-    return t;
+  function paintFoot() {
+    document.getElementById('footNote').textContent = (Store.mode === 'supabase' ? 'Progress syncs to your family account and is cached on this device. ' : 'Demo mode: progress is saved on this device only. ') + CFG.breakNote;
   }
 
+  // ---------- sign-in ----------
+  function viewLogin(username) {
+    CUR = null; clearHandlers();
+    const local = Store.mode === 'local';
+    if (!username) {
+      let h = `<div class="login"><h1>Who's practicing today?</h1><p class="muted">Tap your name to sign in.</p>`;
+      if (local) h += `<div class="banner small">Demo mode: Supabase is not connected yet, so progress stays on this device. Students sign in with a tap; the parent uses the parent PIN.${Store.initError ? ' ' + esc(Store.initError) : ''}</div>`;
+      h += `<div class="tiles">` + CFG.users.map((u) => {
+        const st = u.student && S[u.student]; const icon = u.role === 'parent' ? '🧑‍🏫' : st && st.student.grade >= 7 ? '🎧' : '🚀';
+        return `<a class="tile ${u.role}" href="#/login/${esc(u.username)}" data-user="${esc(u.username)}"><span class="av">${icon}</span><b>${esc(u.label)}</b><span class="small muted">${esc(u.sub || u.role)}</span></a>`;
+      }).join('') + `</div></div>`;
+      $app.innerHTML = h; return;
+    }
+    const u = Store.userFor(username); if (!u) { location.hash = '#/login'; return; }
+    const needSecret = !local || u.role === 'parent';
+    const label = u.role === 'parent' ? (local ? 'Parent PIN' : 'Parent password') : 'Passcode';
+    $app.innerHTML = `<form class="card login-form" id="loginForm" autocomplete="on">
+      <a class="small" href="#/login">← Not ${esc(u.label)}?</a>
+      <h1>${u.role === 'parent' ? 'Parent sign-in' : 'Hi ' + esc(u.label) + '!'}</h1>
+      ${Store.mode === 'supabase' ? `<input type="hidden" name="username" autocomplete="username" value="${esc(Store.emailFor(u.username))}">` : ''}
+      ${needSecret ? `<label class="lbl" for="secret">${label}</label><input class="pin-input wide" id="secret" name="password" type="password" autocomplete="current-password" ${u.role === 'parent' && local ? 'inputmode="numeric"' : ''} required>`
+        : `<p class="muted">Demo mode: no passcode needed on this device.</p>`}
+      <button class="btn big" id="signInBtn" type="submit">${needSecret ? 'Sign in' : 'Start practicing'}</button>
+      <p class="gate-msg" id="loginMsg" role="status"></p></form>`;
+    const form = document.getElementById('loginForm'), msg = document.getElementById('loginMsg'), btn = document.getElementById('signInBtn');
+    const inp = document.getElementById('secret'); if (inp) setTimeout(() => inp.focus(), 0);
+    form.onsubmit = async (e) => {
+      e.preventDefault(); btn.disabled = true; msg.className = 'gate-msg'; msg.textContent = 'Signing in…';
+      try {
+        USER = await Store.signIn(u.username, inp ? inp.value : '');
+        msg.textContent = 'Loading progress…'; await afterSignIn();
+        location.hash = isParent() ? '#/parent' : '#/';
+      } catch (err) { msg.className = 'gate-msg no'; msg.textContent = err.message; if (inp) { inp.value = ''; inp.focus(); } }
+      btn.disabled = false;
+    };
+  }
+  async function afterSignIn() {
+    const keys = isParent() ? Object.keys(S) : [USER.student];
+    for (const k of keys) { if (!S[k]) throw new Error('This account is linked to an unknown student.'); S[k].DB = await Store.pull(k); }
+    if (!isParent()) useStudent(USER.student);
+    paintHeader();
+  }
+
+  // ---------- student home ----------
+  function defaultDay() { const t = today(); const d = ENG.days; if (t < d[0]) return d[0]; if (t > d[d.length - 1]) return d[d.length - 1]; return t; }
   function viewHome(selDate) {
     const days = ENG.days; const t = today(); const sel = days.includes(selDate) ? selDate : defaultDay();
-    const before = t < days[0] && !unlockAll;
+    const before = t < days[0] && !unlockAll; const st = S[SK].student;
     const doneCount = Object.values(DB.progress).filter((p) => p.completedAt).length;
     const catchUp = []; days.forEach((d) => { if (isUnlocked(d) && d < t) ENG.subjects.forEach((s) => { if (sheetStatus(ENG.worksheets[wsKey(d, s.id)]) !== 'done') catchUp.push(d + '|' + s.id); }); });
-    let h = `<h1>Hi ${esc(name())}! 👋</h1><p class="muted">Four short worksheets a day: Math, Reading, Science and Social Studies. Check each answer as you go. If you miss one, you will see how to solve it, then you can try again.</p>`;
+    const names = ENG.subjects.map((s) => s.name.replace(' / ELA', '')).join(', ').replace(/, ([^,]*)$/, ' and $1');
+    let h = `<h1>Hi ${esc(st.name)}! 👋</h1><p class="muted">Four short worksheets a day: ${esc(names)} (grade ${st.grade}). Check each answer as you go. If you miss one, you will see how to solve it, then you can try again.</p>`;
     if (before) h += `<div class="banner">🎄 Winter break starts <b>${dlabel(days[0], { weekday: 'long', month: 'long', day: 'numeric' })}</b>. Your first worksheets unlock that morning, and a new set unlocks every day after that.</div>`;
     h += `<div class="days" role="list">` + days.map((d) => {
       const un = isUnlocked(d); const dots = ENG.subjects.map((s) => `<i class="dot ${sheetStatus(ENG.worksheets[wsKey(d, s.id)]) === 'done' ? 'done' : ''}" style="--c:${s.color}" title="${esc(s.name)}"></i>`).join('');
@@ -77,10 +136,10 @@
     }).join('') + `</div><p class="small muted">Dots show which subjects are finished for that day. Gray days are locked until their date.${catchUp.length ? ' <b>Catch up: ' + catchUp.length + ' worksheet' + (catchUp.length > 1 ? 's' : '') + ' from earlier days still open.</b>' : ''}</p>`;
     h += `<h2>${dlabel(sel, { weekday: 'long', month: 'long', day: 'numeric' })} <span class="muted small">Day ${days.indexOf(sel) + 1} of ${days.length}</span></h2><div class="subjects">`;
     ENG.subjects.forEach((s) => {
-      const ws = ENG.worksheets[wsKey(sel, s.id)]; const un = isUnlocked(sel); const st = sheetStatus(ws); const P = DB.progress[ws.key];
+      const ws = ENG.worksheets[wsKey(sel, s.id)]; const un = isUnlocked(sel); const stt = sheetStatus(ws); const P = DB.progress[ws.key];
       let pill = un ? '<span class="pill">Not started</span>' : '<span class="pill lock">🔒 Locked</span>';
-      if (un && st === 'prog') { const sm = summaryOf(P); pill = `<span class="pill prog">In progress ${sm.answered}/${sm.total}</span>`; }
-      if (st === 'done') { const sm = summaryOf(P); pill = `<span class="pill done">✓ Done: ${sm.firstTry}/${sm.total} first try</span>`; }
+      if (un && stt === 'prog') { const sm = summaryOf(P); pill = `<span class="pill prog">In progress ${sm.answered}/${sm.total}</span>`; }
+      if (stt === 'done') { const sm = summaryOf(P); pill = `<span class="pill done">✓ Done: ${sm.firstTry}/${sm.total} first try</span>`; }
       const inner = `<div class="ic">${s.icon}</div><h3>${esc(s.name)}</h3><div class="muted small">${ws.items.length} questions</div><div style="margin-top:8px">${pill}</div>`;
       h += un ? `<a class="card subj" style="--c:${s.color}" href="#/ws/${sel}/${s.id}">${inner}</a>` : `<div class="card subj" style="--c:${s.color};opacity:.55">${inner}</div>`;
     });
@@ -88,12 +147,13 @@
     $app.innerHTML = h;
   }
 
-  let CUR = null; // current worksheet context
+  // ---------- worksheet player ----------
+  let CUR = null; // { ws, P, s, preview }
   function viewWorksheet(date, sid) {
     const ws = ENG.worksheets[wsKey(date, sid)];
     if (!ws) return viewHome();
     if (!isUnlocked(date)) { $app.innerHTML = `<div class="card"><h2>🔒 Not yet!</h2><p>This worksheet unlocks on ${dlabel(date, { weekday: 'long', month: 'long', day: 'numeric' })}.</p><a class="btn" href="#/">Back</a></div>`; return; }
-    const s = subj(sid); const P = getProgress(ws, true);
+    const s = subj(sid); CUR = null; const P = getProgress(ws, true);
     CUR = { ws, P, s };
     let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/day/${date}">← ${dlabel(date)}</a></div><h1>${s.icon} ${esc(s.name)}</h1></div><div class="muted small" id="progText"></div></div><div class="bar" style="--c:${s.color}"><i id="barFill"></i></div>`;
     if (P.stale) h += `<div class="banner">This worksheet was changed after it was finished (the question weights were updated). Your saved score is kept below. <button class="btn alt" id="restart">Start over with the new version</button></div>`;
@@ -101,22 +161,21 @@
     h += ws.items.map((_, i) => `<div id="qwrap${i}">${qCardHtml(i)}</div>`).join('');
     h += `<div id="finishArea"></div>`;
     $app.innerHTML = h; updateProgress();
-    const rs = document.getElementById('restart'); if (rs) rs.onclick = () => { delete DB.progress[ws.key]; save(); viewWorksheet(date, sid); };
+    const rs = document.getElementById('restart'); if (rs) rs.onclick = () => { delete DB.progress[ws.key]; CUR = null; viewWorksheet(date, sid); };
     if (P.completedAt) renderResult(); else updateFinish();
     $app.onclick = onClick; $app.oninput = onInput; $app.onkeydown = onKey;
   }
-
   const itemFor = (i) => { const { ws, P } = CUR; const base = ws.items[i]; const v = P.slots[i].variant; return v ? ENG.regenMath(base, v) : base; };
 
   function qCardHtml(i) {
-    const { P, s } = CUR; const slot = P.slots[i]; const it = itemFor(i);
+    const { P } = CUR; const slot = P.slots[i]; const it = itemFor(i);
     const done = slot.status !== 'open'; const wrongNow = !done && slot.showReteach;
     const cls = slot.status === 'correct' ? 'correct' : wrongNow ? 'wrong' : '';
     const std = STD[it.code] || { title: '' };
     let h = `<section class="card q ${cls}" id="q${i}" data-i="${i}"><div class="qtop"><span class="qnum">Question ${i + 1}${slot.variant ? ' · a new one like it' : ''}</span><span class="std" title="${esc(std.title)}">${esc(it.code)}</span></div>`;
     if (it.stim) h += `<div class="stim">${fmt(it.stim)}</div>`;
     if (it.svg) h += it.svg;
-    h += `<div class="prompt ${/Input \(x\)/.test(it.prompt) ? 'mono' : ''}" ${/Input \(x\)/.test(it.prompt) ? 'style="font-family:ui-monospace,Menlo,monospace"' : ''}>${fmt(it.prompt)}</div>`;
+    h += `<div class="prompt" ${/Input \(x\)/.test(it.prompt) ? 'style="font-family:ui-monospace,Menlo,monospace"' : ''}>${fmt(it.prompt)}</div>`;
     const dis = done || wrongNow ? 'disabled' : '';
     if (it.type === 'mc') {
       h += `<div class="choices">` + it.choices.map((c, ci) => {
@@ -126,7 +185,7 @@
     } else {
       const ph = it.type === 'pair' ? '(x, y)' : it.type === 'numlist' ? 'smallest, …, largest' : it.type === 'short' ? 'type your answer' : 'your answer';
       h += `<input class="ans" id="in${i}" data-i="${i}" value="${esc(slot.answer || '')}" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" ${dis}>`;
-      if (it.type === 'num') h += `<div class="fmt">${it.unit ? 'Just type the number. ' : ''}You can type fractions like 3/4 or mixed numbers like 2 1/3.</div>`;
+      if (it.type === 'num') h += `<div class="fmt">${it.unit ? 'Just type the number. ' : ''}You can type fractions like 3/4, mixed numbers like 2 1/3, or negatives like -5.</div>`;
     }
     if (done) {
       h += slot.status === 'correct'
@@ -140,34 +199,31 @@
     }
     return h + `</section>`;
   }
-  function reteachHtml(it) {
-    return `<div class="reteach"><h4>💡 How to do it</h4><ol>${it.reteach.map((t) => `<li>${fmt(t)}</li>`).join('')}</ol></div>`;
-  }
+  const reteachHtml = (it) => `<div class="reteach"><h4>💡 How to do it</h4><ol>${it.reteach.map((t) => `<li>${fmt(t)}</li>`).join('')}</ol></div>`;
   function rerender(i) { document.getElementById('qwrap' + i).innerHTML = qCardHtml(i); updateProgress(); updateFinish(); }
   function updateProgress() {
-    const { P } = CUR; const sm = summaryOf(P);
+    const sm = summaryOf(CUR.P);
     document.getElementById('progText').textContent = sm.answered + ' of ' + sm.total + ' done';
     document.getElementById('barFill').style.width = (100 * sm.answered / sm.total) + '%';
   }
   function updateFinish() {
     const { P, s } = CUR; const el = document.getElementById('finishArea'); if (!el || P.completedAt) return;
-    const allDone = P.slots.every((x) => x.status !== 'open');
-    el.innerHTML = allDone ? `<div class="card result" style="--c:${s.color}"><h2>All questions finished!</h2><button class="btn" id="finish">See my score</button></div>` : '';
+    el.innerHTML = P.slots.every((x) => x.status !== 'open') ? `<div class="card result" style="--c:${s.color}"><h2>All questions finished!</h2><button class="btn" id="finish">See my score</button></div>` : '';
   }
-
   // ----- events -----
-  function slotIndex(el) { const q = el.closest('[data-i]'); return q ? +q.dataset.i : -1; }
-  function onInput(e) { if (e.target.classList.contains('ans')) { const i = slotIndex(e.target); CUR.P.slots[i].answer = e.target.value; save(); } }
+  const slotIndex = (el) => { const q = el.closest('[data-i]'); return q ? +q.dataset.i : -1; };
+  let typeTimer = null;
+  function onInput(e) { if (e.target.classList.contains('ans')) { const i = slotIndex(e.target); CUR.P.slots[i].answer = e.target.value; Store.saveLocal(SK, DB); clearTimeout(typeTimer); typeTimer = setTimeout(saveCur, 1500); } }
   function onKey(e) { if (e.key === 'Enter' && e.target.classList.contains('ans')) { e.preventDefault(); doCheck(slotIndex(e.target)); } }
   function onClick(e) {
     const t = e.target.closest('button, a'); if (!t || !CUR) return;
     if (t.id === 'finish') return finishSheet();
     const i = slotIndex(t); if (i < 0) return;
     const slot = CUR.P.slots[i];
-    if (t.dataset.choice != null) { slot.answer = itemFor(i).choices[+t.dataset.choice]; save(); return rerender(i); }
+    if (t.dataset.choice != null) { slot.answer = itemFor(i).choices[+t.dataset.choice]; saveCur(); return rerender(i); }
     if (t.dataset.act === 'check') return doCheck(i);
-    if (t.dataset.act === 'retry') { slot.showReteach = false; slot.answer = ''; slot.hint = ''; if (itemFor(i).genIdx != null) slot.variant++; save(); rerender(i); const inp = document.getElementById('in' + i); if (inp) inp.focus(); return; }
-    if (t.dataset.act === 'skip') { slot.status = 'reviewed'; slot.showReteach = false; save(); return rerender(i); }
+    if (t.dataset.act === 'retry') { slot.showReteach = false; slot.answer = ''; slot.hint = ''; if (itemFor(i).genIdx != null) slot.variant++; saveCur(); rerender(i); const inp = document.getElementById('in' + i); if (inp) inp.focus(); return; }
+    if (t.dataset.act === 'skip') { slot.status = 'reviewed'; slot.showReteach = false; saveCur(); return rerender(i); }
   }
   function doCheck(i) {
     const slot = CUR.P.slots[i]; if (slot.status !== 'open' || slot.showReteach) return;
@@ -176,10 +232,10 @@
     slot.attempts++;
     if (res.ok) { slot.status = 'correct'; slot.firstTry = slot.wrong === 0; slot.showReteach = false; }
     else { slot.wrong++; slot.firstTry = false; slot.showReteach = true; slot.hint = res.hint || ''; }
-    save(); rerender(i);
+    saveCur(); rerender(i);
     const card = document.getElementById('q' + i); if (card && slot.showReteach) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
-  function finishSheet() { CUR.P.completedAt = Date.now(); save(); renderResult(); updateProgress(); }
+  function finishSheet() { CUR.P.completedAt = Date.now(); saveCur(); renderResult(); updateProgress(); }
   function renderResult() {
     const { P, s, ws } = CUR; const sm = summaryOf(P); const el = document.getElementById('finishArea'); if (!el) return;
     const weak = Array.from(new Set(P.slots.filter((x) => x.firstTry !== true).map((x) => x.code)));
@@ -190,174 +246,150 @@
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  // ---------- parent summary (PIN gate) ----------
-  const GATE_SESSION = 'ww:parent-unlocked';
-  const GATE_TRIES = 'ww:parent-tries';
-  const GATE_UNTIL = 'ww:parent-cooldown';
-  const GATE_MAX_TRIES = 5;
-  const GATE_COOLDOWN_MS = 30000;
-
-  function gateUnlocked() { try { return sessionStorage.getItem(GATE_SESSION) === '1'; } catch (e) { return false; } }
-  function setGateUnlocked() { try { sessionStorage.setItem(GATE_SESSION, '1'); sessionStorage.removeItem(GATE_TRIES); sessionStorage.removeItem(GATE_UNTIL); } catch (e) { /* ignore */ } }
-  function gateTries() { try { return parseInt(sessionStorage.getItem(GATE_TRIES) || '0', 10) || 0; } catch (e) { return 0; } }
-  function gateUntil() { try { return parseInt(sessionStorage.getItem(GATE_UNTIL) || '0', 10) || 0; } catch (e) { return 0; } }
-  function recordGateFail() {
-    let n = gateTries() + 1;
-    try {
-      sessionStorage.setItem(GATE_TRIES, String(n));
-      if (n >= GATE_MAX_TRIES) sessionStorage.setItem(GATE_UNTIL, String(Date.now() + GATE_COOLDOWN_MS));
-    } catch (e) { /* ignore */ }
-    return n;
-  }
-  function clearGateCooldown() { try { sessionStorage.removeItem(GATE_UNTIL); sessionStorage.setItem(GATE_TRIES, '0'); } catch (e) { /* ignore */ } }
-  function hexToBytes(hex) {
-    const out = new Uint8Array(hex.length / 2);
-    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-    return out;
-  }
-  function bytesToHex(buf) { return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join(''); }
-  function safeHexEq(a, b) {
-    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-    let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0;
-  }
-  async function hashPin(pin) {
-    const salt = hexToBytes(GATE.salt);
-    const body = new TextEncoder().encode(pin);
-    const all = new Uint8Array(salt.length + body.length);
-    all.set(salt, 0); all.set(body, salt.length);
-    return bytesToHex(await crypto.subtle.digest('SHA-256', all));
-  }
-
-  let gateTick = null;
-  function stopGateTick() { if (gateTick) { clearInterval(gateTick); gateTick = null; } }
-
-  function viewParentGate() {
-    CUR = null; stopGateTick();
-    const remain = () => Math.max(0, Math.ceil((gateUntil() - Date.now()) / 1000));
-    const lockedNow = remain() > 0;
-    $app.innerHTML = `<div class="card gate" id="gateCard">
-      <h1>Parent summary</h1>
-      <p class="muted">Enter the parent PIN to see scores, export progress, or reset.</p>
-      <div class="pin-dots" id="pinDots" aria-hidden="true"></div>
-      <input type="password" inputmode="numeric" autocomplete="one-time-code" id="pinInput" class="pin-input" maxlength="8" aria-label="Parent PIN"${lockedNow ? ' disabled' : ''} autofocus>
-      <p class="gate-msg" id="gateMsg" role="status"></p>
-      <div class="keypad" id="keypad">
-        ${[1,2,3,4,5,6,7,8,9,'clear',0,'ok'].map((k) => {
-          if (k === 'clear') return `<button type="button" class="key alt" data-key="del" aria-label="Delete last digit">⌫</button>`;
-          if (k === 'ok') return `<button type="button" class="key ok" data-key="ok">Enter</button>`;
-          return `<button type="button" class="key" data-key="${k}">${k}</button>`;
-        }).join('')}
-      </div>
-    </div>`;
-    const input = document.getElementById('pinInput');
-    const msg = document.getElementById('gateMsg');
-    const dots = document.getElementById('pinDots');
-    const setDisabled = (on) => {
-      input.disabled = on;
-      $app.querySelectorAll('#keypad .key').forEach((b) => { b.disabled = on; });
-    };
-    const paintDots = () => { dots.textContent = '•'.repeat(input.value.length); };
-    const showCooldown = () => {
-      const s = remain();
-      if (s <= 0) { clearGateCooldown(); msg.textContent = ''; msg.className = 'gate-msg'; setDisabled(false); input.focus(); stopGateTick(); return; }
-      msg.className = 'gate-msg wait';
-      msg.textContent = 'Please wait ' + s + ' second' + (s === 1 ? '' : 's') + ' before trying again.';
-      setDisabled(true);
-    };
-    if (lockedNow) { showCooldown(); gateTick = setInterval(showCooldown, 250); }
-    const submit = async () => {
-      if (remain() > 0) return;
-      const pin = input.value.trim();
-      if (!pin) { msg.className = 'gate-msg'; msg.textContent = 'Enter the PIN to continue.'; return; }
-      if (!GATE || !GATE.salt || !GATE.hash) { msg.className = 'gate-msg no'; msg.textContent = 'The PIN check file could not be loaded.'; return; }
-      setDisabled(true);
-      try {
-        const got = await hashPin(pin);
-        if (safeHexEq(got, String(GATE.hash).toLowerCase())) { setGateUnlocked(); return viewParent(); }
-      } catch (e) { msg.className = 'gate-msg no'; msg.textContent = 'Something went wrong checking the PIN. Please try again.'; setDisabled(false); return; }
-      const n = recordGateFail();
-      input.value = ''; paintDots();
-      if (n >= GATE_MAX_TRIES && remain() > 0) { showCooldown(); gateTick = setInterval(showCooldown, 250); }
-      else { msg.className = 'gate-msg no'; msg.textContent = 'That PIN didn’t work. Please try again.'; setDisabled(false); input.focus(); }
-    };
-    paintDots();
-    $app.onclick = (e) => {
-      const btn = e.target.closest('[data-key]'); if (!btn || input.disabled) return;
-      const k = btn.dataset.key;
-      if (k === 'del') input.value = input.value.slice(0, -1);
-      else if (k === 'ok') return submit();
-      else if (input.value.length < 8) input.value += k;
-      paintDots();
-    };
-    $app.oninput = (e) => { if (e.target === input) { input.value = input.value.replace(/\D/g, '').slice(0, 8); paintDots(); } };
-    $app.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
-    if (!lockedNow) setTimeout(() => input.focus(), 0);
-  }
-
-  function tierOf(code) { const w = ENG.weightOf(code); return w >= 3 ? ['High', 'h'] : w >= 2 ? ['Medium', 'm'] : ['Low', 'l']; }
-  function viewParent() {
-    stopGateTick();
-    if (!gateUnlocked()) return viewParentGate();
-    const stats = {}; const sheets = {}; const planned = {};
-    Object.values(ENG.worksheets).forEach((ws) => ws.items.forEach((it) => { planned[it.code] = (planned[it.code] || 0) + 1; }));
-    ENG.subjects.forEach((s) => { sheets[s.id] = { done: 0, total: 0, q: 0, ft: 0, rec: 0, rev: 0 }; });
-    Object.entries(DB.progress).forEach(([k, P]) => {
-      const ws = ENG.worksheets[k]; if (!ws) return; const sh = sheets[ws.subject]; if (P.completedAt) sh.done++;
+  // ---------- parent dashboard ----------
+  function analyze(key) {
+    const x = S[key], eng = x.ENG, db = x.DB, std = x.STD;
+    const stats = {}, sheets = {}, planned = {}; let q = 0, ft = 0, done = 0, last = 0;
+    Object.values(eng.worksheets).forEach((ws) => ws.items.forEach((it) => { planned[it.code] = (planned[it.code] || 0) + 1; }));
+    eng.subjects.forEach((s) => { sheets[s.id] = { done: 0, total: eng.days.length, q: 0, ft: 0, rec: 0, rev: 0 }; });
+    Object.entries(db.progress).forEach(([k, P]) => {
+      const ws = eng.worksheets[k]; if (!ws || !P || !P.slots) return; const sh = sheets[ws.subject]; if (P.completedAt) { sh.done++; done++; }
+      last = Math.max(last, P.updatedAt || P.completedAt || P.startedAt || 0);
       P.slots.forEach((sl) => {
-        if (sl.status === 'open') return; sh.q++; if (sl.firstTry) sh.ft++; else if (sl.status === 'correct') sh.rec++; else sh.rev++;
-        const st = stats[sl.code] = stats[sl.code] || { n: 0, ft: 0, rec: 0, rev: 0 }; st.n++; if (sl.firstTry) st.ft++; else if (sl.status === 'correct') st.rec++; else st.rev++;
+        if (sl.status === 'open') return; sh.q++; q++; if (sl.firstTry) { sh.ft++; ft++; } else if (sl.status === 'correct') sh.rec++; else sh.rev++;
+        const st = (stats[sl.code] = stats[sl.code] || { n: 0, ft: 0, rec: 0, rev: 0 }); st.n++; if (sl.firstTry) st.ft++; else if (sl.status === 'correct') st.rec++; else st.rev++;
       });
     });
-    ENG.subjects.forEach((s) => { sheets[s.id].total = ENG.days.length; });
-    const pctColor = (p) => (p >= 80 ? '#16a34a' : p >= 60 ? '#f59e0b' : '#dc2626');
-    let h = `<h1>Parent summary</h1><p class="muted">Scores saved on this device. “First try” counts questions answered correctly before any hint or reteach.</p><div class="noprint row"><button class="btn alt" id="export">Download progress (JSON)</button><button class="btn ghost" onclick="window.print()">Print</button><a class="btn ghost" href="?unlock=all#/">Preview all days</a><button class="btn red" id="reset">Reset all progress</button></div>`;
-    h += `<h2>By subject</h2><div class="grid2">` + ENG.subjects.map((s) => {
-      const x = sheets[s.id]; const p = x.q ? Math.round(100 * x.ft / x.q) : null;
+    const fullDay = (d) => eng.subjects.every((s) => sheetStatusIn(db, eng.worksheets[wsKey(d, s.id)]) === 'done');
+    const daysDone = eng.days.filter(fullDay).length;
+    let streak = 0; const lastDay = eng.days.filter((d) => d <= today()).pop();
+    if (lastDay) { let i = eng.days.indexOf(lastDay); if (!fullDay(eng.days[i])) i--; while (i >= 0 && fullDay(eng.days[i])) { streak++; i--; } }
+    const gaps = Object.entries(stats).filter(([, v]) => v.ft < v.n).map(([c, v]) => [c, v.ft / v.n, v.n]).sort((a, b) => a[1] - b[1] || b[2] - a[2]).slice(0, 3);
+    return { x, eng, db, std, stats, sheets, planned, q, ft, done, total: Object.keys(eng.worksheets).length, daysDone, streak, gaps, last };
+  }
+  const pctColor = (p) => (p >= 80 ? '#16a34a' : p >= 60 ? '#f59e0b' : '#dc2626');
+  function summaryCard(key) {
+    const a = analyze(key), st = a.x.student, acc = a.q ? Math.round(100 * a.ft / a.q) : null;
+    return `<div class="card kid" data-kid="${key}"><div class="kidtop"><h2>${esc(st.name)} <span class="small muted">grade ${st.grade}</span></h2><a class="btn alt small" href="#/parent/${key}">Details</a></div>
+      <div class="kpis"><div><b>${a.done}<span class="small muted">/${a.total}</span></b><span>worksheets done</span></div>
+      <div><b style="color:${acc == null ? 'inherit' : pctColor(acc)}">${acc == null ? '–' : acc + '%'}</b><span>first-try accuracy</span></div>
+      <div><b>${a.daysDone}<span class="small muted">/${a.eng.days.length}</span></b><span>full days done</span></div>
+      <div><b>${a.streak}🔥</b><span>day streak</span></div></div>
+      <div class="small"><b>Top gaps:</b> ${a.gaps.length ? a.gaps.map(([c, p, n]) => `<span class="std" title="${esc((a.std[c] || {}).title || '')}">${esc(c)}</span> ${Math.round(100 * p)}% <span class="muted">of ${n}</span>`).join(' · ') : '<span class="muted">none yet: no first-try misses</span>'}</div>
+      <div class="small muted" style="margin-top:6px">${a.q} questions answered${a.last ? ' · last activity ' + new Date(a.last).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</div></div>`;
+  }
+  function kidDetail(key) {
+    const a = analyze(key), eng = a.eng, std = a.std, st = a.x.student, pv = previewAll();
+    const tierOf = (code) => { const w = eng.weightOf(code); const ws = Object.values(a.x.WGT.standards || {}); const even = ws.length && ws.every((v) => v === ws[0]); return even ? ['Even', 'l'] : w >= 3 ? ['High', 'h'] : w >= 2 ? ['Medium', 'm'] : ['Low', 'l']; };
+    let h = `<h2>${esc(st.name)} by subject</h2><div class="grid2">` + eng.subjects.map((s) => {
+      const x = a.sheets[s.id]; const p = x.q ? Math.round(100 * x.ft / x.q) : null;
       return `<div class="card stat" style="border-top:6px solid ${s.color}"><div>${s.icon} <b style="display:inline;font-size:1.05rem">${esc(s.name)}</b></div><b>${p == null ? '–' : p + '%'}</b><div class="small muted">first-try correct · ${x.q} questions</div><div class="small">${x.done}/${x.total} worksheets finished</div><div class="small muted">${x.rec} fixed on retry · ${x.rev} reviewed</div></div>`;
     }).join('') + `</div>`;
-    h += `<h2>By standard</h2><p class="small muted">Sorted with the weakest first within each subject. “Planned” is how many questions the schedule includes (from <code>data/weights.json</code>). Tier shows the current weight.</p>`;
-    ENG.subjects.forEach((s) => {
-      const codes = Object.keys(STD).filter((c) => STD[c].subject === s.id).sort((a, b) => {
-        const A = stats[a], B = stats[b]; const pa = A ? A.ft / A.n : 2, pb = B ? B.ft / B.n : 2; return pa - pb || a.localeCompare(b);
-      });
-      h += `<h3 style="color:${s.color}">${s.icon} ${esc(s.name)} <span class="small muted">· ${esc(s.standardsLabel)}</span></h3><div class="card" style="padding:6px 10px;overflow:auto"><table><tr><th>Standard</th><th>Skill</th><th>Tier</th><th>Planned</th><th>Asked</th><th>First-try</th><th></th></tr>` + codes.map((c) => {
-        const x = stats[c]; const p = x ? Math.round(100 * x.ft / x.n) : null; const [tl, tc] = tierOf(c);
-        return `<tr><td><span class="std">${esc(c)}</span></td><td>${esc(STD[c].title)}</td><td><span class="tier ${tc}">${tl}</span></td><td>${planned[c] || 0}</td><td>${x ? x.n : '–'}</td><td>${p == null ? '<span class="muted">not yet</span>' : p + '%'}</td><td>${p == null ? '' : `<span class="meter"><i style="width:${p}%;background:${pctColor(p)}"></i></span>`}</td></tr>`;
+    h += `<h2>Day by day</h2><p class="small muted">Each cell is first-try correct / questions. ${pv ? 'Preview-all is ON: every day links to a read-only answer key.' : 'Turn on “Preview all days” to open future days too.'}</p><div class="card" style="overflow:auto"><table class="grid"><tr><th>Day</th>${eng.subjects.map((s) => `<th>${s.icon} ${esc(s.name)}</th>`).join('')}</tr>` + eng.days.map((d) => `<tr><td>${dlabel(d)}</td>` + eng.subjects.map((s) => {
+      const ws = eng.worksheets[wsKey(d, s.id)]; const P = a.db.progress[ws.key]; const open = pv || isUnlocked(d);
+      const link = (txt) => (open ? `<a href="#/preview/${key}/${d}/${s.id}" title="Preview with answers">${txt}</a>` : txt);
+      if (!P) return `<td class="muted">${open ? link(isUnlocked(d) ? '–' : 'preview') : 'locked'}</td>`;
+      const sm = summaryOf(P); return `<td class="${P.completedAt ? 'okc' : ''}">${link((P.completedAt ? '✓ ' : '… ') + sm.firstTry + '/' + sm.total)}</td>`;
+    }).join('') + `</tr>`).join('') + `</table></div>`;
+    h += `<h2>Standard mastery</h2><p class="small muted">Weakest first within each subject. “Planned” is how many questions the schedule includes (from <code>data/${esc(a.x.student.weights)}</code>).</p>`;
+    eng.subjects.forEach((s) => {
+      const codes = Object.keys(std).filter((c) => std[c].subject === s.id).sort((p, q) => { const A = a.stats[p], B = a.stats[q]; const pa = A ? A.ft / A.n : 2, pb = B ? B.ft / B.n : 2; return pa - pb || p.localeCompare(q, undefined, { numeric: true }); });
+      h += `<h3 style="color:${s.color}">${s.icon} ${esc(s.name)} <span class="small muted">· ${esc(s.standardsLabel)}</span></h3><div class="card" style="padding:6px 10px;overflow:auto"><table><tr><th>Standard</th><th>Skill</th><th>Weight</th><th>Planned</th><th>Asked</th><th>First-try</th><th></th></tr>` + codes.map((c) => {
+        const x = a.stats[c]; const p = x ? Math.round(100 * x.ft / x.n) : null; const [tl, tc] = tierOf(c);
+        return `<tr><td><span class="std">${esc(c)}</span></td><td>${esc(std[c].title)}</td><td><span class="tier ${tc}">${tl}</span></td><td>${a.planned[c] || 0}</td><td>${x ? x.n : '–'}</td><td>${p == null ? '<span class="muted">not yet</span>' : p + '%'}</td><td>${p == null ? '' : `<span class="meter"><i style="width:${p}%;background:${pctColor(p)}"></i></span>`}</td></tr>`;
       }).join('') + `</table></div>`;
     });
-    h += `<h2>Day by day</h2><div class="card" style="overflow:auto"><table><tr><th>Day</th>${ENG.subjects.map((s) => `<th>${s.icon} ${esc(s.name)}</th>`).join('')}</tr>` + ENG.days.map((d) => `<tr><td>${dlabel(d)}</td>` + ENG.subjects.map((s) => {
-      const ws = ENG.worksheets[wsKey(d, s.id)]; const P = DB.progress[ws.key]; if (!isUnlocked(d)) return '<td class="muted">locked</td>'; if (!P) return '<td class="muted">–</td>';
-      const sm = summaryOf(P); return `<td>${P.completedAt ? '✓ ' : '… '}${sm.firstTry}/${sm.total}</td>`;
-    }).join('') + `</tr>`).join('') + `</table></div>`;
-    $app.innerHTML = h; CUR = null; $app.onclick = null; $app.oninput = null; $app.onkeydown = null;
-    document.getElementById('export').onclick = () => {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), student: name(), progress: DB.progress }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'winter-worksheets-progress.json'; a.click();
+    h += `<div class="row noprint" style="margin-top:20px"><button class="btn alt" data-export="${key}">Download ${esc(st.name)}'s progress (JSON)</button><button class="btn red" data-reset="${key}">Reset ${esc(st.name)}'s progress</button></div>`;
+    return h;
+  }
+  function exportJson(keys) {
+    const out = { exportedAt: new Date().toISOString(), mode: Store.mode, students: {} };
+    keys.forEach((k) => { const x = S[k]; out.students[k] = { name: x.student.name, grade: x.student.grade, days: x.ENG.days, progress: x.DB.progress }; });
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `winter-practice-${keys.length > 1 ? 'all' : keys[0]}-${today()}.json`; a.click();
+  }
+  function viewParent(tab) {
+    CUR = null; clearHandlers();
+    const keys = Object.keys(S); const cur = keys.includes(tab) ? tab : keys[0];
+    let h = `<div class="dashhead"><h1>Parent Dashboard</h1><div class="row noprint">
+      <label class="toggle"><input type="checkbox" id="pvAll" ${previewAll() ? 'checked' : ''}> Preview all days</label>
+      <button class="btn alt" data-export="all">Export both (JSON)</button>
+      ${Store.mode === 'supabase' ? '<button class="btn ghost" id="refresh">Refresh</button>' : ''}
+      <button class="btn ghost" onclick="window.print()">Print</button></div></div>
+      <p class="muted small">“First try” counts questions answered correctly before any hint or reteach. ${Store.mode === 'supabase' ? 'Data is synced from Supabase.' : 'Demo mode: showing progress saved on this device only.'}</p>
+      <div class="kids">${keys.map(summaryCard).join('')}</div>
+      <div class="tabs noprint" role="tablist">${keys.map((k) => `<a role="tab" class="tab ${k === cur ? 'on' : ''}" aria-selected="${k === cur}" href="#/parent/${k}">${esc(S[k].student.name)} · grade ${S[k].student.grade}</a>`).join('')}</div>
+      <section id="kidDetail" data-kid="${cur}">${kidDetail(cur)}</section>`;
+    $app.innerHTML = h;
+    $app.onchange = (e) => { if (e.target.id === 'pvAll') { setPreviewAll(e.target.checked); viewParent(cur); } };
+    $app.onclick = async (e) => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.export) return exportJson(t.dataset.export === 'all' ? keys : [t.dataset.export]);
+      if (t.id === 'refresh') { t.disabled = true; for (const k of keys) S[k].DB = await Store.pull(k); return viewParent(cur); }
+      if (t.dataset.reset) {
+        const k = t.dataset.reset, nm = S[k].student.name;
+        if (!confirm(`Erase ALL of ${nm}'s saved answers and scores${Store.mode === 'supabase' ? ' (on every device)' : ' on this device'}? This cannot be undone.`)) return;
+        try { await Store.reset(k); S[k].DB = { progress: {} }; viewParent(k); } catch (err) { alert(err.message); }
+      }
     };
-    document.getElementById('reset').onclick = () => { if (confirm('Erase ALL saved scores and progress on this device? This cannot be undone.')) { DB = { progress: {} }; save(); viewParent(); } };
+  }
+  // read-only worksheet preview with answers, for the parent
+  function viewPreview(key, date, sid) {
+    CUR = null; clearHandlers();
+    if (!S[key]) return viewParent();
+    const eng = S[key].ENG, std = S[key].STD, ws = eng.worksheets[wsKey(date, sid)];
+    if (!ws) return viewParent(key);
+    if (!previewAll() && !isUnlocked(date)) { $app.innerHTML = `<div class="card"><h2>🔒 Future day</h2><p>Turn on “Preview all days” on the dashboard to see this worksheet early.</p><a class="btn" href="#/parent/${key}">Back</a></div>`; return; }
+    const s = eng.subjectById(sid), P = S[key].DB.progress[ws.key];
+    let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/parent/${key}">← ${esc(S[key].student.name)}'s dashboard</a></div><h1>${s.icon} ${esc(s.name)} <span class="small muted">${esc(S[key].student.name)} · ${dlabel(date, { weekday: 'long', month: 'short', day: 'numeric' })}</span></h1></div><span class="pill">Answer key preview</span></div>`;
+    if (ws.passage) h += `<section class="passage"><h3>📄 ${esc(ws.passage.title)}</h3>${esc(ws.passage.text)}</section>`;
+    ws.items.forEach((base, i) => {
+      const sl = P && P.slots[i]; const it = sl && sl.variant ? eng.regenMath(base, sl.variant) : base;
+      const res = !sl || sl.status === 'open' ? '<span class="pill">not answered</span>' : sl.firstTry ? '<span class="pill done">✓ first try</span>' : sl.status === 'correct' ? `<span class="pill prog">✓ after ${sl.wrong} miss${sl.wrong > 1 ? 'es' : ''}</span>` : '<span class="pill lock">reviewed</span>';
+      h += `<section class="card q"><div class="qtop"><span class="qnum">Question ${i + 1}${sl && sl.variant ? ' · retry version' : ''}</span><span><span class="std" title="${esc((std[it.code] || {}).title || '')}">${esc(it.code)}</span> ${res}</span></div>${it.stim ? `<div class="stim">${fmt(it.stim)}</div>` : ''}${it.svg || ''}<div class="prompt">${fmt(it.prompt)}</div>${it.type === 'mc' ? `<ol type="A" class="small">${it.choices.map((c) => `<li${c === it.answer ? ' class="okc"' : ''}>${fmt(c)}</li>`).join('')}</ol>` : ''}<div class="fb ok">Answer: ${fmt(answerText(it))}</div>${sl && sl.answer && sl.status !== 'correct' ? `<div class="small muted">Last answer typed: ${esc(sl.answer)}</div>` : ''}${reteachHtml(it)}</section>`;
+    });
+    $app.innerHTML = h;
   }
 
   // ---------- router ----------
   function route() {
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/');
-    document.getElementById('navParent').style.fontWeight = parts[0] === 'parent' ? '800' : '';
-    window.scrollTo(0, 0);
-    if (parts[0] === 'ws' && parts[1] && parts[2]) return viewWorksheet(parts[1], parts[2]);
-    CUR = null; stopGateTick(); $app.onclick = null; $app.oninput = null; $app.onkeydown = null;
-    if (parts[0] === 'parent') return viewParent();
+    window.scrollTo(0, 0); clearTimeout(typeTimer);
+    if (!USER) { CUR = null; clearHandlers(); return viewLogin(parts[0] === 'login' ? parts[1] : null); }
+    if (parts[0] === 'login') { location.hash = isParent() ? '#/parent' : '#/'; return; }
+    const navHome = document.getElementById('navHome'); if (navHome) navHome.style.fontWeight = '800';
+    if (isParent()) {
+      if (parts[0] === 'preview') return viewPreview(parts[1], parts[2], parts[3]);
+      if (parts[0] !== 'parent') { location.hash = '#/parent'; return; }
+      return viewParent(parts[1]);
+    }
+    if (parts[0] === 'parent' || parts[0] === 'preview') { location.hash = '#/'; return; }
+    if (parts[0] === 'ws' && parts[1] && parts[2]) { clearHandlers(); return viewWorksheet(parts[1], parts[2]); }
+    CUR = null; clearHandlers();
     return viewHome(parts[0] === 'day' ? parts[1] : null);
   }
 
   // ---------- boot ----------
   async function boot() {
+    const get = (f, optional) => fetch('data/' + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) { if (optional) return null; throw new Error(f + ' ' + r.status); } return r.json(); });
     try {
-      const get = (f) => fetch('data/' + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
-      [CFG, WGT, STD, GATE] = await Promise.all([get('config.json'), get('weights.json'), get('standards.json'), get('parent-gate.json')]);
+      [CFG, SB, GATE] = await Promise.all([get('config.json'), get('supabase-config.json', true), get('parent-gate.json', true)]);
+      await Promise.all(CFG.students.map(async (st) => {
+        const [WGT, STDx] = await Promise.all([get(st.weights), get(st.standards)]);
+        const eng = WW.createStudentEngine(CFG, st, WGT, STDx);
+        S[st.key] = { student: st, WGT, STD: STDx, ENG: eng, DB: { progress: {} } };
+        Store.registerEngine(st.key, eng);
+      }));
     } catch (err) {
       $app.innerHTML = `<div class="card"><h2>Couldn't load worksheet data</h2><p>This app needs to be opened from a web address (or a local web server), not by double-clicking the file. <span class="muted">(${esc(err.message)})</span></p></div>`; return;
     }
-    DB = load(); ENG = WW.createEngine(CFG, WGT, STD); window.WW_ENGINE = ENG; // handy for debugging in the console
-    setBrand(); window.addEventListener('hashchange', route); route();
+    document.getElementById('brandName').textContent = CFG.appTitle || 'Winter Break Practice'; document.title = CFG.appTitle || 'Winter Break Practice';
+    await Store.init(CFG, SB, GATE);
+    const pill = document.getElementById('syncPill'); Store.onStatus((s) => { pill.textContent = STATUS_TEXT[s] || ''; pill.className = 'sync ' + s; });
+    paintFoot();
+    try { USER = await Store.currentUser(); if (USER) await afterSignIn(); } catch (e) { USER = null; }
+    paintHeader();
+    window.addEventListener('hashchange', route); route();
   }
   boot();
 })();

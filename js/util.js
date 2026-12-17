@@ -52,7 +52,7 @@
     if (raw == null) return null;
     let s = String(raw).trim().toLowerCase();
     if (!s) return null;
-    s = s.replace(/[$,]/g, '').replace(/\s+/g, ' ').replace(/[^\d\.\/]+$/, '').trim(); // drop trailing unit words
+    s = s.replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '').replace(/\s+/g, ' ').replace(/[^\d\.\/]+$/, '').trim(); // drop trailing unit words
     let m;
     if ((m = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/))) { const w = +m[1], n = +m[2], d = +m[3]; if (!d) return null; return frac((w < 0 ? -1 : 1) * (Math.abs(w) * d + n), d); }
     if ((m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/))) { const d = +m[2]; if (!d) return null; return frac(+m[1], d); }
@@ -99,7 +99,8 @@
           return { ok: false, hint: 'Type your answer as a number (like 12, 4.5, or 3/4).' };
         }
         const answers = [item.answer].concat(item.accept || []).map((a) => (typeof a === 'object' ? a : parseValue(a)));
-        const ok = answers.some((a) => a && feq(v, a));
+        const tol = Number(item.tol) || 0; // absolute tolerance for rounded / pi answers
+        const ok = answers.some((a) => a && (tol ? Math.abs(v.n / v.d - a.n / a.d) <= tol + 1e-9 : feq(v, a)));
         if (!ok && item.simplestHint && v.d !== 1 && gcd(v.n, v.d) !== 1) return { ok: false, hint: 'Check that your fraction is in simplest form.' };
         return { ok };
       }

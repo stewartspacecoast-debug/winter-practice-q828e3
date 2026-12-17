@@ -39,7 +39,7 @@
       reteach: [
         `Each place is 10 times as much as the place to its right.`,
         `The ${d} in the ${placeName[p1]} place is worth ${trim(d * Math.pow(10, p1))}. The ${d} in the ${placeName[p2]} place is worth ${trim(d * Math.pow(10, p2))}.`,
-        `Moving from the ${placeName[p2]} place to the ${placeName[p1]} place is ${k} step${k > 1 ? 's' : ''} to the left, so multiply by 10 ${k} time${k > 1 ? 's' : ''}: ${Array(k).fill(10).join(' × ')} = ${ans}.`,
+        `Moving from the ${placeName[p2]} place to the ${placeName[p1]} place is ${k} step${k > 1 ? 's' : ''} to the left, and each step to the left is worth 10 times as much${k > 1 ? `, so multiply by 10 ${k} times: ${Array(k).fill(10).join(' × ')} = ${ans}` : ''}. Check: ${trim(d * Math.pow(10, p2))} × ${ans} = ${trim(d * Math.pow(10, p1))}.`,
         `Answer: ${ans} times as much.`]
     };
   });
@@ -186,9 +186,10 @@
     const p1 = a * ones_, p2 = a * tens_;
     return {
       type: 'num', answer: a * b, prompt: `${commas(a)} × ${b} = ?`,
-      reteach: [`Break ${b} into ${tens_} + ${ones_} and multiply ${commas(a)} by each part (partial products).`,
+      reteach: (ones_ === 0 ? [`${b} is ${tens_ / 10} tens, so multiply ${commas(a)} × ${tens_ / 10} first, then multiply by 10 (write one zero at the end).`,
+        `${commas(a)} × ${tens_ / 10} = ${commas(a * tens_ / 10)}`, `${commas(a * tens_ / 10)} × 10 = ${commas(p2)}.`] : [`Break ${b} into ${tens_} + ${ones_} and multiply ${commas(a)} by each part (partial products).`,
         `${commas(a)} × ${ones_} = ${commas(p1)}`, `${commas(a)} × ${tens_} = ${commas(p2)}  (multiply by ${tens_ / 10}, then add a zero)`,
-        `Add the partial products: ${commas(p1)} + ${commas(p2)} = ${commas(a * b)}.`, `Estimate to check: ${Math.round(a / 100) * 100} × ${Math.round(b / 10) * 10} = ${commas(Math.round(a / 100) * 100 * Math.round(b / 10) * 10)} - close to ${commas(a * b)}, so it's reasonable.`]
+        `Add the partial products: ${commas(p1)} + ${commas(p2)} = ${commas(a * b)}.`]).concat([ `Estimate to check: ${Math.round(a / 100) * 100} × ${Math.round(b / 10) * 10} = ${commas(Math.round(a / 100) * 100 * Math.round(b / 10) * 10)} - close to ${commas(a * b)}, so it's reasonable.`])
     };
   });
   add('MA.5.NSO.2.1', (r) => {
@@ -248,13 +249,13 @@
     };
   });
   add('MA.5.NSO.2.4', (r) => {
-    const a = r.int(21, 89), b = r.int(2, 9) / 10 + r.pick([0.03, 0.07, 0.01, 0.04]);
-    const bb = Math.round(b * 100) / 100; const ra = Math.round(a / 10) * 10; const rb = bb >= 0.5 ? 1 : 0.5;
-    const est = ra * rb;
+    const a = r.int(21, 89), bb = Math.round((r.int(2, 8) / 10 + r.pick([0.03, 0.07, 0.01, 0.04])) * 100) / 100;
+    const ra = Math.round(a / 10) * 10, rb = Math.round(bb * 10) / 10, t10 = Math.round(rb * 10), est = Math.round(ra * rb * 100) / 100;
     return {
-      type: 'mc', answer: String(est), choices: mc(String(est), [ra * 10 * rb, ra / 10 * rb + 0, a, ra * 2, ra / 2]
-        .map((x) => trim(x)), r), prompt: `Which is the best estimate for ${a} × ${trim(bb)}?`,
-      reteach: [`Round the numbers to friendly ones: ${a} ≈ ${ra}, and ${trim(bb)} ≈ ${trim(rb)}.`, `${ra} × ${trim(rb)} = ${trim(est)}.`, `Check: multiplying by a number less than 1 makes the product smaller than ${a}; ${trim(est)} makes sense.`]
+      type: 'mc', answer: trim(est), choices: mc(trim(est), [est * 10, est / 10, est * 100].map((x) => trim(x)), r), prompt: `Which is the best estimate for ${a} × ${trim(bb)}?`,
+      reteach: [`**Step 1: Round each number to a friendly number.** ${a} is close to ${ra}. ${trim(bb)} is close to ${trim(rb)} (${t10} tenths).`,
+        `**Step 2: Multiply the friendly numbers.** ${ra} × ${trim(rb)}: first ${ra} × ${t10} = ${ra * t10}, then take one tenth of that (because ${trim(rb)} is ${t10} TENTHS): ${trim(est)}.`,
+        `**Step 3: Check the size.** ${trim(bb)} is less than 1, so the product must be LESS than ${a}. The exact answer is ${trim(Math.round(a * bb * 10000) / 10000)}, which is close to ${trim(est)}.`]
     };
   });
   add('MA.5.NSO.2.5', (r) => {
@@ -321,9 +322,20 @@
     const fm = (a) => `${a[0]} ${a[1]}/${a[2]}`;
     return {
       type: 'num', answer: res, prompt: `${fm(xs)} ${sub ? '−' : '+'} ${fm(ys)} = ?   (write as a mixed number)`,
-      reteach: [`Change each mixed number to a fraction with the common denominator ${L}.`,
-        `${fm(xs)} = ${xs[0]} ${xs[1] * (L / xs[2])}/${L}   and   ${fm(ys)} = ${ys[0]} ${ys[1] * (L / ys[2])}/${L}.`,
-        `${sub ? 'Subtract' : 'Add'} the fractions, then the whole numbers (regroup if the fraction part is too big, or too small when subtracting).`, `As improper fractions: ${fimp(X)} ${sub ? '−' : '+'} ${fimp(Y)} = ${fimp(res)}.`, `Answer: ${fstr(res)}.`]
+      reteach: (() => {
+        const f1 = xs[1] * (L / xs[2]), f2 = ys[1] * (L / ys[2]); const mt = (w, f) => (f === 0 ? `${w}` : w === 0 ? `${f}/${L}` : `${w} ${f}/${L}`);
+        const st = [`**Step 1: Use same-size pieces.** The denominators are ${xs[2]} and ${ys[2]}. The smallest number both go into evenly is ${L}, so change both fraction parts to ${L}ths.`,
+          `**Step 2: Rewrite.** ${fm(xs)} = ${xs[0]} ${f1}/${L}   and   ${fm(ys)} = ${ys[0]} ${f2}/${L}.`];
+        if (sub) {
+          let w = xs[0], f = f1;
+          if (f1 < f2) { st.push(`**Step 3: Regroup.** You can't take ${f2}/${L} away from ${f1}/${L}, so break 1 whole into ${L}/${L}: ${xs[0]} ${f1}/${L} = ${xs[0] - 1} ${f1 + L}/${L}.`); w = xs[0] - 1; f = f1 + L; }
+          st.push(`**Step ${f1 < f2 ? 4 : 3}: Subtract the fractions, then the whole numbers.** ${f}/${L} − ${f2}/${L} = ${f - f2}/${L}, and ${w} − ${ys[0]} = ${w - ys[0]}. That gives ${mt(w - ys[0], f - f2)}.`);
+        } else {
+          const f = f1 + f2, w = xs[0] + ys[0];
+          st.push(`**Step 3: Add the fractions, then the whole numbers.** ${f1}/${L} + ${f2}/${L} = ${f}/${L}, and ${xs[0]} + ${ys[0]} = ${w}.` + (f >= L ? ` ${f}/${L} is more than 1 whole, so trade ${L}/${L} for 1 more whole: ${mt(w + 1, f - L)}.` : ` That gives ${mt(w, f)}.`));
+        }
+        st.push(`**Simplify if you can. Answer:** ${fstr(res)}.`); return st;
+      })()
     };
   });
   add('MA.5.FR.2.2', (r) => {
@@ -424,13 +436,16 @@
   function evalExpr(t) { return Function('return ' + t.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'))(); }
   add('MA.5.AR.2.2', (r) => {
     const forms = [
-      () => { const a = r.int(2, 9), b = r.int(2, 9), c = r.int(2, 9), d = r.int(2, 6); return [`${a * d + c} − (${b} + ${c}) × ${d} + ${a}`, 'ps']; },
-      () => { const d = r.int(2, 6), q = r.int(2, 9), m = r.int(2, 5); return [`${d * q} ÷ ${d} × ${m} + ${r.int(3, 9)}`, 'ps']; },
-      () => { const a = r.int(2, 9), b = r.int(2, 9), c = r.int(2, 5); return [`${a * b + 30} − ${a} × ${b} + ${c} × (${b} − 1)`, 'ps']; },
+      () => { const a = r.int(2, 9), b = r.int(2, 9), c = r.int(2, 9), d = r.int(2, 6), s = b + c, p = s * d, X = p + r.int(2, 20);
+        return { e: `${X} − (${b} + ${c}) × ${d} + ${a}`, steps: [`**Step 1: Parentheses first.** ${b} + ${c} = ${s}. Now it is ${X} − ${s} × ${d} + ${a}.`, `**Step 2: Multiply next.** ${s} × ${d} = ${p}. Now it is ${X} − ${p} + ${a}.`, `**Step 3: Add and subtract from left to right.** ${X} − ${p} = ${X - p}, then ${X - p} + ${a} = ${X - p + a}.`] }; },
+      () => { const d = r.int(2, 6), q = r.int(2, 9), m = r.int(2, 5), k = r.int(3, 9);
+        return { e: `${d * q} ÷ ${d} × ${m} + ${k}`, steps: [`**Step 1: No parentheses, so multiply and divide from LEFT to RIGHT.** The division comes first: ${d * q} ÷ ${d} = ${q}. Now it is ${q} × ${m} + ${k}.`, `**Step 2: Multiply.** ${q} × ${m} = ${q * m}. Now it is ${q * m} + ${k}.`, `**Step 3: Add last.** ${q * m} + ${k} = ${q * m + k}.`] }; },
+      () => { const a = r.int(2, 9), b = r.int(2, 9), c = r.int(2, 5), X = a * b + 30;
+        return { e: `${X} − ${a} × ${b} + ${c} × (${b} − 1)`, steps: [`**Step 1: Parentheses first.** ${b} − 1 = ${b - 1}. Now it is ${X} − ${a} × ${b} + ${c} × ${b - 1}.`, `**Step 2: Multiply next.** ${a} × ${b} = ${a * b} and ${c} × ${b - 1} = ${c * (b - 1)}. Now it is ${X} − ${a * b} + ${c * (b - 1)}.`, `**Step 3: Add and subtract from left to right.** ${X} − ${a * b} = 30, then 30 + ${c * (b - 1)} = ${30 + c * (b - 1)}.`] }; },
     ];
-    let e; do { e = r.pick(forms)()[0]; } while (!Number.isInteger(evalExpr(e)) || evalExpr(e) < 0);
-    const v = evalExpr(e);
-    return { type: 'num', answer: v, prompt: `Evaluate: ${e}`, reteach: [`Order of operations: 1) parentheses, 2) multiplication and division left to right, 3) addition and subtraction left to right.`, `Expression: ${e}`, `Work step by step in that order, rewriting after each step.`, `Answer: ${v}.`] };
+    let f; do { f = r.pick(forms)(); } while (!Number.isInteger(evalExpr(f.e)) || evalExpr(f.e) < 0);
+    const v = evalExpr(f.e);
+    return { type: 'num', answer: v, prompt: `Evaluate: ${f.e}`, reteach: [`**Order of operations:** 1) parentheses, 2) multiplication and division from left to right, 3) addition and subtraction from left to right. Rewrite the problem after each step.`].concat(f.steps, [`**Answer:** ${v}.`]) };
   });
   add('MA.5.AR.2.3', (r) => {
     const a = r.int(2, 9) + r.pick([0, 0.5]), b = r.int(2, 5), c = r.int(2, 5);
@@ -469,8 +484,8 @@
       ['feet', 'inches', 12, 1, 12], ['yards', 'feet', 3, 1, 12], ['pounds', 'ounces', 16, 1, 12], ['gallons', 'quarts', 4, 1, 15], ['quarts', 'pints', 2, 2, 20], ['pints', 'cups', 2, 2, 20], ['meters', 'centimeters', 100, 1, 9], ['kilometers', 'meters', 1000, 1, 9], ['liters', 'milliliters', 1000, 1, 9], ['kilograms', 'grams', 1000, 1, 9], ['hours', 'minutes', 60, 1, 9], ['days', 'hours', 24, 1, 9], ['minutes', 'seconds', 60, 1, 9]];
     const [big, small, k, lo, hi] = r.pick(facts); const n = r.int(lo + 1, hi);
     const down = r.int(0, 1) === 0;
-    if (down) return { type: 'num', answer: n * k, unit: small, prompt: `${n} ${big} = ___ ${small}`, reteach: [`1 ${big.replace(/s$/, '')} = ${k} ${small}.`, `${big} are bigger units than ${small}, so there will be MORE ${small}: multiply.`, `${n} × ${k} = ${n * k}.`, `Answer: ${n * k} ${small}.`] };
-    return { type: 'num', answer: n, unit: big, prompt: `${n * k} ${small} = ___ ${big}`, reteach: [`1 ${big.replace(/s$/, '')} = ${k} ${small}.`, `${small} are smaller units than ${big}, so there will be FEWER ${big}: divide.`, `${n * k} ÷ ${k} = ${n}.`, `Answer: ${n} ${big}.`] };
+    if (down) return { type: 'num', answer: n * k, unit: small, prompt: `${n} ${big} = ___ ${small}`, reteach: [`1 ${big.replace(/s$/, '')} = ${k} ${small}.`, `${big[0].toUpperCase() + big.slice(1)} are bigger units than ${small}, so there will be MORE ${small}: multiply.`, `${n} × ${k} = ${n * k}.`, `Answer: ${n * k} ${small}.`] };
+    return { type: 'num', answer: n, unit: big, prompt: `${n * k} ${small} = ___ ${big}`, reteach: [`1 ${big.replace(/s$/, '')} = ${k} ${small}.`, `${small[0].toUpperCase() + small.slice(1)} are smaller units than ${big}, so there will be FEWER ${big}: divide.`, `${n * k} ÷ ${k} = ${n}.`, `Answer: ${n} ${big}.`] };
   });
   add('MA.5.M.2.1', (r) => {
     const a = r.int(2, 5), p = r.int(125, 449) / 100, b = r.int(2, 4), q = r.int(50, 199) / 100; const total = Math.round((a * p + b * q) * 100) / 100; const pay = Math.ceil(total / 5) * 5 + 5;
@@ -508,10 +523,10 @@
   add('MA.5.GR.2.1', (r) => {
     const t = r.int(0, 3);
     if (t < 2) {
-      const l = r.int(15, 85) / 10, w = r.int(12, 60) / 10; const area = Math.round(l * w * 100) / 100, per = Math.round(2 * (l + w) * 10) / 10; const ask = t === 0;
-      return { type: 'num', answer: trim(ask ? area : per), unit: ask ? 'square units' : 'units', prompt: `A rectangle is ${trim(l)} cm long and ${trim(w)} cm wide. What is its ${ask ? 'area (in square centimeters)' : 'perimeter (in centimeters)'}?`, reteach: ask ? [`Area of a rectangle = length × width.`, `${trim(l)} × ${trim(w)}: multiply as whole numbers ${Math.round(l * 10)} × ${Math.round(w * 10)} = ${Math.round(l * 10) * Math.round(w * 10)}.`, `There are 2 decimal places in all (1 + 1), so move the decimal 2 places left: ${trim(area)}.`, `Answer: ${trim(area)} square cm.`] : [`Perimeter = 2 × (length + width), the distance all the way around.`, `${trim(l)} + ${trim(w)} = ${trim(l + w)}.`, `2 × ${trim(l + w)} = ${trim(per)}.`, `Answer: ${trim(per)} cm.`] };
+      let l = r.int(15, 85) / 10, w = r.int(12, 60) / 10; if (w > l) [l, w] = [w, l]; const area = Math.round(l * w * 100) / 100, per = Math.round(2 * (l + w) * 10) / 10; const ask = t === 0;
+      return { type: 'num', answer: trim(ask ? area : per), unit: ask ? 'square cm' : 'cm', prompt: `A rectangle is ${trim(l)} cm long and ${trim(w)} cm wide. What is its ${ask ? 'area (in square centimeters)' : 'perimeter (in centimeters)'}?`, reteach: ask ? [`Area of a rectangle = length × width.`, `${trim(l)} × ${trim(w)}: multiply as whole numbers ${Math.round(l * 10)} × ${Math.round(w * 10)} = ${Math.round(l * 10) * Math.round(w * 10)}.`, `There are 2 decimal places in all (1 + 1), so move the decimal 2 places left: ${trim(area)}.`, `Answer: ${trim(area)} square cm.`] : [`Perimeter = 2 × (length + width), the distance all the way around.`, `${trim(l)} + ${trim(w)} = ${trim(l + w)}.`, `2 × ${trim(l + w)} = ${trim(per)}.`, `Answer: ${trim(per)} cm.`] };
     }
-    const d1 = r.pick([2, 3, 4, 5]), d2 = r.pick([2, 3, 4, 5, 6]), n1 = r.int(1, d1 - 1), n2 = r.int(1, d2 - 1); const ask = t === 2;
+    let d1 = r.pick([2, 3, 4, 5]), d2 = r.pick([2, 3, 4, 5, 6]), n1 = r.int(1, d1 - 1), n2 = r.int(1, d2 - 1); if (n2 / d2 > n1 / d1) [d1, n1, d2, n2] = [d2, n2, d1, n1]; const ask = t === 2;
     const A = frac(n1, d1), B = frac(n2, d2); const res = ask ? fmul(A, B) : fmul(fadd(A, B), frac(2, 1));
     return { type: 'num', answer: res, prompt: `A rectangle is ${n1}/${d1} foot long and ${n2}/${d2} foot wide. What is its ${ask ? 'area (square feet)' : 'perimeter (feet)'}?`, reteach: ask ? [`Area = length × width = ${n1}/${d1} × ${n2}/${d2}.`, `Multiply numerators and denominators: ${n1 * n2}/${d1 * d2}.`, `Simplify: ${fstr(res)} square feet.`] : [`Perimeter = 2 × (length + width).`, `${n1}/${d1} + ${n2}/${d2} = ${fstr(fadd(A, B))} (use a common denominator).`, `2 × ${fstr(fadd(A, B))} = ${fstr(res)} feet.`] };
   });
@@ -524,9 +539,9 @@
     return { type: 'num', answer: l * w * h, unit: 'cubic', prompt: `A rectangular prism is ${l} cm long, ${w} cm wide and ${h} cm tall. What is its volume in cubic centimeters?`, reteach: [`Volume of a rectangular prism = length × width × height (V = l × w × h).`, `${l} × ${w} = ${l * w}.`, `${l * w} × ${h} = ${l * w * h}.`, `Answer: ${l * w * h} cubic cm.`] };
   });
   add('MA.5.GR.3.3', (r) => {
-    const l = r.int(3, 9), w = r.int(2, 8), h = r.int(2, 9); const V = l * w * h; const which = r.pick(['height', 'length']); const unknown = which === 'height' ? h : l; const other = which === 'height' ? l : h;
+    let l = r.int(3, 9), w = r.int(2, 8); if (w > l) [l, w] = [w, l]; const h = r.int(2, 9); const V = l * w * h; const which = r.pick(['height', 'length']); const unknown = which === 'height' ? h : l; const other = which === 'height' ? l : h;
     const given = which === 'height' ? [`length ${l} ft`, `width ${w} ft`] : [`width ${w} ft`, `height ${h} ft`];
-    return { type: 'num', answer: unknown, prompt: `A rectangular prism has a volume of ${V} cubic feet. Its ${given[0]} and ${given[1]} are known. Find the ${which} in feet.`, reteach: [`Use V = l × w × h and write an equation with a letter for the unknown: ${V} = ${which === 'height' ? `${l} × ${w} × h` : `l × ${w} × ${h}`}.`, `Multiply the known sides: ${which === 'height' ? l * w : w * h}. So ${V} = ${which === 'height' ? l * w : w * h} × ${which === 'height' ? 'h' : 'l'}.`, `Divide to undo the multiplication: ${V} ÷ ${which === 'height' ? l * w : w * h} = ${unknown}.`, `Answer: ${unknown} feet.`] };
+    return { type: 'num', answer: unknown, prompt: which === 'height' ? `A rectangular prism has a volume of ${V} cubic feet. It is ${l} ft long and ${w} ft wide. How tall is it, in feet?` : `A rectangular prism has a volume of ${V} cubic feet. It is ${w} ft wide and ${h} ft tall. How long is it, in feet?`, reteach: [`Use V = l × w × h and write an equation with a letter for the unknown: ${V} = ${which === 'height' ? `${l} × ${w} × h` : `l × ${w} × ${h}`}.`, `Multiply the known sides: ${which === 'height' ? l * w : w * h}. So ${V} = ${which === 'height' ? l * w : w * h} × ${which === 'height' ? 'h' : 'l'}.`, `Divide to undo the multiplication: ${V} ÷ ${which === 'height' ? l * w : w * h} = ${unknown}.`, `Answer: ${unknown} feet.`] };
   });
 
   function gridSvg(points, extra) {

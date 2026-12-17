@@ -24,9 +24,21 @@
     const balance = weights.balance !== false;
 
     // ----- item factories -----
+    // A short stimulus sometimes ends with (or only contains) a restatement of the question. Drop that last
+    // question line when it shares most of its key words with the prompt, so the kid never sees the question twice.
+    // Real passage questions (a rhetorical question, a narrator's question) share few words with the prompt and stay.
+    const STIM_STOP = new Set(['which', 'what', 'does', 'that', 'this', 'these', 'with', 'from', 'best', 'most', 'about', 'there', 'their', 'would', 'could', 'should', 'into']);
+    const stimWords = (s) => String(s).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !STIM_STOP.has(w)).map((w) => w.slice(0, 6));
+    function dedupeStim(stim, prompt) {
+      const lines = String(stim).split('\n'); const last = lines[lines.length - 1].trim();
+      if (!/\?$/.test(last) || /^["\u201c]/.test(last) || last.length > 140) return stim;
+      const a = stimWords(last), b = new Set(stimWords(prompt));
+      if (!a.length || a.filter((w) => b.has(w)).length / a.length < 0.5) return stim;
+      lines.pop(); return lines.join('\n').trim();
+    }
     function finish(subject, raw, id, extra) {
       const it = Object.assign({}, raw, extra || {}, { id, subject });
-      if (it.stim && /\?\s*$/.test(it.stim) && !it.stim.includes('\n') && it.stim.length < 120) delete it.stim; // stim just repeats the question
+      if (it.stim) { it.stim = dedupeStim(it.stim, it.prompt); if (!it.stim) delete it.stim; } // never print the question twice
       if (it.type === 'mc') it.choices = WW.rng(config.seed + '|choices|' + id).shuffle(it.choices);
       return it;
     }

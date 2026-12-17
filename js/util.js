@@ -47,12 +47,15 @@
   const commas = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
   // ---------- parsing student input ----------
-  // returns {n,d} or null. Accepts 12, 1,234, $4.50, .75, 3/4, 1 3/4, 7/4, "12 cm" (trailing unit words ignored)
+  // returns {n,d} or null. Accepts 12, 1,234, $4.50, .75, 3/4, 1 3/4, 7/4, "12 cm", "51 bottles.", "x = 8"
+  // (a leading "x =" and trailing unit words/punctuation are ignored; "7 7" or "3 R 2" still fail)
   function parseValue(raw) {
     if (raw == null) return null;
     let s = String(raw).trim().toLowerCase();
     if (!s) return null;
-    s = s.replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '').replace(/\s+/g, ' ').replace(/[^\d\.\/]+$/, '').trim(); // drop trailing unit words
+    s = s.replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '').replace(/\s+/g, ' ').trim()
+      .replace(/^[a-z]\s*=\s*/, '')      // "x = 8" -> "8"
+      .replace(/(\d)[^\d]*$/, '$1').trim(); // drop trailing unit words / punctuation: "7 years.", "12 sq. ft", "51 bottles" 
     let m;
     if ((m = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/))) { const w = +m[1], n = +m[2], d = +m[3]; if (!d) return null; return frac((w < 0 ? -1 : 1) * (Math.abs(w) * d + n), d); }
     if ((m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/))) { const d = +m[2]; if (!d) return null; return frac(+m[1], d); }
@@ -119,7 +122,11 @@
       case 'short': {
         const n = normText(r);
         const list = [item.answer].concat(item.accept || []).map(normText);
-        return { ok: list.includes(n) };
+        if (list.includes(n)) return { ok: true };
+        // numeric short answers: "7 years" or "7" matches an answer of "7"
+        const v = parseValue(r);
+        if (v && [item.answer].concat(item.accept || []).some((a) => /\d/.test(String(a)) && parseValue(a) && feq(parseValue(a), v))) return { ok: true };
+        return { ok: false };
       }
     }
     return { ok: false };

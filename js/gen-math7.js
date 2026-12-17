@@ -99,17 +99,23 @@
   add('MA.7.NSO.2.2', (r) => {
     let a = nz(r, -15, 15), b = nz(r, -15, 15); if (a > 0 && b > 0) b = -b; const op = r.pick(['+', '−', '×']);
     const ans = op === '+' ? a + b : op === '−' ? a - b : a * b;
-    const steps = op === '+' ? (Math.sign(a) === Math.sign(b) ? ['Same signs: add the absolute values and keep the sign.'] : ['Different signs: subtract the absolute values and keep the sign of the number with the larger absolute value.'])
-      : op === '−' ? [`Subtracting is adding the opposite: ${neg(a)} − ${par(b)} = ${neg(a)} + ${par(-b)}.`, Math.sign(a) === Math.sign(-b) ? 'Now the signs match: add absolute values, keep the sign.' : 'Now the signs differ: subtract absolute values, keep the sign of the larger absolute value.']
+    const A1 = Math.abs(a), B1 = Math.abs(b), hi = Math.max(A1, B1), lo = Math.min(A1, B1);
+    const steps = op === '+' ? (Math.sign(a) === Math.sign(b) ? [`Same signs: add the absolute values (${A1} + ${B1} = ${A1 + B1}) and keep the sign.`] : [`Different signs: subtract the absolute values (${hi} − ${lo} = ${hi - lo}) and keep the sign of the number with the larger absolute value.`])
+      : op === '−' ? [`Subtracting is adding the opposite: ${neg(a)} − ${par(b)} = ${neg(a)} + ${par(-b)}.`, Math.sign(a) === Math.sign(-b) ? `Now the signs match: add the absolute values (${A1} + ${B1} = ${A1 + B1}) and keep the sign.` : `Now the signs differ: subtract the absolute values (${hi} − ${lo} = ${hi - lo}) and keep the sign of the number with the larger absolute value.`]
         : ['Multiply the absolute values: ' + Math.abs(a) + ' × ' + Math.abs(b) + ' = ' + Math.abs(a * b) + '.', 'Same signs → positive product; different signs → negative product.'];
     return { type: 'num', answer: ans, prompt: `Compute: ${neg(a)} ${op} ${par(b)}`, reteach: steps.concat([`Answer: ${neg(ans)}.`]) };
   });
   add('MA.7.NSO.2.2', (r) => {
     const a = frac(nz(r, -7, 7), r.pick([2, 3, 4, 5, 6])), b = frac(nz(r, -7, 7), r.pick([2, 3, 4, 5, 8])), op = r.pick(['×', '÷', '+']);
     const ans = op === '×' ? fmul(a, b) : op === '÷' ? fdiv(a, b) : fadd(a, b);
-    const st = op === '×' ? ['Multiply numerators and multiply denominators.', 'Decide the sign: same signs → positive, different → negative.']
-      : op === '÷' ? [`Dividing by a fraction is multiplying by its reciprocal: ${fpar(a)} × ${fpar(fdiv(frac(1, 1), b))}.`, 'Multiply across, then decide the sign.']
-        : ['Find a common denominator, rewrite both fractions, then add the numerators.', 'Use integer rules for the signs.'];
+    const Aa = { n: Math.abs(a.n), d: a.d }, Ba = { n: Math.abs(b.n), d: b.d }, negAns = (a.n < 0) !== (b.n < 0);
+    const sgn = `Decide the sign: ${negAns ? 'one number is negative and one is positive, so the answer is NEGATIVE' : 'both numbers have the same sign, so the answer is POSITIVE'}.`;
+    const prod = (p, q) => `Multiply the numerators: ${p.n} × ${q.n} = ${p.n * q.n}. Multiply the denominators: ${p.d} × ${q.d} = ${p.d * q.d}. That gives ${p.n * q.n}/${p.d * q.d}${gcd(p.n * q.n, p.d * q.d) > 1 ? ', which simplifies to ' + fimp(fmul(p, q)) : ''}.`;
+    const sg = (n, d) => (n < 0 ? '−' : '') + Math.abs(n) + '/' + d;
+    const L2 = WW.lcm(a.d, b.d), m1 = a.n * (L2 / a.d), m2 = b.n * (L2 / b.d);
+    const st = op === '×' ? [prod(Aa, Ba), sgn]
+      : op === '÷' ? [`Dividing by a fraction is multiplying by its reciprocal (flip the second fraction): ${fpar(a)} × ${fpar(fdiv(frac(1, 1), b))}.`, prod(Aa, { n: Ba.d, d: Ba.n }), sgn]
+        : [`Use a common denominator, ${L2}${[[a, m1], [b, m2]].filter((p) => p[0].d !== L2).map((p) => (`: ${fs(p[0])} = ${sg(p[1], L2)}`)).join(' and').replace(/^(.*?) and:/, '$1 and')}.`, `Add the numerators with integer rules: ${neg(m1)} + ${par(m2)} = ${neg(m1 + m2)}, so the sum is ${sg(m1 + m2, L2)}${m1 + m2 !== 0 && gcd(Math.abs(m1 + m2), L2) > 1 ? ', which simplifies to ' + fs(ans) : ''}.`];
     return { type: 'num', answer: ans, simplestHint: false, prompt: `Compute and simplify: ${fpar(a)} ${op} ${fpar(b)}`, reteach: st.concat([`Answer: ${fs(ans)}${Math.abs(ans.n) > ans.d && ans.d > 1 ? ' (= ' + (ans.n < 0 ? '−' : '') + fstr({ n: Math.abs(ans.n), d: ans.d }) + ')' : ''}.`]) };
   });
   add('MA.7.NSO.2.2', (r) => {
@@ -146,7 +152,7 @@
     const a = frac(1, r.pick([2, 3, 4])), c = r.pick([frac(3, 4), frac(1, 6), frac(5, 6), frac(3, 8), frac(1, 8), frac(5, 8)]), b = r.int(1, 9), d = nz(r, -6, 6);
     const A = fadd(a, c), B = b + d, ans = lin(A, B);
     return { type: 'mc', answer: ans, choices: mc(ans, [lin(fsub(a, c).n ? fsub(a, c) : frac(1, 1), B), lin(A, b - d), lin(frac(a.n + c.n, a.d + c.d), B)], r), prompt: `Simplify: (${lin(a, b)}) + (${lin(c, d)})`,
-      reteach: ['Combine like terms: x-terms with x-terms, numbers with numbers.', `${fimp(a)}x + ${fimp(c)}x: use a common denominator → ${fimp(A)}x.`, `${b} + ${par(d)} = ${neg(B)}.`, `Result: ${ans}.`] };
+      reteach: ['Combine like terms: x-terms with x-terms, numbers with numbers.', `Add the x-terms: ${term(a, true)} + ${term(c, true)}. Use a common denominator: ${fimp(a)} + ${fimp(c)} = ${fimp(A)}, so that is ${term(A, true)}.`, `${b} + ${par(d)} = ${neg(B)}.`, `Result: ${ans}.`] };
   });
   add('MA.7.AR.1.2', (r) => {
     const k = r.int(2, 6), a = r.int(2, 5), b = nz(r, -8, 8), ans = lin(k * a, k * b);
@@ -166,7 +172,7 @@
     const c = a * x + b, flip = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' }, s2 = a < 0 ? flip[sym] : sym;
     const ans = `x ${s2} ${neg(x)}`;
     return { type: 'mc', answer: ans, choices: mc(ans, [`x ${a < 0 ? sym : flip[sym]} ${neg(x)}`, `x ${s2} ${neg(-x)}`, `x ${s2} ${neg(c - b + a)}`, `x ${s2} ${neg(x + 1)}`], r), prompt: `Solve the inequality: ${lin(a, b)} ${sym} ${neg(c)}`,
-      reteach: [`Undo the constant: ${b >= 0 ? 'subtract ' + b : 'add ' + Math.abs(b)} on both sides → ${a === 1 ? '' : a === -1 ? '−' : a}x ${sym} ${neg(c - b)}.`, `Divide both sides by ${a}.` + (a < 0 ? ' Because you divided by a NEGATIVE number, FLIP the inequality sign.' : ' (Positive divisor, so the sign stays the same.)'), `Answer: ${ans}.`] };
+      reteach: [b === 0 ? `There is no number added or subtracted, so start with ${lin(a, 0)} ${sym} ${neg(c)}.` : `Undo the constant: ${b > 0 ? 'subtract ' + b : 'add ' + Math.abs(b)} on both sides → ${lin(a, 0)} ${sym} ${neg(c - b)}.`, a === 1 ? 'Now x is already by itself, so the inequality sign stays the same.' : `Divide both sides by ${neg(a)}.` + (a < 0 ? ' Because you divided by a NEGATIVE number, FLIP the inequality sign.' : ' (Positive divisor, so the sign stays the same.)'), `Answer: ${ans}.`] };
   });
   add('MA.7.AR.2.1', (r) => {
     const n = nm(r), fee = r.int(5, 20), per = r.pick([2, 3, 4, 5, 6]), max = fee + per * r.int(4, 12) + r.int(0, per - 1), ans = Math.floor((max - fee) / per);
@@ -226,12 +232,12 @@
     const cases = [['inches', 'centimeters', 2.54, 'in', 'cm'], ['miles', 'kilometers', 1.61, 'mi', 'km'], ['kilograms', 'pounds', 2.2, 'kg', 'lb'], ['gallons', 'liters', 3.79, 'gal', 'L'], ['feet', 'meters', 0.305, 'ft', 'm']];
     const [u1, u2, f, s1, s2] = r.pick(cases), q = r.int(3, 40), ans = r1(q * f);
     return { type: 'num', answer: trim(ans), tol: 0.11, prompt: `1 ${s1} ≈ ${f} ${s2}. About how many ${u2} are in ${q} ${u1}? Round to the nearest tenth.`,
-      reteach: [`Set up the conversion so ${u1} cancel: ${q} ${s1} × (${f} ${s2} / 1 ${s1}).`, `${q} × ${f} = ${trim(q * f)}.`, `Rounded to the nearest tenth: ${trim(ans)} ${s2}.`] };
+      reteach: [`Set up the conversion so ${u1} cancel: ${q} ${s1} × (${f} ${s2} / 1 ${s1}).`, `${q} × ${f} = ${trim(q * f)}.`, `Rounded to the nearest tenth: ${ans.toFixed(1)} ${s2}.`] };
   });
   add('MA.7.AR.3.3', (r) => {
     const km = r.pick([5, 10, 21.1, 42.2, 3, 8]), ans = r1(km / 1.61);
     return { type: 'num', answer: trim(ans), tol: 0.11, prompt: `A race along the Space Coast is ${km} kilometers long. 1 mile ≈ 1.61 km. About how many miles is the race? Round to the nearest tenth.`,
-      reteach: ['You are going from km to miles, and 1 mile is bigger than 1 km, so the answer should be SMALLER.', `Divide: ${km} ÷ 1.61 = ${trim(r2(km / 1.61))}…`, `≈ ${trim(ans)} miles.`] };
+      reteach: ['You are going from km to miles, and 1 mile is bigger than 1 km, so the answer should be SMALLER.', `Divide: ${km} ÷ 1.61 = ${trim(r2(km / 1.61))}…`, `Rounded to the nearest tenth: ${ans.toFixed(1)} miles.`] };
   });
 
   add('MA.7.AR.4.1', (r) => {
@@ -260,7 +266,8 @@
   add('MA.7.AR.4.4', (r) => {
     const c = r.pick([['There are 3 feet in every yard.', 'f = 3y', ['y = 3f', 'f = y + 3', 'f = y/3'], 'feet f, yards y'], ['There are 4 quarts in every gallon.', 'q = 4g', ['g = 4q', 'q = g + 4', 'q = g/4'], 'quarts q, gallons g'], ['A car uses 1 gallon of gas for every 30 miles.', 'm = 30g', ['g = 30m', 'm = g + 30', 'm = g/30'], 'miles m, gallons g'], ['Each ticket costs $12.', 'c = 12t', ['t = 12c', 'c = t + 12', 'c = t/12'], 'cost c, tickets t'], ['There are 60 minutes in every hour.', 'm = 60h', ['h = 60m', 'm = h + 60', 'm = h/60'], 'minutes m, hours h']]);
     return { type: 'mc', answer: c[1], choices: mc(c[1], c[2], r), prompt: `Which equation represents this description? "${c[0]}" (${c[3]})`,
-      reteach: ['Test with 1 unit: plug in 1 of the second quantity and see what the first should be.', `For example, ${c[0].toLowerCase()} So the bigger count is the constant times the other variable.`, `The correct equation is ${c[1]}.`] };
+      reteach: (() => { const [lhs, rhs] = c[1].split(' = '), k = parseInt(rhs, 10), v = rhs.replace(/\d+/, ''); const [wl, wr] = c[2][0].split(' = '); const k2 = parseInt(wr, 10);
+        return [`**Step 1: Make two examples from the sentence.** ${c[0]} So when ${v} = 1, ${lhs} = ${k}, and when ${v} = 2, ${lhs} = ${2 * k}.`, `**Step 2: Test each equation with those numbers.** For example, ${c[2][0]} would mean that when ${lhs} = ${k}, ${wl} = ${k2 * k}, but ${wl} should be 1. Only one equation works for both examples.`, `**Answer:** ${c[1]}, because ${k} × 1 = ${k} and ${k} × 2 = ${2 * k}.`]; })() };
   });
   add('MA.7.AR.4.5', (r) => {
     const cups = r.pick([2, 3, 1.5, 2.5]), doz = r.pick([2, 3, 4]), want = doz * r.int(2, 5) + r.pick([0, doz / 2]), ans = r2(cups / doz * want);
@@ -297,13 +304,13 @@
   });
   add('MA.7.GR.1.3', (r) => {
     const useD = r.int(0, 1) === 1, v = r.int(3, 20), d = useD ? v : 2 * v, C = r1(3.14 * d);
-    return { type: 'num', answer: trim(C), tol: 0.2, prompt: `A circular ${r.pick(['pool', 'garden', 'table', 'clock'])} has a ${useD ? 'diameter' : 'radius'} of ${v} feet. Find its circumference. Use 3.14 for π and round to the nearest tenth.`,
-      reteach: ['**What circumference means:** the distance all the way around a circle. It is always a little more than 3 times the distance across (the diameter): C = π × diameter.', useD ? `**Step 1: Find the diameter.** It is given: d = ${d} ft.` : `**Step 1: Find the diameter.** The radius goes from the center to the edge; the diameter goes all the way across, so it is 2 radii: d = 2 × ${v} = ${d} ft.`, `**Step 2: Multiply by π.** C = 3.14 × ${d} = ${trim(r2(3.14 * d))} ft.`, `**Step 3: Round to the nearest tenth.** ${trim(r2(3.14 * d))} ≈ ${trim(C)}. **Answer:** ${trim(C)} ft.`] };
+    return { type: 'num', answer: trim(C), tol: 0.2, prompt: `A circular ${r.pick(['pool', 'garden', 'fountain', 'flower bed'])} has a ${useD ? 'diameter' : 'radius'} of ${v} feet. Find its circumference. Use 3.14 for π and round to the nearest tenth.`,
+      reteach: ['**What circumference means:** the distance all the way around a circle. It is always a little more than 3 times the distance across (the diameter): C = π × diameter.', useD ? `**Step 1: Find the diameter.** It is given: d = ${d} ft.` : `**Step 1: Find the diameter.** The radius goes from the center to the edge; the diameter goes all the way across, so it is 2 radii: d = 2 × ${v} = ${d} ft.`, `**Step 2: Multiply by π.** C = 3.14 × ${d} = ${trim(r2(3.14 * d))} ft.`, `**Step 3: Round to the nearest tenth.** ${trim(r2(3.14 * d))} ≈ ${C.toFixed(1)}. **Answer:** ${C.toFixed(1)} ft.`] };
   });
   add('MA.7.GR.1.3', (r) => {
     const d = r.pick([20, 24, 26, 28]), rev = r.int(10, 50), dist = r1(3.14 * d * rev);
     return { type: 'num', answer: trim(dist), tol: Math.round((Math.PI - 3.14) * d * rev * 100) / 100 + 0.06, prompt: `A bike wheel has a diameter of ${d} inches. How many inches does the bike travel when the wheel turns ${rev} times? Use 3.14 for π and round to the nearest tenth.`,
-      reteach: ['One full turn moves the bike one circumference.', `C = 3.14 × ${d} = ${trim(r2(3.14 * d))} in.`, `${rev} turns: ${trim(r2(3.14 * d))} × ${rev} ≈ ${trim(dist)} in.`] };
+      reteach: ['**What one turn does:** when the wheel rolls around one time, the bike moves forward exactly the distance around the wheel. That distance is the circumference.', `**Step 1: Distance for one turn.** Circumference = π × diameter = 3.14 × ${d} = ${trim(r2(3.14 * d))} inches.`, `**Step 2: Distance for all ${rev} turns.** Each turn adds another ${trim(r2(3.14 * d))} inches, so multiply: ${trim(r2(3.14 * d))} × ${rev} = ${trim(r2(3.14 * d * rev))} inches.`, `**Step 3: Round to the nearest tenth.** **Answer:** ${dist.toFixed(1)} inches.`] };
   });
   add('MA.7.GR.1.4', (r) => {
     const rad = r.int(2, 12), A = r2(3.14 * rad * rad);
@@ -313,7 +320,7 @@
   add('MA.7.GR.1.4', (r) => {
     const d = r.pick([10, 12, 14, 16]), sl = r.pick([6, 8]), ate = r.int(1, 3), rad = d / 2, A = r2(3.14 * rad * rad * ate / sl);
     return { type: 'num', answer: trim(r1(A)), tol: 0.6, prompt: `A ${d}-inch pizza (that's the diameter) is cut into ${sl} equal slices. ${nm(r)} eats ${ate} slice${ate > 1 ? 's' : ''}. About how many square inches of pizza is that? Use 3.14 for π and round to the nearest tenth.`,
-      reteach: [`Radius = ${d} ÷ 2 = ${rad} in. Whole pizza area = 3.14 × ${rad}² = ${trim(r2(3.14 * rad * rad))} in².`, `Each slice is 1/${sl} of the pizza; ${ate} slice${ate > 1 ? 's are' : ' is'} ${ate}/${sl}.`, `${trim(r2(3.14 * rad * rad))} × ${ate}/${sl} ≈ ${trim(r1(A))} in².`] };
+      reteach: [`Radius = ${d} ÷ 2 = ${rad} in. Whole pizza area = 3.14 × ${rad}² = ${trim(r2(3.14 * rad * rad))} in².`, `Each slice is 1/${sl} of the pizza; ${ate} slice${ate > 1 ? 's are' : ' is'} ${ate}/${sl}.`, `${trim(r2(3.14 * rad * rad))} × ${ate}/${sl} = ${trim(A)}, which rounds to ${r1(A).toFixed(1)} in².`] };
   });
   add('MA.7.GR.1.5', (r) => {
     const s = r.pick([2, 4, 5, 8, 10]), dl = r.pick([1.5, 2, 2.5, 3, 3.5, 4, 6.5]), ans = r2(dl * s);
@@ -333,11 +340,11 @@
   add('MA.7.GR.2.2', (r) => {
     const d = r.pick([6, 8, 10, 7, 9]), h = r.int(8, 15), lab = r1(3.14 * d * h);
     return { type: 'num', answer: trim(lab), tol: 0.6, prompt: `A label wraps all the way around the side of a soup can (no top or bottom). The can has a diameter of ${d} cm and a height of ${h} cm. What is the area of the label? Use 3.14 for π and round to the nearest tenth.`,
-      reteach: ['The label is the rectangle part of the cylinder\'s net (lateral area).', `Rectangle length = circumference = 3.14 × ${d} = ${trim(r2(3.14 * d))} cm. Width = height = ${h} cm.`, `Area = ${trim(r2(3.14 * d))} × ${h} ≈ ${trim(lab)} cm².`] };
+      reteach: ['The label is the rectangle part of the cylinder\'s net (lateral area).', `Rectangle length = circumference = 3.14 × ${d} = ${trim(r2(3.14 * d))} cm. Width = height = ${h} cm.`, `Area = ${trim(r2(3.14 * d))} × ${h} = ${trim(r2(3.14 * d * h))}, which rounds to ${lab.toFixed(1)} cm².`] };
   });
   add('MA.7.GR.2.3', (r) => {
     const rad = r.int(1, 7), h = r.int(2, 12), V = r2(3.14 * rad * rad * h);
-    return { type: 'num', answer: trim(V), tol: 0.6, prompt: `A cylindrical ${r.pick(['water tank', 'candle', 'drum', 'vase'])} has a radius of ${rad} ft and a height of ${h} ft. What is its volume? Use 3.14 for π.`,
+    return { type: 'num', answer: trim(V), tol: 0.6, prompt: `A cylindrical ${r.pick(['water tank', 'grain bin', 'storage tank', 'above-ground pool'])} has a radius of ${rad} ft and a height of ${h} ft. What is its volume in cubic feet? Use 3.14 for π.`,
       reteach: ['Volume of a cylinder = area of the base circle × height = π r² h.', `Base area = 3.14 × ${rad}² = ${trim(r2(3.14 * rad * rad))} ft².`, `× ${h} = ${trim(V)} ft³.`] };
   });
   add('MA.7.GR.2.3', (r) => {
@@ -352,13 +359,13 @@
     const base = r.int(20, 40), data = Array.from({ length: 6 }, () => base + r.int(-5, 5)); data.push(base + r.int(40, 70));
     const ans = 'median, because the outlier pulls the mean up';
     return { type: 'mc', answer: ans, choices: mc(ans, ['mean, because it uses every value', 'range, because it shows the spread', 'mode, because there is always one'], r), prompt: `Data: ${r.shuffle(data).join(', ')}\nWhich measure of center best describes this data set?`,
-      reteach: ['An OUTLIER is a value far away from the rest.', `Here ${Math.max(...data)} is much larger than the others.`, 'The mean gets pulled toward the outlier; the median does not. So the median is the better measure of center.'] };
+      reteach: (() => { const s = data.slice().sort((x, y) => x - y), sum = data.reduce((x, y) => x + y, 0), mean = Math.round(sum / 7 * 10) / 10; return [`**Look for an outlier:** a value far away from the rest. Here ${s[6]} is much larger than the other values, which are all between ${s[0]} and ${s[5]}.`, `**Step 1: Find the median (the middle value).** In order: ${s.join(', ')}. The middle (4th) value is ${s[3]}.`, `**Step 2: Find the mean.** Add all 7 values and divide by 7: ${sum} ÷ 7 ≈ ${trim(mean)}.`, `**Step 3: Compare.** The mean (about ${trim(mean)}) gets pulled up toward the outlier. The median (${s[3]}) sits right among the typical values. When there is an outlier, the median is the better measure of center.`]; })() };
   });
   add('MA.7.DP.1.1', (r) => {
     let d = Array.from({ length: 8 }, () => r.int(1, 30)).sort((a, b) => a - b);
     const lo = d.slice(0, 4), hi = d.slice(4), q1 = median(lo), q3 = median(hi), iqr = q3 - q1;
     return { type: 'num', answer: trim(iqr), prompt: `Find the interquartile range (IQR) of this data: ${r.shuffle(d).join(', ')}`,
-      reteach: [`Order the data: ${d.join(', ')}.`, `Lower half: ${lo.join(', ')} → Q1 = ${trim(q1)}. Upper half: ${hi.join(', ')} → Q3 = ${trim(q3)}.`, `IQR = Q3 − Q1 = ${trim(q3)} − ${trim(q1)} = ${trim(iqr)}.`] };
+      reteach: [`Order the data: ${d.join(', ')}.`, `Split the 8 values into a lower half and an upper half. Lower half: ${lo.join(', ')}. Q1 is its middle: (${lo[1]} + ${lo[2]}) ÷ 2 = ${trim(q1)}.`, `Upper half: ${hi.join(', ')}. Q3 is its middle: (${hi[1]} + ${hi[2]}) ÷ 2 = ${trim(q3)}.`, `IQR = Q3 − Q1 = ${trim(q3)} − ${trim(q1)} = ${trim(iqr)}.`] };
   });
   add('MA.7.DP.1.1', (r) => {
     const d = Array.from({ length: 5 }, () => r.int(2, 20)), s = d.reduce((a, b) => a + b, 0), k = r.int(0, 4); d[k] += (5 - (s % 5)) % 5;
@@ -392,12 +399,12 @@
   add('MA.7.DP.1.4', (r) => {
     const pct = r.pick([10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75]), deg = pct * 3.6;
     return { type: 'num', answer: trim(deg), prompt: `In a circle graph of favorite sports, ${pct}% chose soccer. What is the central angle of the soccer section, in degrees?`,
-      reteach: ['A full circle is 360°.', `${pct}% of 360 = ${trim(pct / 100)} × 360.`, `= ${trim(deg)}°.`] };
+      reteach: ['**A circle graph is one whole circle, and a whole circle turns 360°.** Each section gets the same percent of the 360° as its percent of the data.', `**Step 1: Change the percent to a decimal.** ${pct}% = ${pct}/100 = ${trim(pct / 100)}.`, `**Step 2: Take that part of 360°.** ${trim(pct / 100)} × 360 = ${trim(deg)}.`, `**Check:** 50% would be half the circle (180°). ${pct}% is ${pct < 50 ? 'less than half, so the angle should be less than 180°' : pct > 50 ? 'more than half, so the angle should be more than 180°' : 'exactly half'}. **Answer:** ${trim(deg)}°.`] };
   });
   add('MA.7.DP.1.4', (r) => {
     const tot = r.pick([40, 60, 80, 120, 200]), part = tot * r.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.15]), deg = part / tot * 360;
     return { type: 'num', answer: trim(deg), prompt: `Out of ${tot} students, ${trim(part)} ride the bus. In a circle graph, how many degrees should the "bus" section be?`,
-      reteach: [`Fraction of the whole: ${trim(part)}/${tot} = ${trim(part / tot)}.`, `× 360° = ${trim(deg)}°.`] };
+      reteach: ['**The bus section shows what fraction of all the students ride the bus.** A whole circle is 360°, so the section gets that same fraction of 360°.', `**Step 1: Write the fraction.** ${trim(part)} out of ${tot} = ${trim(part)}/${tot} = ${trim(part / tot)}.`, `**Step 2: Take that part of 360°.** ${trim(part / tot)} × 360 = ${trim(deg)}.`, `**Answer:** ${trim(deg)}°.`] };
   });
   add('MA.7.DP.1.5', (r) => {
     const c = r.pick([
@@ -406,7 +413,7 @@
       ['to compare the median and spread of two teams\' heights', 'box plot', 'Box plots show the median, quartiles, and spread, so two can be compared side by side.'],
       ['to compare the number of votes for four different club names', 'bar chart', 'Bar charts compare counts of categories (non-numerical groups).'],
       ['to show every individual test score from a class of 20 while keeping the digits', 'stem-and-leaf plot', 'A stem-and-leaf plot keeps each actual data value visible.']]);
-    return { type: 'mc', answer: c[1], choices: mc(c[1], ['circle graph', 'histogram', 'box plot', 'bar chart', 'stem-and-leaf plot'], r), prompt: `Which display is the BEST choice ${c[0]}?`, reteach: [c[2], `So the best choice is a ${c[1]}.`] };
+    return { type: 'mc', answer: c[1], choices: mc(c[1], ['circle graph', 'histogram', 'box plot', 'bar chart', 'stem-and-leaf plot'], r), prompt: `Which display is the BEST choice ${c[0]}?`, reteach: ['**Match the display to its job.** Circle graph: parts of a whole. Histogram: how many numbers fall in each equal range. Box plot: median and spread. Bar chart: counts for separate categories. Stem-and-leaf plot: every individual value.', `**What this question needs:** ${c[0].replace(/^to /, '')}. ${c[2]}`, `**Answer:** ${c[1]}.`] };
   });
   add('MA.7.DP.2.1', (r) => {
     const c = r.pick([['flip a coin and roll a number cube (1–6)', 12, '2 × 6'], ['flip two coins', 4, '2 × 2'], ['spin a spinner with 3 equal colors and flip a coin', 6, '3 × 2'], ['roll two number cubes', 36, '6 × 6'], ['choose a shirt (4 colors) and pants (3 colors)', 12, '4 × 3'], ['flip three coins', 8, '2 × 2 × 2']]);

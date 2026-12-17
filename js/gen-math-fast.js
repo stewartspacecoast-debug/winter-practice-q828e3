@@ -249,7 +249,7 @@
   });
   // Area with mixed-number sides, then a fraction of that area.
   add5('MA.5.FR.2.2', (r) => {
-    const [d1, d2] = r.pick(D_PAIRS.filter((p) => p[0] <= 4)); const a = frac(r.int(2, 6) * d1 + r.int(1, d1 - 1), d1), b = frac(r.int(2, 5) * d2 + r.int(1, d2 - 1), d2);
+    const [d1, d2] = r.pick(D_PAIRS.filter((p) => p[0] <= 4)); let a = frac(r.int(2, 6) * d1 + r.int(1, d1 - 1), d1), b = frac(r.int(2, 5) * d2 + r.int(1, d2 - 1), d2); if (a.n / a.d < b.n / b.d) [a, b] = [b, a];
     const part = r.pick([frac(1, 2), frac(2, 3), frac(3, 4), frac(1, 3), frac(2, 5)]); const area = fmul(a, b), ans = fmul(area, part); const who = nm(r);
     const P = Pic(); const lab = `${fx(b)} ft`; const x0 = 24 + tw(lab, 15, true), W = 340, H = Math.round(Math.max(120, Math.min(230, W * num(b) / num(a))));
     P.t(x0 + W / 2, 24, `${fx(a)} ft long`, { size: 15, b: true });
@@ -268,7 +268,7 @@
   });
   // Whole ÷ unit fraction, then subtract (interpret the quotient).
   add5('MA.5.AR.1.3', (r) => {
-    const g = r.int(2, 5), k = r.pick([2, 3, 4, 5, 6]), total = g * k, p = r.int(Math.max(1, total - 12), total - 1); const who = nm(r);
+    const g = r.int(2, 5), k = r.pick([2, 3, 4, 5, 6]), total = g * k, p = r.int(Math.max(2, total - 12), total - 1); const who = nm(r);
     const P = Pic(); const uw = Math.min(110, 520 / g - 12); P.t(14, 22, `${g} gallons, each cut into ${k} bottles of 1/${k} gallon`, { a: 'start', size: 15, b: true, fill: C.mute });
     for (let i = 0; i < g; i++) { const x = 14 + i * (uw + 12); for (let j = 0; j < k; j++) { const n = i * k + j; P.rect(x + j * uw / k, 36, uw / k, 44, { fill: n < p ? C.lo : C.lb, stroke: C.gray, sw: 1, rx: 0 }); } P.rect(x, 36, uw, 44, { stroke: C.line, sw: 2.5, rx: 2 }); P.t(x + uw / 2, 100, `gallon ${i + 1}`, { size: 13 }); }
     keyRows(P, 14, 128, [[C.lo, `given to players: ${p} bottles`], [C.lb, `still full: ${total} − ${p} = ${total - p} bottles`]]);
@@ -376,12 +376,12 @@
   });
   // Multi-step whole-number multiplication.
   add5('MA.5.NSO.2.1', (r) => {
-    const R = r.int(18, 42), S = r.int(24, 36), N = r.int(2, 4), E = r.int(12, 75), per = R * S - E; const St = Math.floor(S / 10) * 10, So = S % 10;
-    return { type: 'num', answer: N * per, prompt: `An auditorium has ${R} rows with ${S} seats in each row. The school puts on ${N} shows, and at every show ${E} seats are empty. How many tickets were used in all ${N} shows?`,
+    const R = r.int(18, 42), S = r.pick([24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36]), N = r.int(2, 4), E = r.int(12, 75), per = R * S - E; const St = Math.floor(S / 10) * 10, So = S % 10;
+    return { type: 'num', answer: N * per, prompt: `An auditorium has ${R} rows with ${S} seats in each row. The school puts on ${N} shows, and at every show ${E} seats are empty. How many tickets were used ${N === 2 ? 'in both shows' : 'in all ' + N + ' shows'}?`,
       reteach: [`**The plan:** find the seats in the auditorium, take away the empty ones to get tickets for ONE show, then multiply by the number of shows.`,
         `**Step 1: Seats in the auditorium.** ${R} rows with ${S} seats in each row is ${R} × ${S}. Break ${S} into ${St} + ${So}: ${R} × ${St} = ${commas(R * St)} and ${R} × ${So} = ${R * So}. Add: ${commas(R * St)} + ${R * So} = ${commas(R * S)} seats.`,
         `**Step 2: Tickets at one show.** ${E} seats are empty, so those people didn't use tickets: ${commas(R * S)} − ${E} = ${commas(per)}.`,
-        `**Step 3: All ${N} shows.** Each show uses ${commas(per)} tickets: ${commas(per)} × ${N} = ${commas(N * per)}.`, `**Answer:** ${commas(N * per)} tickets.`],
+        `**Step 3: ${N === 2 ? 'Both' : 'All ' + N} shows.** Each show uses ${commas(per)} tickets: ${commas(per)} × ${N} = ${commas(N * per)}.`, `**Answer:** ${commas(N * per)} tickets.`],
       reteachSvg: ladder([`${commas(R * S)} seats`, [`− ${E}`, 'empty seats'], `${commas(per)} tickets per show`, [`× ${N}`, `${N} shows`], `${commas(N * per)} tickets`], `${R} rows × ${S} seats = ${commas(R * S)} seats`) };
   });
   // Interpret the remainder in a story.
@@ -392,7 +392,7 @@
       reteach: [`**Step 1: Count everyone who needs a seat.** ${s} students + ${a} adults = ${tot} people.`,
         `**Step 2: Divide to see how many full buses that makes.** ${tot} ÷ ${cap} = ${q} remainder ${rem}.`,
         `**Step 3: What does the remainder mean?** ${q} buses hold ${q} × ${cap} = ${q * cap} people. That leaves ${rem} people still standing at school with no seat!`,
-        `**Step 4: Decide what to do with them.** Nobody can be left behind, so those ${rem} people need 1 more bus, even though it won't be full: ${q} + 1 = ${buses} buses.`,
+        `**Step 4: Decide what to do with them.** Nobody can be left behind, so ${rem === 1 ? 'that 1 person needs' : 'those ' + rem + ' people need'} 1 more bus, even though it won't be full: ${q} + 1 = ${buses} buses.`,
         `**Answer:** ${buses} buses.`],
       reteachSvg: groups({ q, sizeTxt: `${cap} people`, remTxt: `${rem} people`, remColor: 'red', groupCap: `${q} full buses carry ${q * cap} people`, remCap: `${rem} people still need a seat → 1 more bus → ${buses} buses`, title: `${tot} people, ${cap} seats on each bus` }) };
   });
@@ -580,7 +580,7 @@
   });
   // Perimeter with mixed numbers.
   add5('MA.5.GR.2.1', (r) => {
-    const [d1, d2] = r.pick(D_PAIRS.filter((p) => p[0] <= 4)); const a = frac(r.int(4, 12) * d1 + r.int(1, d1 - 1), d1), b = frac(r.int(3, 9) * d2 + r.int(1, d2 - 1), d2);
+    const [d1, d2] = r.pick(D_PAIRS.filter((p) => p[0] <= 4)); let a = frac(r.int(4, 12) * d1 + r.int(1, d1 - 1), d1), b = frac(r.int(3, 9) * d2 + r.int(1, d2 - 1), d2); if (a.n / a.d < b.n / b.d) [a, b] = [b, a];
     const s = fadd(a, b), P2 = fmul(s, frac(2, 1)), L = lcm(d1, d2);
     const aw = Math.floor(a.n / a.d), ar = (a.n % a.d) * L / a.d, bw = Math.floor(b.n / b.d), br = (b.n % b.d) * L / b.d;
     const P = Pic(); const lab = `${fx(b)} yd`, x0 = 24 + tw(lab, 15, true), W = 320, H = Math.round(Math.max(90, Math.min(200, W * num(b) / num(a))));
@@ -659,7 +659,7 @@
       reteachSvg: P.done('window split into rectangle and half circle') };
   });
   add7('MA.7.GR.1.4', (r) => {
-    const d = 2 * r.int(5, 20), L = r.int(20, 60), rad = d / 2, rect = L * d, circ100 = 314 * rad * rad, tot100 = rect * 100 + circ100, ans = h2(tot100);
+    const d = 2 * r.int(5, 20), L = d + r.int(8, 30), rad = d / 2, rect = L * d, circ100 = 314 * rad * rad, tot100 = rect * 100 + circ100, ans = h2(tot100);
     const P = Pic(); const s = Math.min(9, 330 / (L + d), 150 / d), R = d * s / 2, x0 = 24 + R, top = 34, Lp = L * s, D = d * s;
     P.path(`M${R1(x0)} ${top} L${R1(x0 + Lp)} ${top} A${R1(R)} ${R1(R)} 0 0 1 ${R1(x0 + Lp)} ${R1(top + D)} L${R1(x0)} ${R1(top + D)} A${R1(R)} ${R1(R)} 0 0 1 ${R1(x0)} ${top} Z`, x0 + Lp + R, top + D, { fill: C.lb, stroke: C.blue, sw: 2.5 });
     P.line(x0, top, x0, top + D, { stroke: C.org, sw: 2.5, dash: true }); P.line(x0 + Lp, top, x0 + Lp, top + D, { stroke: C.org, sw: 2.5, dash: true });
@@ -716,7 +716,7 @@
     P.t(x0 + Lp / 2, y0 + Wp + 20, `${L} ft`, { size: 14, b: true }); P.t(x0 - 8, y0 + Wp / 2 + 5, `${W} ft`, { a: 'end', size: 14, b: true });
     let y = keyRows(P, 14, y0 + Wp + 48, [[C.lb, `carpet: ${L * W} − ${(a * b) / 2} = ${area} sq ft`], ['#cbd5e1', `closet triangle: ½ × ${a} × ${b} = ${(a * b) / 2} sq ft`]]);
     P.t(14, y + 8, `Cost: ${area} × $${c2(price)} = $${c2(cost)}`, { a: 'start', size: 15, b: true, fill: C.grn });
-    return { type: 'num', answer: c2(cost), tol: 0.005, prompt: `A room is a ${L} ft by ${W} ft rectangle, but a right-triangle corner with legs ${a} ft and ${b} ft is closet space that will NOT get carpet. Carpet costs $${c2(price)} per square foot. How much will the carpet cost?`,
+    return { type: 'num', answer: c2(cost), tol: 0.005, prompt: `A room is a ${L} ft by ${W} ft rectangle, but a right-triangle corner with legs ${a} ft and ${b} ft is closet space that will NOT get carpet. Carpet costs $${c2(price)} per square foot. How much will the carpet cost? (dollars and cents)`,
       reteach: [`**The plan:** find the area of the whole rectangle, take away the closet triangle (gray in the picture), then multiply the carpeted area by the price for each square foot.`,
         `**Step 1: Whole rectangle.** ${L} × ${W} = ${L * W} square feet.`,
         `**Step 2: Closet triangle.** A right triangle is exactly half of a rectangle with the same legs, so its area is ½ × ${a} × ${b} = ${a * b} ÷ 2 = ${(a * b) / 2} square feet.`,
@@ -888,7 +888,7 @@
   // Multi-step percent: markup then markdown; percent error; successive change.
   add7('MA.7.AR.3.1', (r) => {
     const C0 = 20 * r.int(1, 6), up = r.pick([25, 40, 50, 60, 75]), off = r.pick([10, 20, 25, 30]); const retail = C0 * (100 + up), sale = retail * (100 - off) / 100; // cents
-    return { type: 'num', answer: c2(sale), tol: 0.005, prompt: `A store buys a skateboard for $${C0}.00 and marks the price up ${up}%. Later, the skateboard goes on sale for ${off}% off the marked-up price. What is the sale price?`,
+    return { type: 'num', answer: c2(sale), tol: 0.005, prompt: `A store buys a skateboard for $${C0}.00 and marks the price up ${up}%. Later, the skateboard goes on sale for ${off}% off the marked-up price. What is the sale price? (dollars and cents)`,
       reteach: [`**Two changes, one after the other.** First the price goes UP by ${up}% of $${C0}. Then it goes DOWN by ${off}% of the NEW price. Work them one at a time.`,
         `**Step 1: Find the markup.** ${up}% means ${up} out of 100, or ${up / 100}. ${up / 100} × $${C0} = $${c2(C0 * up)}.`,
         `**Step 2: Marked-up price.** $${C0}.00 + $${c2(C0 * up)} = $${c2(retail)}.`,
@@ -1009,5 +1009,22 @@
   retire(G7, 'MA.7.DP.1.2', 'How many more push-ups');
   retire(G7, 'MA.7.DP.2.2', 'Which word best describes');
   WW.retiredGens = retired;
+
+  // ---------------- final wording pass on every math item (grade 5 and 7) ----------------
+  // Random numbers can land on 1 or on a number that starts with a vowel sound, so fix "1 feet" -> "1 foot",
+  // "1 pounds are" -> "1 pound is", and "a 8 ft" / "a 18% tip" -> "an 8 ft" / "an 18% tip" in prompts, choices and reteaches.
+  const SING = { feet: 'foot', inches: 'inch', people: 'person', batches: 'batch', boxes: 'box', buses: 'bus' };
+  const UNITS = 'tens|ones|hundreds|feet|inches|yards|miles|pounds|ounces|gallons|quarts|pints|cups|meters|centimeters|kilometers|millimeters|grams|kilograms|liters|milliliters|hours|minutes|seconds|days|weeks|years|thousandths|hundredths|tenths|pieces|bags|bottles|layers|cubes|students|people|players|shows|lawns|crates|boxes|rows|seats|tickets|sessions|slices|servings|batches|buses|marbles|tiles|books|cans|bracelets|bookmarks|jars|sections';
+  const reOne = new RegExp('(^|[^\\d.,/\u2212-])\\b1 (' + UNITS + ')\\b( are| were)?', 'g');
+  const reAn = /\b([Aa]) (?=\$?(8|1[18](?![\d.]|,\d)|1[18],\d{3}(?![\d,])))/g;
+  const polishText = (s) => (typeof s === 'string' ? s.replace(reOne, (m, pre, w, verb) => pre + '1 ' + (SING[w] || w.replace(/s$/, '')) + (verb ? (verb === ' are' ? ' is' : ' was') : '')).replace(reAn, '$1n ') : s);
+  function polish(it) {
+    it.prompt = polishText(it.prompt);
+    if (Array.isArray(it.reteach)) it.reteach = it.reteach.map(polishText);
+    if (Array.isArray(it.choices)) { it.choices = it.choices.map(polishText); if (typeof it.answer === 'string') it.answer = polishText(it.answer); }
+    return it;
+  }
+  [G5, G7].forEach((G) => Object.keys(G).forEach((code) => { G[code] = G[code].map((g) => { const w = (r) => polish(g(r)); return Object.assign(w, g); }); }));
+  WW.polishMathText = polishText;
   WW.reteachSvgHelpers = { ladder, groups, fbars, exprSteps, machine, numLine, dnl, cellGrid };
 })();

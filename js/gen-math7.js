@@ -302,7 +302,7 @@
   });
   add('MA.7.GR.1.3', (r) => {
     const d = r.pick([20, 24, 26, 28]), rev = r.int(10, 50), dist = r1(3.14 * d * rev);
-    return { type: 'num', answer: trim(dist), tol: 2, prompt: `A bike wheel has a diameter of ${d} inches. How many inches does the bike travel when the wheel turns ${rev} times? Use 3.14 for π and round to the nearest tenth.`,
+    return { type: 'num', answer: trim(dist), tol: Math.round((Math.PI - 3.14) * d * rev * 100) / 100 + 0.06, prompt: `A bike wheel has a diameter of ${d} inches. How many inches does the bike travel when the wheel turns ${rev} times? Use 3.14 for π and round to the nearest tenth.`,
       reteach: ['One full turn moves the bike one circumference.', `C = 3.14 × ${d} = ${trim(r2(3.14 * d))} in.`, `${rev} turns: ${trim(r2(3.14 * d))} × ${rev} ≈ ${trim(dist)} in.`] };
   });
   add('MA.7.GR.1.4', (r) => {

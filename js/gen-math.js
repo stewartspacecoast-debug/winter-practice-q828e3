@@ -502,7 +502,7 @@
       ['A triangle has all three sides the same length. What kind of triangle is it?', 'equilateral', ['scalene', 'isosceles only (not equilateral)', 'right'], 'Equilateral = all sides equal. Isosceles = at least 2 equal sides. Scalene = no equal sides.'],
       ['Which shape ALWAYS has exactly two pairs of parallel sides?', 'parallelogram', ['trapezoid', 'kite', 'triangle'], 'A parallelogram is defined by two pairs of parallel sides. A trapezoid has just one pair.'],
     ]);
-    return { type: 'mc', answer: q[1], choices: mc(q[1], q[2], r), prompt: q[0], reteach: [q[3]] };
+    return { type: 'mc', answer: q[1], choices: mc(q[1], q[2], r), prompt: q[0], reteach: [q[3], 'Test every answer choice against the definition: a statement with the word ALWAYS or EVERY must be true for every possible shape of that kind.'] };
   });
 
   add('MA.5.GR.2.1', (r) => {

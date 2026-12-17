@@ -4,6 +4,7 @@
 // Forces local demo mode by serving an empty data/supabase-config.json, so no live Supabase project is touched.
 // The parent PIN is NOT used: the test serves its own throwaway PIN hash in place of data/parent-gate.json.
 // Needs: python3 -m http.server 8765 --bind 127.0.0.1 (from the project folder) and puppeteer-core on NODE_PATH.
+// Also checks: long numbered ELA passages, non-math reteaches that teach without revealing the answer, reshuffled retries.
 // Usage: node tools/e2e-multi.js [--shots screens]
 const puppeteer = require('puppeteer-core'); const crypto = require('crypto'); const path = require('path'); const fs = require('fs');
 const BASE = 'http://127.0.0.1:8765/';
@@ -54,6 +55,11 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
       const n = await p.$$eval('.q', (e) => e.length);
       for (let i = 0; i < n; i++) {
         let info = await ans(key, i);
+        if (i === 0 && sid === 'ela') {
+          const pz = await p.$eval('.passage', (x) => ({ words: x.innerText.replace(/^\d+\s*$/gm, '').split(/\s+/).filter(Boolean).length, nums: x.querySelectorAll('.pnum').length, paras: x.querySelectorAll('p').length }));
+          const minW = expectGrade === 5 ? 380 : 500;
+          check(pz.words >= minW && pz.nums >= 4, `ela passage is long and numbered (${pz.words} words, ${pz.nums} numbered paragraphs; need >= ${minW} words, >= 4 numbers)`);
+        }
         if (i === 0) check(info.code.startsWith(codePrefix[sid]), `${sid} Q1 uses ${codePrefix[sid]}… standard (${info.code})`);
         const answer = async (txt) => {
           if (info.type === 'mc') { // click by displayed text, because choices can be reshuffled on retry
@@ -66,13 +72,21 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
         };
         if (i === 1 || i === 3) {
           await answer(info.wrongAns);
-          check(!!(await p.$(`#q${i} .reteach li`)), `${sid} Q${i + 1}: wrong answer shows step-by-step reteach`);
+          if (sid === 'math') check(!!(await p.$(`#q${i} .reteach li`)), `math Q${i + 1}: wrong answer shows step-by-step worked example`);
+          else {
+            const rt = await p.$eval(`#q${i} .reteach.lesson`, (x) => ({ txt: [...x.querySelectorAll('p:not(.retryhint)')].map((e) => e.textContent).join(' '), hint: (x.querySelector('.retryhint') || {}).textContent || '', fb: (x.closest('.q').querySelector('.fb') || {}).textContent || '' }));
+            const norm = (t) => ' ' + String(t).toLowerCase().replace(/[^a-z0-9% ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+            const na = norm(info.ans).replace(/^ (the|a|an) /, ' ');
+            check(rt.txt && !(na.trim().length > 1 && norm(rt.txt).includes(na)) && !/the (correct |right )?answer is/i.test(rt.txt), `${sid} Q${i + 1}: mini-lesson reteach does NOT give away the answer`);
+            check(!norm(rt.fb).includes(na) || na.trim().length < 2, `${sid} Q${i + 1}: miss feedback does not reveal the answer before retry`);
+            check(/try again on your own/i.test(rt.hint) && (info.type !== 'mc' || /new order/.test(rt.hint)), `${sid} Q${i + 1}: reteach ends with "try again on your own" hint`);
+          }
           const btn = await p.$eval(`#q${i} [data-act=retry]`, (x) => x.textContent);
           check(sid === 'math' ? btn === 'Try a new one like it' : btn === 'Try again', `${sid} Q${i + 1}: retry button "${btn}"`);
           if (i === 1 && sid === 'math' && shotName) { await p.setViewport({ width: 1180, height: 1500 }); await p.evaluate(() => window.scrollTo(0, 0)); await shot(shotName); await p.setViewport({ width: 1180, height: 900 }); }
           const orderBefore = info.type === 'mc' ? await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim())) : null;
-          const reteachWords = await p.$$eval(`#q${i} .reteach li`, (e) => e.map((x) => x.textContent).join(' ').split(/\s+/).filter(Boolean).length);
-          if (sid === 'ss' || sid === 'science') check(reteachWords >= 40, `${sid} Q${i + 1}: expanded mini-lesson reteach shown (${reteachWords} words)`);
+          const reteachWords = await p.$$eval(`#q${i} .reteach li, #q${i} .reteach.lesson p:not(.retryhint)`, (e) => e.map((x) => x.textContent).join(' ').split(/\s+/).filter(Boolean).length);
+          if (sid !== 'math') check(reteachWords >= (sid === 'ela' ? 30 : 40), `${sid} Q${i + 1}: expanded mini-lesson reteach shown (${reteachWords} words)`);
           await p.click(`#q${i} [data-act=retry]`);
           if (orderBefore && sid !== 'math') {
             const orderAfter = await p.$$eval(`#q${i} .choice span:not(.l)`, (e) => e.map((x) => x.textContent.trim()));
@@ -130,7 +144,7 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
   // sample questions & reteach preview
   for (const kid of ['ethan', 'keira']) {
     await go('#/parent/' + kid); await p.waitForSelector('#kidDetail[data-kid="' + kid + '"] .sample');
-    const cards = await p.$$eval('.sample', (cs) => cs.map((c) => ({ sid: c.dataset.subject, prompt: (c.querySelector('.prompt') || {}).textContent || '', ans: !!c.querySelector('.fb.ok') && c.innerText.includes('Correct answer:'), reteach: c.querySelectorAll('.reteach li').length, label: c.innerText.includes('When missed'), retry: c.innerText.includes('On retry:'), next: !!c.querySelector('[data-next-sample]'), passage: !!c.querySelector('.passage'), code: (c.querySelector('.std') || {}).textContent || '' })));
+    const cards = await p.$$eval('.sample', (cs) => cs.map((c) => ({ sid: c.dataset.subject, prompt: (c.querySelector('.prompt') || {}).textContent || '', ans: !!c.querySelector('.fb.ok') && c.innerText.includes('Correct answer:'), reteach: c.querySelectorAll('.reteach li, .reteach.lesson p').length, label: c.innerText.includes('When missed'), retry: c.innerText.includes('On retry:'), next: !!c.querySelector('[data-next-sample]'), passage: !!c.querySelector('.passage'), code: (c.querySelector('.std') || {}).textContent || '' })));
     const title = await p.$eval('#samplesBox summary', (x) => x.innerText);
     check(title.includes('Sample Questions & Reteach Preview'), `${kid}: "Sample Questions & Reteach Preview" section present`);
     check(JSON.stringify(cards.map((c) => c.sid)) === '["math","ela","science","ss"]', `${kid}: sample cards for all 4 subjects (${cards.map((c) => c.sid).join(', ')})`);

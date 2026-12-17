@@ -157,7 +157,7 @@
     CUR = { ws, P, s };
     let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/day/${date}">← ${dlabel(date)}</a></div><h1>${s.icon} ${esc(s.name)}</h1></div><div class="muted small" id="progText"></div></div><div class="bar" style="--c:${s.color}"><i id="barFill"></i></div>`;
     if (P.stale) h += `<div class="banner">This worksheet was changed after it was finished (the question weights were updated). Your saved score is kept below. <button class="btn alt" id="restart">Start over with the new version</button></div>`;
-    if (ws.passage) h += `<section class="passage"><h3>📄 ${esc(ws.passage.title)}</h3>${esc(ws.passage.text)}</section>`;
+    if (ws.passage) h += passageHtml(ws.passage);
     h += ws.items.map((_, i) => `<div id="qwrap${i}">${qCardHtml(i)}</div>`).join('');
     h += `<div id="finishArea"></div>`;
     $app.innerHTML = h; updateProgress();
@@ -212,14 +212,35 @@
         ? `<div class="fb ok">✓ Correct${slot.firstTry ? '!' : ' - you got it on a retry. Nice persistence!'}</div>`
         : `<div class="fb no">Reviewed. The answer is <b>${fmt(answerText(it))}</b>. We'll practice this again later.</div>`;
     } else if (wrongNow) {
-      h += `<div class="fb no">Not quite${slot.hint ? ' - ' + esc(slot.hint) : '.'} Let's walk through how to do it:</div>` + reteachHtml(it);
+      h += missMsg(it, slot.hint) + reteachHtml(it);
       h += `<div class="row"><button class="btn" data-act="retry">${it.genIdx != null ? 'Try a new one like it' : 'Try again'}</button>${slot.wrong >= CFG.maxAttemptsBeforeReveal ? `<button class="btn ghost" data-act="skip">Got it, move on</button>` : ''}</div>`;
     } else {
       h += `<div class="row"><button class="btn" data-act="check">Check</button><span class="small muted" id="msg${i}"></span></div>`;
     }
     return h + `</section>`;
   }
-  const reteachHtml = (it) => `<div class="reteach"><h4>💡 How to do it</h4><ol>${it.reteach.map((t) => `<li>${fmt(t)}</li>`).join('')}</ol></div>`;
+  // Math: a worked walkthrough of the missed problem (retry = brand-new numbers).
+  // Everything else: a concept mini-lesson that never states the answer, ending with a "look back" prompt.
+  const isMathItem = (it) => it.genIdx != null || it.subject === 'math';
+  const reteachHtml = (it) => isMathItem(it)
+    ? `<div class="reteach"><h4>💡 How to do it (worked example)</h4><ol>${it.reteach.map((t) => `<li>${fmt(t)}</li>`).join('')}</ol><p class="small muted retryhint">Next you'll get a brand-new problem with different numbers, so use these steps, not this answer.</p></div>`
+    : `<div class="reteach lesson"><h4>💡 Think it through</h4>${it.reteach.map((t) => `<p>${fmt(t)}</p>`).join('')}<p class="small muted retryhint">Then try again on your own.${it.type === 'mc' ? ' The choices will be in a new order.' : ''}</p></div>`;
+  const missMsg = (it, hint) => `<div class="fb no">Not quite${hint ? ' - ' + esc(hint) : '.'} ${isMathItem(it) ? "Let's walk through how to do a problem like this:" : "Here's a mini-lesson to help you figure it out yourself:"}</div>`;
+  // Passage text -> numbered paragraphs. Blank line = new paragraph; "Text 1:", "Passage A", "Headline:" lines become headings;
+  // multi-line blocks (poems, scripts) keep their line breaks.
+  function passageHtml(p) {
+    const verse = /poem|drama/.test(p.genre || ''); const numbered = !/drama/.test(p.genre || ''); let n = 0;
+    const body = String(p.text).split(/\n\s*\n/).map((block) => {
+      let lines = block.split('\n'); let head = '';
+      const m = lines[0].match(/^(Text \d+:.*|Passage [A-Z]\b.*|Headline:\s*(.*))$/);
+      if (m) { head = `<h4 class="phead">${esc(m[2] || m[1])}</h4>`; lines = lines.slice(1); }
+      if (!lines.length || !lines.join('').trim()) return head;
+      const multi = verse || lines.length > 2; n++;
+      const inner = multi ? lines.map(esc).join('<br>') : esc(lines.join(' '));
+      return head + `<p class="${multi ? 'verse' : ''}">${numbered ? `<span class="pnum" aria-label="paragraph ${n}">${n}</span>` : ''}${inner}</p>`;
+    }).join('');
+    return `<section class="passage"><h3>📄 ${esc(p.title)}</h3>${body}</section>`;
+  }
   function rerender(i) { document.getElementById('qwrap' + i).innerHTML = qCardHtml(i); updateProgress(); updateFinish(); }
   function updateProgress() {
     const sm = summaryOf(CUR.P);
@@ -372,20 +393,22 @@
       ws.items.forEach((it, qi) => { if (seen.has(it.id)) return; seen.add(it.id); out.push({ it, ws, day: di + 1, n: qi + 1 }); });
     });
     // ELA: passage questions first, so the first sample shows the passage and its question together
+    // Math: FAST-level multi-step problems first, so the preview shows grade-level rigor
+    if (sid === 'math') return out.filter((x) => x.it.fast).concat(out.filter((x) => !x.it.fast));
     return sid === 'ela' ? out.filter((x) => x.it.passageId).concat(out.filter((x) => !x.it.passageId)) : out;
   }
   function retryNote(sid, it, subjName) {
-    if (it.genIdx != null) return `<b>On retry:</b> “Try a new one like it” gives a brand-new problem for the same skill (${esc(it.code)}), with its own worked steps if missed again.`;
+    if (it.genIdx != null) return `<b>Math, when missed:</b> a step-by-step worked walkthrough of the problem they just missed. <b>On retry:</b> “Try a new one like it” gives a brand-new problem for the same skill (${esc(it.code)}) with fresh numbers, so seeing the worked answer never gives away the next one. It has its own worked steps if missed again.`;
     const kind = it.type === 'mc' ? 'the same question is asked again, but the multiple-choice options are reshuffled into a different order, so they have to read and think rather than remember a letter' : 'the same question is asked again';
     const extra = sid === 'ela' && it.passageId ? ' The passage stays on screen, so they can re-read it.' : it.stim ? ' The short text above the question stays on screen.' : '';
-    return `<b>On retry:</b> “Try again” — ${kind}, after reading the explanation.${extra} After ${CFG.maxAttemptsBeforeReveal} misses, “Got it, move on” shows the answer and marks the question reviewed.`;
+    return `<b>${esc(subjName)}, when missed:</b> a short mini-lesson that teaches the idea, context or strategy and ends with a “look back” prompt. It never states or quotes the correct answer. <b>On retry:</b> “Try again” — ${kind}, so they work it out on their own.${extra} After ${CFG.maxAttemptsBeforeReveal} misses, “Got it, move on” shows the answer and marks the question reviewed.`;
   }
   function sampleCard(key, s) {
     const list = sampleList(key, s.id); const idx = ((SAMPLE_IDX[key] || {})[s.id] || 0) % list.length;
     const { it, ws, day, n } = list[idx]; const std = S[key].STD[it.code] || { title: '' };
     const passage = it.passageId && ws.passage ? ws.passage : null;
     let h = `<article class="card sample" data-subject="${s.id}" style="--c:${s.color}"><header class="samplehead"><h3>${s.icon} ${esc(s.name)}</h3><span class="small muted">Sample ${idx + 1} of ${list.length} · Day ${day}, question ${n}</span></header>`;
-    if (passage) h += `<section class="passage"><h3>📄 ${esc(passage.title)}</h3>${esc(passage.text)}</section>`;
+    if (passage) h += passageHtml(passage);
     else if (s.id === 'ela') h += `<p class="small muted">Stand-alone reading item (no long passage; any short text is shown with the question).</p>`;
     h += `<div class="qtop"><span class="qnum">Question</span><span class="std" title="${esc(std.title)}">${esc(it.code)}</span></div>`;
     if (std.title) h += `<div class="small muted" style="margin-bottom:6px">${esc(std.title)}</div>`;
@@ -395,7 +418,7 @@
     if (it.type === 'mc') h += `<ol type="A" class="choices-ro">` + it.choices.map((c) => `<li${c === it.answer ? ' class="okc"' : ''}>${fmt(c)}</li>`).join('') + `</ol>`;
     h += `<div class="fb ok"><b>Correct answer:</b> ${fmt(answerText(it))}</div>`;
     h += `<div class="misslabel">When missed — inline reteach <span class="muted">(exactly what ${esc(S[key].student.name)} sees under the question)</span></div>`;
-    h += `<div class="fb no">Not quite. Let's walk through how to do it:</div>` + reteachHtml(it);
+    h += missMsg(it, '') + reteachHtml(it);
     h += `<p class="small retrynote">${retryNote(s.id, it, s.name)}</p>`;
     h += `<div class="row noprint"><button class="btn alt" data-next-sample="${s.id}">Next sample →</button></div></article>`;
     return h;
@@ -416,7 +439,7 @@
     if (!previewAll() && !isUnlocked(date)) { $app.innerHTML = `<div class="card"><h2>🔒 Future day</h2><p>Turn on “Preview all days” on the dashboard to see this worksheet early.</p><a class="btn" href="#/parent/${key}">Back</a></div>`; return; }
     const s = eng.subjectById(sid), P = S[key].DB.progress[ws.key];
     let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/parent/${key}">← ${esc(S[key].student.name)}'s dashboard</a></div><h1>${s.icon} ${esc(s.name)} <span class="small muted">${esc(S[key].student.name)} · ${dlabel(date, { weekday: 'long', month: 'short', day: 'numeric' })}</span></h1></div><span class="pill">Answer key preview</span></div>`;
-    if (ws.passage) h += `<section class="passage"><h3>📄 ${esc(ws.passage.title)}</h3>${esc(ws.passage.text)}</section>`;
+    if (ws.passage) h += passageHtml(ws.passage);
     ws.items.forEach((base, i) => {
       const sl = P && P.slots[i]; const it = sl && sl.variant ? eng.regenMath(base, sl.variant) : base;
       const res = !sl || sl.status === 'open' ? '<span class="pill">not answered</span>' : sl.firstTry ? '<span class="pill done">✓ first try</span>' : sl.status === 'correct' ? `<span class="pill prog">✓ after ${sl.wrong} miss${sl.wrong > 1 ? 'es' : ''}</span>` : '<span class="pill lock">reviewed</span>';
@@ -448,6 +471,7 @@
     const get = (f, optional) => fetch('data/' + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) { if (optional) return null; throw new Error(f + ' ' + r.status); } return r.json(); });
     try {
       [CFG, SB, GATE] = await Promise.all([get('config.json'), get('supabase-config.json', true), get('parent-gate.json', true)]);
+      CFG.students.forEach((st) => { S[st.key] = null; }); // keep config order (Ethan, Keira) regardless of which loads first
       await Promise.all(CFG.students.map(async (st) => {
         const [WGT, STDx] = await Promise.all([get(st.weights), get(st.standards)]);
         const eng = WW.createStudentEngine(CFG, st, WGT, STDx);

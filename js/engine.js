@@ -126,7 +126,8 @@
           if (subject === 'math') {
             const gens = GENS[code]; let it = null;
             for (let tries = 0; tries < 30; tries++) {
-              const gi = Math.floor(rand() * gens.length); const seedStr = `${config.seed}|${date}|${code}|${qi}|${tries}`;
+              const fastIdx = gens.map((g, i) => (g.fast ? i : -1)).filter((i) => i >= 0); // FAST-level (multi-step) generators get ~80% of picks
+              const gi = fastIdx.length && rand() < 0.8 ? fastIdx[Math.floor(rand() * fastIdx.length)] : Math.floor(rand() * gens.length); const seedStr = `${config.seed}|${date}|${code}|${qi}|${tries}`;
               it = makeMath(code, gi, seedStr, code + '#' + date + '-' + qi);
               if (!usedPrompts.has(it.prompt)) break;
             }

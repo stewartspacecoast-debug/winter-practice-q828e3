@@ -7,7 +7,7 @@
            and that every math question's "new one like it" retry also self-grades. */
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-['util', 'gen-math', 'bank-helpers', 'bank-science', 'bank-ss', 'bank-ela', 'gen-math7', 'bank7-science', 'bank7-civics', 'bank7-ela', 'engine']
+['util', 'gen-math', 'bank-helpers', 'bank-science', 'bank-ss', 'bank-ela', 'gen-math7', 'gen-math-fast', 'bank7-science', 'bank7-civics', 'bank7-ela', 'engine']
   .forEach((f) => vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), { filename: f }));
 const W = globalThis.WW; const rd = (f) => JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8'));
 const config = rd('config.json');

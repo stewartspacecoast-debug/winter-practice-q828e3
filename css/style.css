@@ -35,7 +35,13 @@ h1{margin:.2em 0 .1em;font-size:1.8rem}h2{margin:1.2em 0 .4em;font-size:1.25rem}
 /* worksheet */
 .wshead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;border-left:8px solid var(--c);padding-left:14px;margin-bottom:12px}
 .bar{height:10px;background:#e4e9f1;border-radius:99px;overflow:hidden;margin:8px 0 16px}.bar>i{display:block;height:100%;background:var(--c);width:0;transition:width .3s}
-.passage{background:#fffdf5;border:1px solid #efe6c6;border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;white-space:pre-wrap;font-family:Georgia,"Times New Roman",serif;font-size:1.05rem}
+.passage{background:#fffdf5;border:1px solid #efe6c6;border-radius:var(--radius);padding:18px 22px 10px;margin-bottom:16px;font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;line-height:1.7}
+.passage p{max-width:68ch;margin:0 0 1em;position:relative;padding-left:2em}
+.passage p.verse{line-height:1.6}
+.passage .pnum{position:absolute;left:0;top:.15em;font:600 .72rem/1.6 system-ui,sans-serif;color:#9a8a55;min-width:1.5em;text-align:right}
+.passage .phead{font-family:system-ui,sans-serif;font-size:1rem;margin:1.1em 0 .4em;color:#5b4b16}
+.reteach.lesson p{margin:.3em 0 .5em;line-height:1.6}
+.reteach .retryhint{margin:.4em 0 0}
 .passage h3{font-family:system-ui,sans-serif;margin:0 0 .5em}
 .q{margin:14px 0;border-left:6px solid #d5dbe5}
 .q.correct{border-left-color:var(--ok)}.q.wrong{border-left-color:var(--bad)}
@@ -131,7 +137,7 @@ details.samples>summary{cursor:pointer;list-style-position:outside}
 .sample{border-top:6px solid var(--c)}
 .samplehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .samplehead h3{margin:0}
-.sample .passage{font-size:.98rem;max-height:340px;overflow:auto}
+.sample .passage{font-size:.98rem;max-height:420px;overflow:auto}
 ol.choices-ro{margin:8px 0 10px;padding-left:1.8em}ol.choices-ro li{margin:3px 0}
 .misslabel{margin-top:12px;font-weight:700;font-size:.92rem}
 .retrynote{margin:10px 0;color:#3b4658}

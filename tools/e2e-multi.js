@@ -134,7 +134,7 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
     return answered;
   }
 
-  const e = await studentRun('ethan', 5, { math: 'MA.5', ss: 'SS.5', ela: 'ELA.5', science: /^SC\.[678]\./ }, null);
+  const e = await studentRun('ethan', 5, { math: 'MA.5', ss: 'SS.5', ela: 'ELA.5', science: /^SC\.[56]\./ }, null);
   const k = await studentRun('keira', 7, { math: 'MA.7', ss: 'SS.7.CG', ela: 'ELA.7', science: 'SC.7' }, '02-keira-worksheet.png');
 
   // Keira's civics label
@@ -168,7 +168,7 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
     const notes = await p.$$eval('.sample', (cs) => cs.map((c) => [c.dataset.subject, (c.querySelector('.retrynote') || {}).textContent || '']));
     check(notes.filter(([sid]) => sid !== 'math').every(([, t]) => /reshuffled/.test(t)), `${kid}: sample retry notes say non-math choices are reshuffled on retry`);
     check(cards.find((c) => c.sid === 'ela').passage, `${kid}: ELA sample includes the passage`);
-    check(cards.every((c) => kid === 'ethan' ? (c.sid === 'science' ? /^SC\.[678]\./.test(c.code) : c.code.includes('.5.')) : c.code.includes('.7.')), `${kid}: samples use expected grade standards (${cards.map((c) => c.code).join(', ')})`);
+    check(cards.every((c) => kid === 'ethan' ? (c.sid === 'science' ? /^SC\.[56]\./.test(c.code) : c.code.includes('.5.')) : c.code.includes('.7.')), `${kid}: samples use expected grade standards (${cards.map((c) => c.code).join(', ')})`);
     if (shotsDir) { await p.$eval('#samplesBox', (e) => e.scrollIntoView()); await shot(`04-samples-${kid}.png`); }
     for (const c of cards) {
       const sel = `.sample[data-subject="${c.sid}"]`;

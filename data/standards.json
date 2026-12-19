@@ -249,25 +249,130 @@
     "title": "Conventions: grammar, punctuation, capitalization",
     "domain": "Communication"
   },
-  "SC.7.N.1.2": {
+  "SC.5.N.1.1": {
     "subject": "science",
-    "title": "Replication (by others) vs. repetition (multiple trials)",
+    "title": "Plan/evaluate investigations; observation vs. inference",
     "domain": "Nature of Science"
   },
-  "SC.7.N.3.1": {
+  "SC.5.N.1.3": {
     "subject": "science",
-    "title": "Scientific theories vs. scientific laws",
+    "title": "Need for repeated trials",
     "domain": "Nature of Science"
   },
-  "SC.8.N.1.1": {
+  "SC.5.N.1.4": {
     "subject": "science",
-    "title": "Controlled investigations: variables, controls, and data",
+    "title": "Control group and its importance",
     "domain": "Nature of Science"
   },
-  "SC.8.N.1.6": {
+  "SC.5.N.2.1": {
     "subject": "science",
-    "title": "Empirical evidence vs. opinion; scientific models & limits",
+    "title": "Science is based on empirical evidence",
     "domain": "Nature of Science"
+  },
+  "SC.5.E.5.2": {
+    "subject": "science",
+    "title": "Common characteristics of planets",
+    "domain": "Earth & Space Science"
+  },
+  "SC.5.E.5.3": {
+    "subject": "science",
+    "title": "Solar system objects",
+    "domain": "Earth & Space Science"
+  },
+  "SC.5.E.7.1": {
+    "subject": "science",
+    "title": "Water cycle",
+    "domain": "Earth & Space Science"
+  },
+  "SC.5.E.7.2": {
+    "subject": "science",
+    "title": "Role of the ocean in the water cycle",
+    "domain": "Earth & Space Science"
+  },
+  "SC.5.E.7.3": {
+    "subject": "science",
+    "title": "Weather factors (temperature, pressure, humidity)",
+    "domain": "Earth & Space Science"
+  },
+  "SC.5.E.7.6": {
+    "subject": "science",
+    "title": "Climate zones",
+    "domain": "Earth & Space Science"
+  },
+  "SC.5.P.8.1": {
+    "subject": "science",
+    "title": "Properties of solids, liquids, gases",
+    "domain": "Physical Science"
+  },
+  "SC.5.P.8.3": {
+    "subject": "science",
+    "title": "Separating mixtures",
+    "domain": "Physical Science"
+  },
+  "SC.5.P.9.1": {
+    "subject": "science",
+    "title": "Physical and chemical changes",
+    "domain": "Physical Science"
+  },
+  "SC.5.P.10.1": {
+    "subject": "science",
+    "title": "Forms of energy",
+    "domain": "Physical Science"
+  },
+  "SC.5.P.10.4": {
+    "subject": "science",
+    "title": "Electrical energy to heat, light, sound, motion",
+    "domain": "Physical Science"
+  },
+  "SC.5.P.11.1": {
+    "subject": "science",
+    "title": "Electric circuits",
+    "domain": "Physical Science"
+  },
+  "SC.5.P.11.2": {
+    "subject": "science",
+    "title": "Conductors and insulators",
+    "domain": "Physical Science"
+  },
+  "SC.5.P.13.2": {
+    "subject": "science",
+    "title": "Greater force, greater change in motion",
+    "domain": "Physical Science"
+  },
+  "SC.5.L.14.1": {
+    "subject": "science",
+    "title": "Organs and their functions",
+    "domain": "Life Science"
+  },
+  "SC.5.L.15.1": {
+    "subject": "science",
+    "title": "Variation and survival when environments change",
+    "domain": "Life Science"
+  },
+  "SC.5.L.17.1": {
+    "subject": "science",
+    "title": "Adaptations",
+    "domain": "Life Science"
+  },
+  "SC.6.N.1.1": {
+    "subject": "science",
+    "title": "Planning controlled investigations: independent/dependent variables and constants",
+    "domain": "Nature of Science"
+  },
+  "SC.6.N.1.2": {
+    "subject": "science",
+    "title": "Why repetition and replication matter",
+    "domain": "Nature of Science"
+  },
+  "SC.6.E.6.1": {
+    "subject": "science",
+    "title": "Weathering, erosion, and deposition shaping landforms",
+    "domain": "Earth & Space Science"
+  },
+  "SC.6.E.6.2": {
+    "subject": "science",
+    "title": "Florida landforms: coastlines, dunes, rivers, lakes, sinkholes",
+    "domain": "Earth & Space Science"
   },
   "SC.6.E.7.1": {
     "subject": "science",
@@ -276,152 +381,47 @@
   },
   "SC.6.E.7.4": {
     "subject": "science",
-    "title": "Earth's spheres, weathering/erosion, winds & currents",
+    "title": "Interactions among Earth's spheres: geosphere, hydrosphere, atmosphere, biosphere",
     "domain": "Earth & Space Science"
   },
-  "SC.7.E.6.2": {
+  "SC.6.E.7.5": {
     "subject": "science",
-    "title": "Rock cycle, weathering, erosion, and surface change",
-    "domain": "Earth & Space Science"
-  },
-  "SC.7.E.6.3": {
-    "subject": "science",
-    "title": "Geologic age: relative dating and radioactive dating",
-    "domain": "Earth & Space Science"
-  },
-  "SC.7.E.6.5": {
-    "subject": "science",
-    "title": "Plate tectonics, plate boundaries, quakes & volcanoes",
-    "domain": "Earth & Space Science"
-  },
-  "SC.8.E.5.3": {
-    "subject": "science",
-    "title": "Distances & scale in the universe (AU, light-years)",
-    "domain": "Earth & Space Science"
-  },
-  "SC.8.E.5.5": {
-    "subject": "science",
-    "title": "Properties of stars & the H-R diagram",
-    "domain": "Earth & Space Science"
-  },
-  "SC.8.E.5.7": {
-    "subject": "science",
-    "title": "Solar system objects, gravity, and orbital motion",
-    "domain": "Earth & Space Science"
-  },
-  "SC.8.E.5.9": {
-    "subject": "science",
-    "title": "Earth-Sun-Moon system: seasons, eclipses, and tides",
+    "title": "How the Sun's energy drives wind, ocean currents, and local breezes",
     "domain": "Earth & Space Science"
   },
   "SC.6.P.11.1": {
     "subject": "science",
-    "title": "Potential & kinetic energy; conservation of energy",
+    "title": "Potential vs. kinetic energy and energy transformation",
     "domain": "Physical Science"
   },
   "SC.6.P.12.1": {
     "subject": "science",
-    "title": "Speed and distance-time graphs",
+    "title": "Measuring and graphing speed and distance over time",
     "domain": "Physical Science"
   },
   "SC.6.P.13.1": {
     "subject": "science",
-    "title": "Contact and non-contact forces (gravity, friction, EM)",
+    "title": "Contact forces vs. forces at a distance: gravity, friction, magnetism",
     "domain": "Physical Science"
   },
   "SC.6.P.13.3": {
     "subject": "science",
-    "title": "Net force, unbalanced forces, and Newton's laws",
+    "title": "Balanced vs. unbalanced forces and change in motion",
     "domain": "Physical Science"
   },
-  "SC.7.P.10.1": {
+  "SC.6.L.14.2": {
     "subject": "science",
-    "title": "Electromagnetic spectrum, wavelength, and frequency",
-    "domain": "Physical Science"
-  },
-  "SC.7.P.11.2": {
-    "subject": "science",
-    "title": "Energy transformations and thermal energy flow",
-    "domain": "Physical Science"
-  },
-  "SC.8.P.8.3": {
-    "subject": "science",
-    "title": "Density (D = m/V) as a physical property",
-    "domain": "Physical Science"
-  },
-  "SC.8.P.8.4": {
-    "subject": "science",
-    "title": "Thermal energy, phase changes, and physical properties",
-    "domain": "Physical Science"
-  },
-  "SC.8.P.8.5": {
-    "subject": "science",
-    "title": "Atoms, elements, compounds, and mixtures",
-    "domain": "Physical Science"
-  },
-  "SC.8.P.8.6": {
-    "subject": "science",
-    "title": "Periodic table organization, groups, and properties",
-    "domain": "Physical Science"
-  },
-  "SC.8.P.8.8": {
-    "subject": "science",
-    "title": "Acids, bases, salts, and the pH scale",
-    "domain": "Physical Science"
-  },
-  "SC.8.P.9.1": {
-    "subject": "science",
-    "title": "Law of Conservation of Mass in reactions",
-    "domain": "Physical Science"
-  },
-  "SC.8.P.9.2": {
-    "subject": "science",
-    "title": "Physical vs. chemical changes; reactants & products",
-    "domain": "Physical Science"
+    "title": "Cell theory and basic cell structure",
+    "domain": "Life Science"
   },
   "SC.6.L.14.4": {
     "subject": "science",
-    "title": "Cell theory, organelles, plant/animal & pro/eukaryotes",
+    "title": "Plant vs. animal cell organelles: nucleus, cell wall, chloroplast, mitochondria, vacuole",
     "domain": "Life Science"
   },
   "SC.6.L.14.5": {
     "subject": "science",
-    "title": "Body systems interacting to maintain homeostasis",
-    "domain": "Life Science"
-  },
-  "SC.7.L.15.2": {
-    "subject": "science",
-    "title": "Natural selection, variation, and evolution",
-    "domain": "Life Science"
-  },
-  "SC.7.L.16.1": {
-    "subject": "science",
-    "title": "DNA, genes, chromosomes, and heredity",
-    "domain": "Life Science"
-  },
-  "SC.7.L.16.2": {
-    "subject": "science",
-    "title": "Punnett squares, alleles, genotype, and phenotype",
-    "domain": "Life Science"
-  },
-  "SC.7.L.17.1": {
-    "subject": "science",
-    "title": "Food webs, trophic levels, and 10% energy pyramid",
-    "domain": "Life Science"
-  },
-  "SC.7.L.17.2": {
-    "subject": "science",
-    "title": "Symbiosis, competition, and carrying capacity",
-    "domain": "Life Science"
-  },
-  "SC.8.L.18.1": {
-    "subject": "science",
-    "title": "Photosynthesis and cellular respiration",
-    "domain": "Life Science"
-  },
-  "SC.8.L.18.4": {
-    "subject": "science",
-    "title": "Carbon cycle & conservation of matter/energy",
+    "title": "How human body systems work together for homeostasis; infectious agents",
     "domain": "Life Science"
   },
   "SS.5.A.1.1": {

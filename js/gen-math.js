@@ -274,7 +274,7 @@
   // ===================== FR: fractions =====================
   const dens = [2, 3, 4, 5, 6, 8, 10, 12];
   function unlikePair(r) {
-    let d1, d2; do { d1 = r.pick(dens); d2 = r.pick(dens); } while (d1 === d2 || (d1 % d2 === 0 && r.int(0, 1)) || (d2 % d1 === 0 && r.int(0, 1)));
+    let d1, d2; do { d1 = r.pick(dens); d2 = r.pick(dens); } while (d1 === d2 || lcm(d1, d2) > 24 || (d1 % d2 === 0 && r.int(0, 1)) || (d2 % d1 === 0 && r.int(0, 1)));
     return [d1, d2];
   }
   const showFrac = (n, d) => `${n}/${d}`;
@@ -341,7 +341,8 @@
   add('MA.5.FR.2.2', (r) => {
     const t = r.int(0, 2);
     if (t === 0) {
-      const d1 = r.int(2, 9), d2 = r.int(2, 9), n1 = r.int(1, d1 - 1), n2 = r.int(1, d2 - 1);
+      let d1, d2; do { d1 = r.int(2, 8); d2 = r.int(2, 8); } while (d1 * d2 > 24);
+      const n1 = r.int(1, d1 - 1), n2 = r.int(1, d2 - 1);
       const res = fmul(frac(n1, d1), frac(n2, d2));
       return {
         type: 'num', answer: res, prompt: `${showFrac(n1, d1)} × ${showFrac(n2, d2)} = ?   (simplest form)`,
@@ -356,7 +357,8 @@
         reteach: [`Write the whole number as a fraction: ${w} = ${w}/1.`, `Multiply across: ${w} × ${n} = ${w * n} and 1 × ${d} = ${d}, so ${showFrac(w * n, d)}.`, `Simplify: ${fstr(res)}.`]
       };
     }
-    const wn = r.int(1, 3), d1 = r.int(2, 6), n1 = r.int(1, d1 - 1), d2 = r.int(2, 8), n2 = r.int(1, d2 - 1);
+    let d1, d2; do { d1 = r.int(2, 6); d2 = r.int(2, 8); } while (d1 * d2 > 24);
+    const wn = r.int(1, 3), n1 = r.int(1, d1 - 1), n2 = r.int(1, d2 - 1);
     const A = mixed(wn, n1, d1), B = frac(n2, d2), res = fmul(A, B);
     return {
       type: 'num', answer: res, prompt: `${wn} ${n1}/${d1} × ${showFrac(n2, d2)} = ?   (simplest form)`,
@@ -374,7 +376,7 @@
   });
   add('MA.5.FR.2.4', (r) => {
     if (r.int(0, 1)) {
-      const d = r.int(2, 8), n = r.int(2, 6); const res = frac(1, d * n);
+      let d, n; do { d = r.int(2, 8); n = r.int(2, 6); } while (d * n > 24); const res = frac(1, d * n);
       return { type: 'num', answer: res, prompt: `1/${d} ÷ ${n} = ?`, reteach: [`Dividing 1/${d} into ${n} equal parts makes pieces ${n} times smaller.`, `Dividing by ${n} is the same as multiplying by 1/${n}: 1/${d} × 1/${n} = 1/${d * n}.`, `Answer: 1/${d * n}.`] };
     }
     const d = r.int(2, 6), w = r.int(2, 9);

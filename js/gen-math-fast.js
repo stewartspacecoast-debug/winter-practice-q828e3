@@ -208,28 +208,28 @@
   function keyRows(P, x, y, list) { list.forEach((k, i) => P.key(x, y + i * 22, k[0], k[1])); return y + list.length * 22; }
 
   // ============================ ETHAN · GRADE 5 ============================
-  // Unlike-denominator mixed numbers, multi-step subtraction with regrouping.
+  // Mixed number minus a smaller mixed number or fraction, unlike denominators (one subtraction, friendly LCD).
   add5('MA.5.FR.2.1', (r) => {
-    const T = r.pick([[3, 4, 6], [2, 3, 4], [4, 6, 12], [2, 5, 10], [3, 4, 12], [2, 3, 6], [2, 4, 8]]);
-    const [dA, dB, dC] = r.shuffle(T.slice()); const L = T.reduce((a, b) => lcm(a, b));
-    const cop = (d) => { let v; do { v = r.int(1, d - 1); } while (gcd(v, d) !== 1); return v; };
-    const w = r.int(5, 8), p = cop(dA), u = r.int(1, 2), q = cop(dB), s = cop(dC);
-    const S = frac(w * dA + p, dA), U1 = frac(u * dB + q, dB), U2 = frac(s, dC);
-    const used = fadd(U1, U2), left = fsub(S, used); const who = nm(r);
-    const thing = r.pick([['yards of ribbon', 'a bow', 'a gift bag'], ['feet of rope', 'a swing', 'a dog leash'], ['pounds of clay', 'a bowl', 'a small vase']]);
-    const unit = thing[0].split(' ')[0];
-    const usedL = used.n * (L / used.d), uW = Math.floor(usedL / L), uF = usedL % L, sF = p * L / dA, regroup = sF < uF;
-    const sub = regroup ? `The ${sF}/${L} we start with is smaller than the ${uF}/${L} we need to take away, so trade 1 whole for ${L}/${L}: ${mixTxt(w, sF, L)} becomes ${mixTxt(w - 1, sF + L, L)}. Now subtract wholes from wholes and ${L}ths from ${L}ths: ${w - 1} − ${uW} = ${w - 1 - uW} and ${sF + L}/${L} − ${uF}/${L} = ${sF + L - uF}/${L}.`
-      : `Subtract wholes from wholes and ${L}ths from ${L}ths: ${w} − ${uW} = ${w - uW} and ${sF}/${L} − ${uF}/${L} = ${sF - uF}/${L}.`;
-    return { type: 'num', answer: left, prompt: `${who} has ${mixTxt(w, p, dA)} ${thing[0]}. ${who} uses ${mixTxt(u, q, dB)} ${unit} for ${thing[1]} and ${s}/${dC} ${unit} for ${thing[2]}. How many ${thing[0]} are left? Write your answer as a fraction or mixed number in simplest form.`,
-      reteach: [`**The plan:** ${who} started with some ${thing[0]} and used two pieces of it. First find how much was used in all, then take that away from the starting amount.`,
-        `**Step 1: Make all the pieces the same size.** We can only add or subtract fractions when the pieces are the same size. ${L} is the smallest number that ${dA}, ${dB} and ${dC} all divide into evenly, so we cut everything into ${L}ths.`,
-        `**Step 2: Rename each amount in ${L}ths.** Multiply the top and bottom of each fraction by the same number: ${p}/${dA} = ${p * L / dA}/${L}, ${q}/${dB} = ${q * L / dB}/${L}, and ${s}/${dC} = ${s * L / dC}/${L}. So the amounts are ${mixTxt(w, sF, L)}, ${mixTxt(u, q * L / dB, L)} and ${s * L / dC}/${L}.`,
-        `**Step 3: Add up what was used.** ${mixTxt(u, q * L / dB, L)} + ${s * L / dC}/${L} = ${mixTxt(u, q * L / dB + s * L / dC, L)}${q * L / dB + s * L / dC >= L ? ` = ${mixTxt(uW, uF, L)} (${L}/${L} makes 1 more whole)` : ''} ${unit} used.`,
-        `**Step 4: Take it away from the start.** ${sub}`,
-        `**Step 5: Simplify.** ${fx(left)} ${thing[0]} are left. Check: ${fx(left)} + ${fx(used)} = ${fx(S)}, the amount ${who} started with.`],
-      reteachSvg: fbars([{ label: `Start: ${fx(S)}`, f: S, d: L, fill: C.lb }, { label: `For ${thing[1]}: ${fx(U1)}`, f: U1, d: L, fill: C.lo, stroke: C.org }, { label: `For ${thing[2]}: ${s}/${dC}`, f: U2, d: L, fill: C.lo, stroke: C.org }, { label: `Left: ${fx(left)}`, f: left, d: L, fill: C.lg, stroke: C.grn }],
-        { title: `Every whole is cut into ${L} equal pieces (${L}ths)`, note: `Each bar box is 1 whole ${unit.replace(/s$/, '')}. Shaded pieces show the amount.` }) };
+    const [dA, dB] = r.pick([[2, 4], [4, 2], [2, 6], [6, 2], [3, 6], [6, 3], [4, 8], [8, 4], [3, 4], [4, 3], [2, 3], [3, 2], [2, 8], [8, 2], [4, 6], [6, 4], [6, 8], [8, 6], [3, 12], [12, 3], [4, 12], [12, 4]]);
+    const L = lcm(dA, dB);
+    const cp = (d) => { let v; do { v = r.int(1, d - 1); } while (gcd(v, d) !== 1); return v; };
+    const w = r.int(4, 8), p = cp(dA), uW = r.int(0, 2), q = cp(dB);
+    const S = frac(w * dA + p, dA), U = frac(uW * dB + q, dB), left = fsub(S, U); const who = nm(r);
+    const thing = r.pick([['yards of ribbon', 'a craft project'], ['feet of rope', 'a swing'], ['pounds of clay', 'a bowl']]);
+    const unit = thing[0].split(' ')[0], one = { feet: 'foot', yards: 'yard', pounds: 'pound' }[unit];
+    const Utxt = uW ? mixTxt(uW, q, dB) : `${q}/${dB}`;
+    const sF = p * L / dA, uF = q * L / dB, regroup = sF < uF;
+    const sub = regroup
+      ? `The ${sF}/${L} we start with is smaller than the ${uF}/${L} we need to take away, so trade 1 whole for ${L}/${L}: ${mixTxt(w, sF, L)} becomes ${mixTxt(w - 1, sF + L, L)}. Now subtract: ${sF + L}/${L} − ${uF}/${L} = ${sF + L - uF}/${L}, and ${w - 1} − ${uW} = ${w - 1 - uW}.`
+      : `Subtract the fractions, then the whole numbers: ${sF}/${L} − ${uF}/${L} = ${sF - uF}/${L}, and ${w} − ${uW} = ${w - uW}.`;
+    return { type: 'num', answer: left, prompt: `${who} has ${mixTxt(w, p, dA)} ${thing[0]}. ${who} uses ${Utxt} ${uW === 0 ? one : unit} for ${thing[1]}. How many ${thing[0]} are left? Write your answer as a fraction or mixed number in simplest form.`,
+      reteach: [`**The plan:** ${who} started with ${mixTxt(w, p, dA)} ${thing[0]} and used ${Utxt}. "Left" means subtract: ${mixTxt(w, p, dA)} − ${Utxt}.`,
+        `**Step 1: Make the pieces the same size.** We can only subtract fractions when the pieces are the same size. ${L} is the smallest number that ${dA} and ${dB} both divide into evenly, so we use ${L}ths.`,
+        `**Step 2: Rename each fraction in ${L}ths.** Multiply the top and bottom by the same number: ${p}/${dA} = ${sF}/${L} and ${q}/${dB} = ${uF}/${L}. So we have ${mixTxt(w, sF, L)} − ${uW ? mixTxt(uW, uF, L) : `${uF}/${L}`}.`,
+        `**Step 3: Subtract.** ${sub}`,
+        `**Step 4: Simplify.** ${fx(left)} ${thing[0]} are left. Check: ${fx(left)} + ${Utxt} = ${fx(S)}, the amount ${who} started with.`],
+      reteachSvg: fbars([{ label: `Start: ${fx(S)}`, f: S, d: L, fill: C.lb }, { label: `Used: ${Utxt}`, f: U, d: L, fill: C.lo, stroke: C.org }, { label: `Left: ${fx(left)}`, f: left, d: L, fill: C.lg, stroke: C.grn }],
+        { title: `Every whole is cut into ${L} equal pieces (${L}ths)`, note: `Each bar box is 1 whole ${one}. Shaded pieces show the amount.` }) };
   });
   // Multiply a fraction by a mixed number in context, then subtract.
   add5('MA.5.AR.1.2', (r) => {
@@ -247,23 +247,22 @@
       reteachSvg: fbars([{ label: `1 batch: ${fi(per)}`, f: per, d: per.d, fill: C.lp, stroke: C.pur }, { label: `${M} batches: ${fx(need)}`, f: need, d: L2, fill: C.lb }, { label: `Has: ${fi(have)}`, f: have, d: L2, fill: C.lo, stroke: C.org }, { label: `Still needs: ${fx(buy)}`, f: buy, d: L2, fill: C.lg, stroke: C.grn }],
         { title: `Each box = 1 measuring cup of ${item}` }) };
   });
-  // Area with mixed-number sides, then a fraction of that area.
+  // Area of a rectangle with mixed-number side lengths (one multiplication).
   add5('MA.5.FR.2.2', (r) => {
-    const [d1, d2] = r.pick(D_PAIRS.filter((p) => p[0] <= 4)); let a = frac(r.int(2, 6) * d1 + r.int(1, d1 - 1), d1), b = frac(r.int(2, 5) * d2 + r.int(1, d2 - 1), d2); if (a.n / a.d < b.n / b.d) [a, b] = [b, a];
-    const part = r.pick([frac(1, 2), frac(2, 3), frac(3, 4), frac(1, 3), frac(2, 5)]); const area = fmul(a, b), ans = fmul(area, part); const who = nm(r);
+    const [d1, d2] = r.pick([[2, 2], [2, 3], [3, 2], [2, 4], [4, 2], [3, 4], [4, 3], [4, 4], [2, 6], [6, 2], [3, 3]]);
+    let a = frac(r.int(2, 4) * d1 + r.int(1, d1 - 1), d1), b = frac(r.int(1, 3) * d2 + r.int(1, d2 - 1), d2); if (a.n / a.d < b.n / b.d) [a, b] = [b, a];
+    const area = fmul(a, b); const who = nm(r);
     const P = Pic(); const lab = `${fx(b)} ft`; const x0 = 24 + tw(lab, 15, true), W = 340, H = Math.round(Math.max(120, Math.min(230, W * num(b) / num(a))));
     P.t(x0 + W / 2, 24, `${fx(a)} ft long`, { size: 15, b: true });
-    for (let i = 0; i < part.d; i++) P.rect(x0 + i * W / part.d, 36, W / part.d, H, { fill: i < part.n ? C.lg : '#fff', stroke: C.gray, sw: 1, rx: 0 });
-    P.rect(x0, 36, W, H, { stroke: C.line, sw: 2.5, rx: 0 }); P.t(x0 - 8, 36 + H / 2 + 5, lab, { a: 'end', size: 15, b: true });
-    let ky = 36 + H + 28; ky = keyRows(P, 14, ky, [[C.lg, `tomatoes: ${part.n} of the ${part.d} equal strips = ${fi(part)} of the garden`]]);
-    P.t(14, ky + 6, `Whole garden: ${fx(area)} sq ft. Tomatoes: ${fi(part)} × ${fx(area)} = ${fx(ans)} sq ft`, { a: 'start', size: 14, b: true, fill: C.mute });
+    P.rect(x0, 36, W, H, { fill: C.lg, stroke: C.line, sw: 2.5, rx: 0 }); P.t(x0 - 8, 36 + H / 2 + 5, lab, { a: 'end', size: 15, b: true });
+    P.t(x0 + W / 2, 36 + H / 2 + 5, `Area = ${fx(a)} × ${fx(b)}`, { size: 16, b: true, fill: C.grn });
+    P.t(14, 36 + H + 30, `Area = ${fimp(a)} × ${fimp(b)} = ${a.n * b.n}/${a.d * b.d} = ${fx(area)} square feet`, { a: 'start', size: 14, b: true, fill: C.mute });
     const aw = Math.floor(a.n / a.d), bw = Math.floor(b.n / b.d);
-    return { type: 'num', answer: ans, prompt: `${who}'s garden is a rectangle ${fx(a)} feet long and ${fx(b)} feet wide. ${who} plants tomatoes on ${fi(part)} of the garden. How many square feet are planted with tomatoes? (fraction or mixed number)`,
-      reteach: [`**Picture it:** the garden is a rectangle, and the tomatoes cover part of it. So first find the area of the WHOLE garden, then find ${fi(part)} OF that area.`,
+    return { type: 'num', answer: area, prompt: `${who}'s garden is a rectangle ${fx(a)} feet long and ${fx(b)} feet wide. What is the area of the garden in square feet? (fraction or mixed number)`,
+      reteach: [`**Picture it:** area of a rectangle = length × width, so multiply the two sides: ${fx(a)} × ${fx(b)}.` ,
         `**Step 1: Change the mixed numbers to fractions.** ${fx(a)} = (${aw} × ${a.d} + ${a.n - aw * a.d})/${a.d} = ${fimp(a)}, and ${fx(b)} = (${bw} × ${b.d} + ${b.n - bw * b.d})/${b.d} = ${fimp(b)}.`,
-        `**Step 2: Area of the whole garden = length × width.** Multiply the tops and the bottoms: ${fimp(a)} × ${fimp(b)} = ${a.n * b.n}/${a.d * b.d} = ${fx(area)} square feet.`,
-        `**Step 3: Find the tomato part.** In math, "${fi(part)} of" means multiply by ${fi(part)}: ${fi(part)} × ${fimp(area)} = ${part.n * area.n}/${part.d * area.d}.`,
-        `**Step 4: Simplify.** ${part.n * area.n}/${part.d * area.d} = ${fx(ans)}. **Answer:** ${fx(ans)} square feet of tomatoes. It makes sense that it is less than the whole garden (${fx(area)}), because ${fi(part)} is less than 1.`],
+        `**Step 2: Multiply the tops and the bottoms.** ${fimp(a)} × ${fimp(b)} = ${a.n * b.n}/${a.d * b.d}.`,
+        `**Step 3: Simplify.** ${a.n * b.n}/${a.d * b.d} = ${fx(area)}. **Answer:** ${fx(area)} square feet. Check: it should be a little more than ${aw} × ${bw} = ${aw * bw}, and it is.`],
       reteachSvg: P.done('garden area model') };
   });
   // Whole ÷ unit fraction, then subtract (interpret the quotient).
@@ -279,42 +278,37 @@
         `**Answer:** ${total - p} full bottles are left.`],
       reteachSvg: P.done('bottles diagram') };
   });
-  // Unit fraction ÷ whole in context, compare two shares.
+  // Unit fraction ÷ whole number in context (share a part equally).
   add5('MA.5.FR.2.4', (r) => {
-    let a, b, c, d; do { a = r.pick([2, 3, 4]); b = r.int(2, 4); c = r.pick([2, 3, 4, 5]); d = r.int(2, 5); } while (a * b >= c * d);
-    const A = frac(1, a * b), B = frac(1, c * d), diff = fsub(A, B), L = lcm(a * b, c * d);
-    const P = Pic(); const pan = (y, big, small, name, col, lcol) => {
-      const W = 420, x0 = 150; P.t(14, y + 28, name, { a: 'start', size: 15, b: true });
-      P.rect(x0, y, W / (big * small), 44, { fill: lcol, stroke: 'none', rx: 0, sw: 0 });
-      for (let i = 1; i < big * small; i++) P.line(x0 + i * W / (big * small), y, x0 + i * W / (big * small), y + 44, { stroke: i % small ? C.gray : C.line, sw: i % small ? 1 : 2.5 });
-      P.rect(x0, y, W, 44, { stroke: C.line, sw: 2.5, rx: 2 });
-      P.t(x0, y + 64, `1/${big} of the pan shared by ${small} → 1 of ${big * small} pieces = 1/${big * small}`, { a: 'start', size: 14, b: true, fill: col });
-    };
-    pan(36, a, b, 'Family A', C.blue, C.lb); pan(126, c, d, 'Family B', C.org, C.lo); P.t(14, 22, 'Thick lines: the first cut. Thin lines: sharing each slice.', { a: 'start', size: 14, fill: C.mute });
-    return { type: 'num', answer: diff, prompt: `Family A shares 1/${a} of a pan of lasagna equally among ${b} people. Family B shares 1/${c} of a same-size pan equally among ${d} people. How much more of a whole pan does each person in Family A get than each person in Family B? (fraction)`,
-      reteach: [`**Picture the pan.** Family A has 1/${a} of the pan. When ${b} people share that slice, it gets cut into ${b} smaller equal pieces.`,
-        `**Step 1: Family A's share.** If all ${a} slices of the pan were cut into ${b} pieces, the pan would have ${a} × ${b} = ${a * b} tiny pieces. Each Family A person gets 1 of them: 1/${a} ÷ ${b} = 1/${a * b} of the pan.`,
-        `**Step 2: Family B's share.** The same idea: ${c} × ${d} = ${c * d} pieces, so each Family B person gets 1/${c} ÷ ${d} = 1/${c * d} of the pan.`,
-        `**Step 3: Who gets more?** When a pan is cut into FEWER pieces, each piece is BIGGER. ${a * b} pieces is fewer than ${c * d}, so Family A's pieces are bigger.`,
-        `**Step 4: Subtract to find how much more.** Rename both with ${L}ths: 1/${a * b} = ${L / (a * b)}/${L} and 1/${c * d} = ${L / (c * d)}/${L}. ${L / (a * b)}/${L} − ${L / (c * d)}/${L} = ${L / (a * b) - L / (c * d)}/${L}${fi(diff) === (L / (a * b) - L / (c * d)) + '/' + L ? '' : ' = ' + fi(diff)}.`,
-        `**Answer:** each Family A person gets ${fi(diff)} of a pan more.`],
-      reteachSvg: P.done('lasagna pans') };
+    const d = r.pick([2, 3, 4, 5, 6]), k = r.int(2, 4); const who = nm(r);
+    const food = r.pick([['a pan of lasagna', 'pan'], ['a pizza', 'pizza'], ['a cake', 'cake'], ['a pan of brownies', 'pan']]);
+    const P = Pic(); const W = 440, x0 = 120, y = 44;
+    P.t(14, 24, `The whole ${food[1]} cut into ${d * k} equal pieces`, { a: 'start', size: 15, b: true, fill: C.mute });
+    for (let i = 0; i < d * k; i++) P.rect(x0 + i * W / (d * k), y, W / (d * k), 46, { fill: i < k ? (i === 0 ? C.lg : C.lb) : '#fff', stroke: 'none', rx: 0, sw: 0 });
+    for (let i = 1; i < d * k; i++) P.line(x0 + i * W / (d * k), y, x0 + i * W / (d * k), y + 46, { stroke: i % k ? C.gray : C.line, sw: i % k ? 1 : 2.5 });
+    P.rect(x0, y, W, 46, { stroke: C.line, sw: 2.5, rx: 2 });
+    P.t(14, y + 68, `Shaded: 1/${d} of the ${food[1]}, shared by ${k} → each gets 1 of the ${d * k} pieces = 1/${d * k}`, { a: 'start', size: 14, b: true, fill: C.blue });
+    keyRows(P, 14, y + 96, [[C.lg, `one person's share: 1/${d * k} of the ${food[1]}`], [C.lb, `the rest of the 1/${d}`]]);
+    return { type: 'num', answer: frac(1, d * k), prompt: `${who}'s family has 1/${d} of ${food[0]} left and shares it equally among ${k} people. What fraction of the whole ${food[1]} does each person get?`,
+      reteach: [`**Picture the ${food[1]}.** The family has 1/${d} of it. Sharing that piece equally among ${k} people means dividing: 1/${d} ÷ ${k}.`,
+        `**Step 1: Think about cutting.** If the whole ${food[1]} were cut into ${d} equal parts, and each of those parts were cut into ${k} smaller pieces, the ${food[1]} would have ${d} × ${k} = ${d * k} equal pieces.`,
+        `**Step 2: Each person gets 1 of those pieces.** So each person gets 1/${d * k} of the whole ${food[1]}. (Dividing by ${k} is the same as multiplying by 1/${k}: 1/${d} × 1/${k} = 1/${d * k}.)`,
+        `**Answer:** each person gets 1/${d * k} of the whole ${food[1]}. It makes sense that the share is smaller than 1/${d}, because the piece was shared.`],
+      reteachSvg: P.done('sharing a fraction of a pan') };
   });
-  // Feet of ribbon ÷ unit fraction, then convert leftover pieces back to feet.
+  // Whole number ÷ unit fraction, then subtract (interpret the quotient).
   add5('MA.5.FR.2.4', (r) => {
-    const W = r.int(3, 8), k = r.pick([2, 3, 4, 5, 6, 8]), pieces = W * k; let u; do { u = r.int(2, pieces - 1); } while ((pieces - u) % k === 0);
-    const left = frac(pieces - u, k); const who = nm(r); const lw = Math.floor((pieces - u) / k), lr = (pieces - u) % k;
-    const P = Pic(); const uw = Math.min(100, 540 / W - 8); P.t(14, 22, `${W} feet of ribbon, each foot cut into ${k} pieces (1/${k} ft each)`, { a: 'start', size: 15, b: true, fill: C.mute });
-    for (let i = 0; i < W; i++) { const x = 14 + i * (uw + 8); for (let j = 0; j < k; j++) { const n = i * k + j; P.rect(x + j * uw / k, 36, uw / k, 36, { fill: n < u ? C.lo : C.lb, stroke: C.gray, sw: 1, rx: 0 }); } P.rect(x, 36, uw, 36, { stroke: C.line, sw: 2.5, rx: 2 }); P.t(x + uw / 2, 92, `foot ${i + 1}`, { size: 13 }); }
-    keyRows(P, 14, 120, [[C.lo, `used for bookmarks: ${u} pieces`], [C.lb, `left: ${pieces - u} pieces = ${pieces - u}/${k} ft = ${fx(left)} ft`]]);
-    return { type: 'num', answer: left, prompt: `${who} cuts ${W} feet of ribbon into pieces that are each 1/${k} foot long. ${who} uses ${u} of the pieces for bookmarks. How many FEET of ribbon are left? (fraction or mixed number)`,
-      reteach: [`**Picture it:** every foot of ribbon is cut into ${k} equal pieces, and each piece is 1/${k} foot long.`,
-        `**Step 1: Count all the pieces.** ${W} feet × ${k} pieces in each foot = ${pieces} pieces. (That's what ${W} ÷ 1/${k} means: how many 1/${k}s fit into ${W}.)`,
-        `**Step 2: Take away the pieces used.** ${pieces} − ${u} = ${pieces - u} pieces are left.`,
-        `**Step 3: Change pieces back into FEET.** The question asks for feet, not pieces. Each piece is 1/${k} foot, so ${pieces - u} pieces = ${pieces - u}/${k} feet.`,
-        `**Step 4: Simplify.** Every ${k} pieces make 1 whole foot. ${pieces - u} ÷ ${k} = ${lw} with ${lr} pieces left over, so ${pieces - u}/${k} = ${mixTxt(lw, lr, k)}${mixTxt(lw, lr, k) === fx(left) ? '' : ' = ' + fx(left)} feet.`,
-        `**Answer:** ${fx(left)} feet of ribbon are left.`],
-      reteachSvg: P.done('ribbon pieces') };
+    const W0 = r.int(2, 4), k = r.pick([2, 3, 4]), total = W0 * k, sold = r.int(1, total - 2); const left = total - sold; const who = nm(r);
+    const P = Pic(); const uw = Math.min(110, 520 / W0 - 12);
+    P.t(14, 22, `${W0} ${W0 === 1 ? 'pound' : 'pounds'} of dough, each pound makes ${k} rolls (1/${k} pound each)`, { a: 'start', size: 15, b: true, fill: C.mute });
+    for (let i = 0; i < W0; i++) { const x = 14 + i * (uw + 12); for (let j = 0; j < k; j++) { const n = i * k + j; P.rect(x + j * uw / k, 36, uw / k, 44, { fill: n < sold ? C.lo : C.lb, stroke: C.gray, sw: 1, rx: 0 }); } P.rect(x, 36, uw, 44, { stroke: C.line, sw: 2.5, rx: 2 }); P.t(x + uw / 2, 100, `pound ${i + 1}`, { size: 13 }); }
+    keyRows(P, 14, 128, [[C.lo, `sold: ${sold} rolls`], [C.lb, `left: ${total} − ${sold} = ${left} rolls`]]);
+    return { type: 'num', answer: left, prompt: `Baker ${who} has ${W0} pounds of dough and uses 1/${k} pound of dough for each roll. After baking, ${who} sells ${sold} of the rolls. How many rolls are left?`,
+      reteach: [`**Think about just 1 pound first.** Each roll uses 1/${k} pound of dough, so 1 pound of dough makes ${k} rolls.`,
+        `**Step 1: How many rolls in all?** ${W0} pounds is ${W0} groups of ${k} rolls: ${W0} × ${k} = ${total} rolls. (This is the same as ${W0} ÷ 1/${k}, which asks "how many 1/${k}s fit into ${W0}?")`,
+        `**Step 2: Take away the rolls that were sold.** ${total} − ${sold} = ${left}.`,
+        `**Answer:** ${left} rolls are left.`],
+      reteachSvg: P.done('dough rolls diagram') };
   });
   // Decimal × decimal plus a second purchase, then change from a bill.
   add5('MA.5.M.2.1', (r) => {

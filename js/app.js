@@ -15,8 +15,7 @@
     const o = qs.get('today'); if (o && /^\d{4}-\d{2}-\d{2}$/.test(o)) return o;
     const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
-  const unlockAll = qs.get('unlock') === 'all';
-  const isUnlocked = (date) => unlockAll || date <= today();
+  const isUnlocked = () => true;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function fmt(s) {
     let h = esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -40,8 +39,6 @@
   function useStudent(key) { SK = key; const x = S[key]; ENG = x.ENG; STD = x.STD; DB = x.DB; window.WW_ENGINE = ENG; }
   function saveCur() { if (CUR) Store.touch(SK, CUR.ws, CUR.P, DB); else Store.saveLocal(SK, DB); }
   const isParent = () => USER && USER.role === 'parent';
-  const previewAll = () => { try { return sessionStorage.getItem('ww:preview-all') === '1'; } catch (e) { return false; } };
-  const setPreviewAll = (on) => { try { sessionStorage.setItem('ww:preview-all', on ? '1' : '0'); } catch (e) { /* ignore */ } };
   const clearHandlers = () => { $app.onclick = null; $app.oninput = null; $app.onkeydown = null; $app.onchange = null; };
 
   // ---------- progress model ----------
@@ -123,25 +120,24 @@
   function defaultDay() { const t = today(); const d = ENG.days; if (t < d[0]) return d[0]; if (t > d[d.length - 1]) return d[d.length - 1]; return t; }
   function viewHome(selDate) {
     const days = ENG.days; const t = today(); const sel = days.includes(selDate) ? selDate : defaultDay();
-    const before = t < days[0] && !unlockAll; const st = S[SK].student;
+    const st = S[SK].student;
     const doneCount = Object.values(DB.progress).filter((p) => p.completedAt).length;
     const catchUp = []; days.forEach((d) => { if (isUnlocked(d) && d < t) ENG.subjects.forEach((s) => { if (sheetStatus(ENG.worksheets[wsKey(d, s.id)]) !== 'done') catchUp.push(d + '|' + s.id); }); });
     const names = ENG.subjects.map((s) => s.name.replace(' / ELA', '')).join(', ').replace(/, ([^,]*)$/, ' and $1');
     let h = `<h1>Hi ${esc(st.name)}! 👋</h1><p class="muted">Four short worksheets a day: ${esc(names)} (grade ${st.grade}). Check each answer as you go. If you miss one, you will see how to solve it, then you can try again.</p>`;
-    if (before) h += `<div class="banner">🎄 Winter break starts <b>${dlabel(days[0], { weekday: 'long', month: 'long', day: 'numeric' })}</b>. Your first worksheets unlock that morning, and a new set unlocks every day after that.</div>`;
     h += `<div class="days" role="list">` + days.map((d) => {
-      const un = isUnlocked(d); const dots = ENG.subjects.map((s) => `<i class="dot ${sheetStatus(ENG.worksheets[wsKey(d, s.id)]) === 'done' ? 'done' : ''}" style="--c:${s.color}" title="${esc(s.name)}"></i>`).join('');
+      const dots = ENG.subjects.map((s) => `<i class="dot ${sheetStatus(ENG.worksheets[wsKey(d, s.id)]) === 'done' ? 'done' : ''}" style="--c:${s.color}" title="${esc(s.name)}"></i>`).join('');
       const dd = new Date(d + 'T12:00:00');
-      return `<a role="listitem" class="day ${d === sel ? 'sel' : ''} ${un ? '' : 'locked'} ${d === t ? 'today' : ''}" ${un ? `href="#/day/${d}"` : 'aria-disabled="true" title="Unlocks on this date"'}>${dd.toLocaleDateString(undefined, { weekday: 'short' })}<b>${dd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</b><span class="dots">${dots}</span></a>`;
-    }).join('') + `</div><p class="small muted">Dots show which subjects are finished for that day. Gray days are locked until their date.${catchUp.length ? ' <b>Catch up: ' + catchUp.length + ' worksheet' + (catchUp.length > 1 ? 's' : '') + ' from earlier days still open.</b>' : ''}</p>`;
+      return `<a role="listitem" class="day ${d === sel ? 'sel' : ''} ${d === t ? 'today' : ''}" href="#/day/${d}">${dd.toLocaleDateString(undefined, { weekday: 'short' })}<b>${dd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</b><span class="dots">${dots}</span></a>`;
+    }).join('') + `</div><p class="small muted">Dots show which subjects are finished for that day. All days are open — pick any day to work on.${catchUp.length ? ' <b>Catch up: ' + catchUp.length + ' worksheet' + (catchUp.length > 1 ? 's' : '') + ' from earlier days still open.</b>' : ''}</p>`;
     h += `<h2>${dlabel(sel, { weekday: 'long', month: 'long', day: 'numeric' })} <span class="muted small">Day ${days.indexOf(sel) + 1} of ${days.length}</span></h2><div class="subjects">`;
     ENG.subjects.forEach((s) => {
-      const ws = ENG.worksheets[wsKey(sel, s.id)]; const un = isUnlocked(sel); const stt = sheetStatus(ws); const P = DB.progress[ws.key];
-      let pill = un ? '<span class="pill">Not started</span>' : '<span class="pill lock">🔒 Locked</span>';
-      if (un && stt === 'prog') { const sm = summaryOf(P); pill = `<span class="pill prog">In progress ${sm.answered}/${sm.total}</span>`; }
+      const ws = ENG.worksheets[wsKey(sel, s.id)]; const stt = sheetStatus(ws); const P = DB.progress[ws.key];
+      let pill = '<span class="pill">Not started</span>';
+      if (stt === 'prog') { const sm = summaryOf(P); pill = `<span class="pill prog">In progress ${sm.answered}/${sm.total}</span>`; }
       if (stt === 'done') { const sm = summaryOf(P); pill = `<span class="pill done">✓ Done: ${sm.firstTry}/${sm.total} first try</span>`; }
       const inner = `<div class="ic">${s.icon}</div><h3>${esc(s.name)}</h3><div class="muted small">${ws.items.length} questions</div><div style="margin-top:8px">${pill}</div>`;
-      h += un ? `<a class="card subj" style="--c:${s.color}" href="#/ws/${sel}/${s.id}">${inner}</a>` : `<div class="card subj" style="--c:${s.color};opacity:.55">${inner}</div>`;
+      h += `<a class="card subj" style="--c:${s.color}" href="#/ws/${sel}/${s.id}">${inner}</a>`;
     });
     h += `</div><p class="muted small" style="margin-top:18px">✅ ${doneCount} of ${Object.keys(ENG.worksheets).length} worksheets finished so far.</p>`;
     $app.innerHTML = h;
@@ -152,7 +148,6 @@
   function viewWorksheet(date, sid) {
     const ws = ENG.worksheets[wsKey(date, sid)];
     if (!ws) return viewHome();
-    if (!isUnlocked(date)) { $app.innerHTML = `<div class="card"><h2>🔒 Not yet!</h2><p>This worksheet unlocks on ${dlabel(date, { weekday: 'long', month: 'long', day: 'numeric' })}.</p><a class="btn" href="#/">Back</a></div>`; return; }
     const s = subj(sid); CUR = null; const P = getProgress(ws, true);
     CUR = { ws, P, s };
     let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/day/${date}">← ${dlabel(date)}</a></div><h1>${s.icon} ${esc(s.name)}</h1></div><div class="muted small" id="progText"></div></div><div class="bar" style="--c:${s.color}"><i id="barFill"></i></div>`;
@@ -320,16 +315,16 @@
       <div class="small muted" style="margin-top:6px">${a.q} questions answered${a.last ? ' · last activity ' + new Date(a.last).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</div></div>`;
   }
   function kidDetail(key) {
-    const a = analyze(key), eng = a.eng, std = a.std, st = a.x.student, pv = previewAll();
+    const a = analyze(key), eng = a.eng, std = a.std, st = a.x.student;
     const tierOf = (code) => { const w = eng.weightOf(code); const ws = Object.values(a.x.WGT.standards || {}); const even = ws.length && ws.every((v) => v === ws[0]); return even ? ['Even', 'l'] : w >= 3 ? ['High', 'h'] : w >= 2 ? ['Medium', 'm'] : ['Low', 'l']; };
     let h = `<h2>${esc(st.name)} by subject</h2><div class="grid2">` + eng.subjects.map((s) => {
       const x = a.sheets[s.id]; const p = x.q ? Math.round(100 * x.ft / x.q) : null;
       return `<div class="card stat" style="border-top:6px solid ${s.color}"><div>${s.icon} <b style="display:inline;font-size:1.05rem">${esc(s.name)}</b></div><b>${p == null ? '–' : p + '%'}</b><div class="small muted">first-try correct · ${x.q} questions</div><div class="small">${x.done}/${x.total} worksheets finished</div><div class="small muted">${x.rec} fixed on retry · ${x.rev} reviewed</div></div>`;
     }).join('') + `</div>`;
-    h += `<h2>Day by day</h2><p class="small muted">Each cell is first-try correct / questions. ${pv ? 'Preview-all is ON: every day links to a read-only answer key.' : 'Turn on “Preview all days” to open future days too.'}</p><div class="card" style="overflow:auto"><table class="grid"><tr><th>Day</th>${eng.subjects.map((s) => `<th>${s.icon} ${esc(s.name)}</th>`).join('')}</tr>` + eng.days.map((d) => `<tr><td>${dlabel(d)}</td>` + eng.subjects.map((s) => {
-      const ws = eng.worksheets[wsKey(d, s.id)]; const P = a.db.progress[ws.key]; const open = pv || isUnlocked(d);
-      const link = (txt) => (open ? `<a href="#/preview/${key}/${d}/${s.id}" title="Preview with answers">${txt}</a>` : txt);
-      if (!P) return `<td class="muted">${open ? link(isUnlocked(d) ? '–' : 'preview') : 'locked'}</td>`;
+    h += `<h2>Day by day</h2><p class="small muted">Each cell is first-try correct / questions. Click any cell to open a read-only answer key.</p><div class="card" style="overflow:auto"><table class="grid"><tr><th>Day</th>${eng.subjects.map((s) => `<th>${s.icon} ${esc(s.name)}</th>`).join('')}</tr>` + eng.days.map((d) => `<tr><td>${dlabel(d)}</td>` + eng.subjects.map((s) => {
+      const ws = eng.worksheets[wsKey(d, s.id)]; const P = a.db.progress[ws.key];
+      const link = (txt) => `<a href="#/preview/${key}/${d}/${s.id}" title="Preview with answers">${txt}</a>`;
+      if (!P) return `<td class="muted">${link('–')}</td>`;
       const sm = summaryOf(P); return `<td class="${P.completedAt ? 'okc' : ''}">${link((P.completedAt ? '✓ ' : '… ') + sm.firstTry + '/' + sm.total)}</td>`;
     }).join('') + `</tr>`).join('') + `</table></div>`;
     h += `<h2>Standard mastery</h2><p class="small muted">Weakest first within each subject. “Planned” is how many questions the schedule includes (from <code>data/${esc(a.x.student.weights)}</code>).</p>`;
@@ -354,7 +349,6 @@
     CUR = null; clearHandlers();
     const keys = Object.keys(S); const cur = keys.includes(tab) ? tab : keys[0];
     let h = `<div class="dashhead"><h1>Parent Dashboard</h1><div class="row noprint">
-      <label class="toggle"><input type="checkbox" id="pvAll" ${previewAll() ? 'checked' : ''}> Preview all days</label>
       <button class="btn alt" data-export="all">Export both (JSON)</button>
       ${Store.mode === 'supabase' ? '<button class="btn ghost" id="refresh">Refresh</button>' : ''}
       <button class="btn ghost" onclick="window.print()">Print</button></div></div>
@@ -363,7 +357,6 @@
       <div class="tabs noprint" role="tablist">${keys.map((k) => `<a role="tab" class="tab ${k === cur ? 'on' : ''}" aria-selected="${k === cur}" href="#/parent/${k}">${esc(S[k].student.name)} · grade ${S[k].student.grade}</a>`).join('')}</div>
       <section id="kidDetail" data-kid="${cur}">${kidDetail(cur)}</section>`;
     $app.innerHTML = h;
-    $app.onchange = (e) => { if (e.target.id === 'pvAll') { setPreviewAll(e.target.checked); viewParent(cur); } };
     const sb = document.getElementById('samplesBox'); if (sb) sb.addEventListener('toggle', () => { try { sessionStorage.setItem('ww:samples-open', sb.open ? '1' : '0'); } catch (err) { /* ignore */ } });
     $app.onclick = async (e) => {
       const t = e.target.closest('button'); if (!t) return;
@@ -436,7 +429,6 @@
     if (!S[key]) return viewParent();
     const eng = S[key].ENG, std = S[key].STD, ws = eng.worksheets[wsKey(date, sid)];
     if (!ws) return viewParent(key);
-    if (!previewAll() && !isUnlocked(date)) { $app.innerHTML = `<div class="card"><h2>🔒 Future day</h2><p>Turn on “Preview all days” on the dashboard to see this worksheet early.</p><a class="btn" href="#/parent/${key}">Back</a></div>`; return; }
     const s = eng.subjectById(sid), P = S[key].DB.progress[ws.key];
     let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/parent/${key}">← ${esc(S[key].student.name)}'s dashboard</a></div><h1>${s.icon} ${esc(s.name)} <span class="small muted">${esc(S[key].student.name)} · ${dlabel(date, { weekday: 'long', month: 'short', day: 'numeric' })}</span></h1></div><span class="pill">Answer key preview</span></div>`;
     if (ws.passage) h += passageHtml(ws.passage);

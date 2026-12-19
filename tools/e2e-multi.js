@@ -40,6 +40,13 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
     check(hello.toLowerCase().includes(user), `${user} home greets them ("${hello.trim()}")`);
     check(await p.$eval('body', (b, g) => b.innerText.includes('grade ' + g), expectGrade), `${user} home shows grade ${expectGrade}`);
     check(await p.evaluate(() => !!document.querySelector('#signOut')), 'Sign out button present');
+    const lockedDays = await p.$$eval('.day.locked', (el) => el.length);
+    const totalDays = await p.$$eval('.day', (el) => el.length);
+    check(totalDays === 17 && lockedDays === 0, `${user}: all ${totalDays} days are unlocked (0 locked)`);
+    await p.click('.day[href="#/day/2027-01-04"]'); await p.waitForFunction(() => document.body.innerText.includes('Day 17 of 17'));
+    await p.click('.subj[href="#/ws/2027-01-04/math"]'); await p.waitForSelector('.q');
+    const futQs = await p.$$eval('.q', (q) => q.length);
+    check(futQs === 10, `${user}: future day 2027-01-04 math worksheet is unlocked and playable (${futQs} questions)`);
     // student cannot open the parent dashboard
     await p.evaluate(() => { location.hash = '#/parent'; }); await new Promise((r) => setTimeout(r, 300));
     check(await p.evaluate(() => !document.body.innerText.includes('Parent Dashboard')), `${user} is redirected away from #/parent`);
@@ -140,7 +147,7 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
   await p.waitForSelector('.kids'); await new Promise((r) => setTimeout(r, 200));
   const cards = await p.$$eval('.kid', (c) => c.map((x) => ({ kid: x.dataset.kid, txt: x.innerText })));
   check(cards.length === 2 && cards[0].kid === 'ethan' && cards[1].kid === 'keira', 'dashboard shows side-by-side cards for Ethan and Keira');
-  check(cards.every((c) => /4\s*\/60/.test(c.txt.replace(/\n/g, ''))), 'each card shows 4/60 worksheets done');
+  check(cards.every((c) => /4\s*\/68/.test(c.txt.replace(/\n/g, ''))), 'each card shows 4/68 worksheets done');
   check(cards.every((c) => c.txt.includes('first-try accuracy') && /\d+%/.test(c.txt)), 'each card shows accuracy %');
   check(cards.every((c) => c.txt.includes('Top gaps')), 'each card lists top gap standards');
   check(cards.every((c) => c.txt.includes('day streak')), 'each card shows streak');
@@ -181,11 +188,9 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
     }
   }
   await go('#/parent/ethan'); await p.waitForSelector('.sample');
-  // preview toggle
-  const futureLinksOff = await p.$$eval('table.grid a', (a) => a.filter((x) => x.getAttribute('href').includes('2027-01-04')).length);
-  await p.click('#pvAll'); await p.waitForFunction(() => document.querySelector('#pvAll') && document.querySelector('#pvAll').checked);
-  const futureLinksOn = await p.$$eval('table.grid a', (a) => a.filter((x) => x.getAttribute('href').includes('2027-01-04')).length);
-  check(futureLinksOff === 0 && futureLinksOn === 4, `preview-all toggle unlocks future-day previews (${futureLinksOff} -> ${futureLinksOn})`);
+  // all days (including future days) are directly previewable on parent dashboard
+  const futureLinks = await p.$$eval('table.grid a', (a) => a.filter((x) => x.getAttribute('href').includes('2027-01-04')).length);
+  check(futureLinks === 4, `all 4 subjects for 2027-01-04 are directly linked for parent preview (${futureLinks})`);
   await go('#/preview/keira/2027-01-04/math'); await p.waitForSelector('.q');
   const pv = await p.$$eval('.q', (q) => q.map((x) => !!x.querySelector('.reteach') && x.innerText.includes('Answer:')));
   check(pv.length === 10 && pv.every(Boolean), 'read-only preview of a future Keira math sheet shows 10 answers + reteach');
@@ -197,9 +202,9 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
   await p.click('[data-export="all"]'); await p.click('[data-export="keira"]');
   const dls = await p.evaluate(() => window.__dl); check(dls.length === 2 && /all/.test(dls[0]) && /keira/.test(dls[1]), 'JSON export for both kids and for one kid: ' + dls.join(', '));
   // per-child reset
-  await p.click('[data-reset="keira"]'); await p.waitForFunction(() => /0\s*\/\s*60/.test(document.querySelector('.kid[data-kid="keira"]').innerText.replace(/\n/g, '')));
+  await p.click('[data-reset="keira"]'); await p.waitForFunction(() => /0\s*\/\s*68/.test(document.querySelector('.kid[data-kid="keira"]').innerText.replace(/\n/g, '')));
   const after = await p.$$eval('.kid', (c) => c.map((x) => x.innerText.replace(/\n/g, ' ')));
-  check(/0\s*\/\s*60/.test(after[1]) && /4\s*\/\s*60/.test(after[0]), 'reset Keira clears only Keira (Ethan still 4/60)');
+  check(/0\s*\/\s*68/.test(after[1]) && /4\s*\/\s*68/.test(after[0]), 'reset Keira clears only Keira (Ethan still 4/68)');
   await p.click('#signOut'); await p.waitForSelector('.tiles'); check(true, 'parent signed out');
   // parent session must not survive: going to #/parent shows the login
   await go('#/parent'); check(!!(await p.$('.tiles')), 'after sign-out, #/parent shows login screen');

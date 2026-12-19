@@ -10,13 +10,13 @@ Each child has a **separate login**. A separate **Parent Dashboard** shows both 
 * Answers are **graded instantly**. Types: multiple choice, numeric (accepts `3/4`, `1 3/4`, `0.75`, `$4.50`, commas…), short exact answer, ordered pair, and ordered list.
 * A wrong answer shows a **step-by-step "How to do it" reteach box right under the question**, then the student retries. (Math retries are a *fresh problem of the same kind*; other subjects retry the same question with the choices reshuffled.) After 2 misses a "Got it, move on" button appears so one hard question never blocks finishing.
 * Every question carries its **standard code** (e.g. `MA.5.NSO.2.1`).
-* Worksheets **unlock by date**; a **day picker** lets the student catch up on earlier days.
+* **All days are unlocked** right away; a **day picker** lets the student work on any day in any order.
 * Progress is saved in **localStorage** (cache/offline copy) and synced to **Supabase** after every answer and worksheet completion when Supabase is configured (see below).
 * **Login screen:** tiles for Ethan, Keira and Parent, plus a **Sign out** button in the header.
 * **Parent Dashboard** (`#/parent`), for the parent only. It has:
   * summary cards for each child (worksheets completed, first-try accuracy, full days done, day streak, top gaps)
   * per-child tabs showing scores by subject, a mastery table by standard, and a day-by-day grid
-  * a *Preview all days* toggle, which unlocks links to any day's worksheets in answer-key view
+  * click any cell in the Day-by-Day grid to open that worksheet's read-only answer key
   * JSON export for one or both kids, and a reset for each child
 
 ## Signing in
@@ -43,18 +43,17 @@ Handy URL switches (for testing / parents):
 
 | URL | What it does |
 |---|---|
-| `/?today=2026-12-25` | Pretend today is that date (tests unlocking) |
-| `/?unlock=all` | Unlock every day (preview) |
+| `/?today=2026-12-25` | Pretend today is that date (highlights that day as today) |
 | `/#/parent` | Parent Dashboard (parent sign-in required) |
 | `/#/parent/keira` | Parent Dashboard, Keira tab |
 | `/#/preview/keira/2026-12-21/math` | Parent answer-key view of one worksheet |
 | `/#/ws/2026-12-21/math` | Direct link to one worksheet |
 
-Check the content any time with `node tools/audit.js` (builds all 60 worksheets for each child and verifies codes, answers, reteach text, duplicates, and the share of questions from high-weight standards).
+Check the content any time with `node tools/audit.js` (builds all 68 worksheets for each child and verifies codes, answers, reteach text, duplicates, and the share of questions from high-weight standards).
 
 ## Winter break dates used
 
-Brevard Public Schools 2026-27 calendar: **winter break Monday Dec 21, 2026 through Monday Jan 4, 2027; students return Tuesday Jan 5, 2027** (15 calendar days, so 15 daily worksheet sets × 4 subjects = **60 worksheets**). Weekends and Dec 25 / Jan 1 are included on purpose so every day of break has something; edit `breakStart` / `breakEnd` in `data/config.json` to change the range (the number of worksheets follows automatically).
+Schedule: **Saturday Dec 19, 2026 through Monday Jan 4, 2027; students return Tuesday Jan 5, 2027** (17 calendar days, so 17 daily worksheet sets × 4 subjects = **68 worksheets**). Weekends and Dec 25 / Jan 1 are included on purpose so every day of break has something; edit `breakStart` / `breakEnd` in `data/config.json` to change the range (the number of worksheets follows automatically).
 
 Sources: [myschooldates.com BPS 2026-27](https://myschooldates.com/brevard-public-schools-calendar/2026-2027), [Space Coast Daily, Aug 9 2026](https://spacecoastdaily.com/2026/08/brevard-public-schools-prepares-to-welcome-students-back-to-class-on-monday/), [USA TODAY Network Florida county list, Dec 1 2026](https://www.news-press.com/story/news/state/2026/12/01/florida-schools-christmas-break-calendars-by-county/93029318007/), [Yahoo/Florida Today](https://www.yahoo.com/news/articles/mark-calendars-see-brevards-26-090554406.html). The district's own calendar page is <https://www.brevardschools.org/events>. Please double-check it once; these dates were confirmed through secondary sources.
 
@@ -69,7 +68,7 @@ Sources: [myschooldates.com BPS 2026-27](https://myschooldates.com/brevard-publi
 | Science | 8 | `bank-science.js`: 93 items over 35 SC.5 benchmarks (Nature of Science, Earth & Space, Physical, Life). Even weights. |
 | Social Studies | 8 | `bank-ss.js`: 88 items over 31 SS.5 benchmarks (exploration → colonies → American Revolution, plus geography, civics, economics). Even weights. |
 
-**Totals: 60 worksheets, 510 question slots (150 Math + 120 each of ELA / Science / Social Studies).**
+**Totals: 68 worksheets, 578 question slots (170 Math + 136 each of ELA / Science / Social Studies).**
 Distinct questions across the break: Math 150 (all unique, generated) · ELA 120 (no repeats) · Science 93 and Social Studies 88 in the hand-written banks, so some science and social-studies slots late in the break reuse an earlier question (the engine only reuses after a standard's bank runs out, and picks the least-used one). Adding more bank items removes the repeats automatically.
 
 All content (passages, questions, explanations) was written for this app. Please skim it before sharing the link; it is a scaffold, not teacher-reviewed material.
@@ -83,7 +82,7 @@ All content (passages, questions, explanations) was written for this app. Please
 | Science | 8 | `js/bank7-science.js`: **124 items over 34 SC.7 benchmarks**. Even weights. |
 | Civics | 8 | `js/bank7-civics.js`: **125 items covering all 40 SS.7.CG benchmarks**. Even weights. |
 
-**Totals per child: 60 worksheets, 510 question slots.** Keira's standards use targeted focus weights (3 = gap, 2 = medium, 1 = standard practice): her Geometry standards are weighted 3 and math `highShare` is 0.5, so about 5 of her 10 daily math questions are Geometry. Edit `data/weights-g7.json` to change that. Grade-7 sources are listed in `STANDARDS.md`.
+**Totals per child: 68 worksheets, 578 question slots.** Keira's standards use targeted focus weights (3 = gap, 2 = medium, 1 = standard practice): her Geometry standards are weighted 3 and math `highShare` is 0.5, so about 5 of her 10 daily math questions are Geometry. Edit `data/weights-g7.json` to change that. Grade-7 sources are listed in `STANDARDS.md`.
 
 ## Supabase setup (cross-device sync)
 

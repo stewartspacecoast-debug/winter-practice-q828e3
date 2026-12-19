@@ -1,582 +1,582 @@
 {
- "MA.5.NSO.1.1": {
-  "subject": "math",
-  "title": "Digit value moves left/right by powers of 10",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.1.2": {
-  "subject": "math",
-  "title": "Read/write decimals to thousandths (standard, word, expanded)",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.1.3": {
-  "subject": "math",
-  "title": "Compose and decompose decimals",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.1.4": {
-  "subject": "math",
-  "title": "Compare and order decimals",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.1.5": {
-  "subject": "math",
-  "title": "Round decimals (whole, tenth, hundredth)",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.2.1": {
-  "subject": "math",
-  "title": "Multiply multi-digit whole numbers",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.2.2": {
-  "subject": "math",
-  "title": "Divide multi-digit numbers; remainders as fractions",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.2.3": {
-  "subject": "math",
-  "title": "Add and subtract decimals",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.2.4": {
-  "subject": "math",
-  "title": "Estimate decimal products and quotients",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.NSO.2.5": {
-  "subject": "math",
-  "title": "Multiply/divide decimals by 0.1 and 0.01",
-  "domain": "Number Sense & Operations"
- },
- "MA.5.FR.1.1": {
-  "subject": "math",
-  "title": "Division of whole numbers as a fraction",
-  "domain": "Fractions"
- },
- "MA.5.FR.2.1": {
-  "subject": "math",
-  "title": "Add/subtract fractions with unlike denominators",
-  "domain": "Fractions"
- },
- "MA.5.FR.2.2": {
-  "subject": "math",
-  "title": "Multiply fractions and mixed numbers",
-  "domain": "Fractions"
- },
- "MA.5.FR.2.3": {
-  "subject": "math",
-  "title": "Predict relative size of a product (scaling)",
-  "domain": "Fractions"
- },
- "MA.5.FR.2.4": {
-  "subject": "math",
-  "title": "Divide unit fractions and whole numbers",
-  "domain": "Fractions"
- },
- "MA.5.AR.1.1": {
-  "subject": "math",
-  "title": "Multi-step whole-number word problems; interpret remainders",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.AR.1.2": {
-  "subject": "math",
-  "title": "Fraction word problems (add, subtract, multiply)",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.AR.1.3": {
-  "subject": "math",
-  "title": "Unit-fraction division word problems",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.AR.2.1": {
-  "subject": "math",
-  "title": "Write and read numerical expressions",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.AR.2.2": {
-  "subject": "math",
-  "title": "Order of operations",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.AR.2.3": {
-  "subject": "math",
-  "title": "True/false equations",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.AR.2.4": {
-  "subject": "math",
-  "title": "Find the unknown in an equation",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.AR.3.1": {
-  "subject": "math",
-  "title": "Write a rule for a numerical pattern",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.AR.3.2": {
-  "subject": "math",
-  "title": "Input/output tables and rules",
-  "domain": "Algebraic Reasoning"
- },
- "MA.5.M.1.1": {
-  "subject": "math",
-  "title": "Convert units within one measurement system",
-  "domain": "Measurement"
- },
- "MA.5.M.2.1": {
-  "subject": "math",
-  "title": "Multi-step money problems with decimals",
-  "domain": "Measurement"
- },
- "MA.5.GR.1.1": {
-  "subject": "math",
-  "title": "Classify triangles and quadrilaterals",
-  "domain": "Geometric Reasoning"
- },
- "MA.5.GR.1.2": {
-  "subject": "math",
-  "title": "Classify 3D figures by attributes",
-  "domain": "Geometric Reasoning"
- },
- "MA.5.GR.2.1": {
-  "subject": "math",
-  "title": "Perimeter and area with fraction/decimal sides",
-  "domain": "Geometric Reasoning"
- },
- "MA.5.GR.3.1": {
-  "subject": "math",
-  "title": "Volume by packing with unit cubes",
-  "domain": "Geometric Reasoning"
- },
- "MA.5.GR.3.2": {
-  "subject": "math",
-  "title": "Volume of a rectangular prism (formula)",
-  "domain": "Geometric Reasoning"
- },
- "MA.5.GR.3.3": {
-  "subject": "math",
-  "title": "Volume with an unknown edge length",
-  "domain": "Geometric Reasoning"
- },
- "MA.5.GR.4.1": {
-  "subject": "math",
-  "title": "Coordinate plane: plot and name ordered pairs",
-  "domain": "Geometric Reasoning"
- },
- "MA.5.GR.4.2": {
-  "subject": "math",
-  "title": "Coordinate plane: interpret points in context",
-  "domain": "Geometric Reasoning"
- },
- "MA.5.DP.1.1": {
-  "subject": "math",
-  "title": "Represent and read data (tables, line graphs)",
-  "domain": "Data Analysis & Probability"
- },
- "MA.5.DP.1.2": {
-  "subject": "math",
-  "title": "Mean, median, mode, range",
-  "domain": "Data Analysis & Probability"
- },
- "ELA.5.R.1.1": {
-  "subject": "ela",
-  "title": "Plot: setting, events, conflict, characterization",
-  "domain": "Reading Prose & Poetry"
- },
- "ELA.5.R.1.2": {
-  "subject": "ela",
-  "title": "Theme of a literary text",
-  "domain": "Reading Prose & Poetry"
- },
- "ELA.5.R.1.3": {
-  "subject": "ela",
-  "title": "Character perspective / point of view",
-  "domain": "Reading Prose & Poetry"
- },
- "ELA.5.R.1.4": {
-  "subject": "ela",
-  "title": "Figurative language & poetic elements in poems",
-  "domain": "Reading Prose & Poetry"
- },
- "ELA.5.R.2.1": {
-  "subject": "ela",
-  "title": "Text structure and features",
-  "domain": "Reading Informational Text"
- },
- "ELA.5.R.2.2": {
-  "subject": "ela",
-  "title": "Central idea and supporting details",
-  "domain": "Reading Informational Text"
- },
- "ELA.5.R.2.3": {
-  "subject": "ela",
-  "title": "Author's purpose and perspective",
-  "domain": "Reading Informational Text"
- },
- "ELA.5.R.2.4": {
-  "subject": "ela",
-  "title": "Argument: claim, evidence, reasoning",
-  "domain": "Reading Informational Text"
- },
- "ELA.5.R.3.1": {
-  "subject": "ela",
-  "title": "Interpret figurative language",
-  "domain": "Reading Across Genres"
- },
- "ELA.5.R.3.2": {
-  "subject": "ela",
-  "title": "Summarize a text",
-  "domain": "Reading Across Genres"
- },
- "ELA.5.R.3.3": {
-  "subject": "ela",
-  "title": "Primary vs. secondary sources",
-  "domain": "Reading Across Genres"
- },
- "ELA.5.V.1.2": {
-  "subject": "ela",
-  "title": "Greek/Latin roots and affixes",
-  "domain": "Vocabulary"
- },
- "ELA.5.V.1.3": {
-  "subject": "ela",
-  "title": "Context clues and connotation",
-  "domain": "Vocabulary"
- },
- "ELA.5.C.3.1": {
-  "subject": "ela",
-  "title": "Conventions: grammar, punctuation, capitalization",
-  "domain": "Communication"
- },
- "SC.5.N.1.1": {
-  "subject": "science",
-  "title": "Plan/evaluate investigations; observation vs. inference",
-  "domain": "Nature of Science"
- },
- "SC.5.N.1.2": {
-  "subject": "science",
-  "title": "Experiment vs. other investigations",
-  "domain": "Nature of Science"
- },
- "SC.5.N.1.3": {
-  "subject": "science",
-  "title": "Need for repeated trials",
-  "domain": "Nature of Science"
- },
- "SC.5.N.1.4": {
-  "subject": "science",
-  "title": "Control group and its importance",
-  "domain": "Nature of Science"
- },
- "SC.5.N.1.5": {
-  "subject": "science",
-  "title": "Scientific investigation is not one fixed method",
-  "domain": "Nature of Science"
- },
- "SC.5.N.1.6": {
-  "subject": "science",
-  "title": "Fact vs. opinion",
-  "domain": "Nature of Science"
- },
- "SC.5.N.2.1": {
-  "subject": "science",
-  "title": "Science is based on empirical evidence",
-  "domain": "Nature of Science"
- },
- "SC.5.N.2.2": {
-  "subject": "science",
-  "title": "Replication and differences in data",
-  "domain": "Nature of Science"
- },
- "SC.5.E.5.1": {
-  "subject": "science",
-  "title": "Galaxies",
-  "domain": "Earth & Space Science"
- },
- "SC.5.E.5.2": {
-  "subject": "science",
-  "title": "Common characteristics of planets",
-  "domain": "Earth & Space Science"
- },
- "SC.5.E.5.3": {
-  "subject": "science",
-  "title": "Solar system objects",
-  "domain": "Earth & Space Science"
- },
- "SC.5.E.7.1": {
-  "subject": "science",
-  "title": "Water cycle",
-  "domain": "Earth & Space Science"
- },
- "SC.5.E.7.2": {
-  "subject": "science",
-  "title": "Role of the ocean in the water cycle",
-  "domain": "Earth & Space Science"
- },
- "SC.5.E.7.3": {
-  "subject": "science",
-  "title": "Weather factors (temperature, pressure, humidity)",
-  "domain": "Earth & Space Science"
- },
- "SC.5.E.7.4": {
-  "subject": "science",
-  "title": "Forms of precipitation",
-  "domain": "Earth & Space Science"
- },
- "SC.5.E.7.5": {
-  "subject": "science",
-  "title": "Weather differences by location",
-  "domain": "Earth & Space Science"
- },
- "SC.5.E.7.6": {
-  "subject": "science",
-  "title": "Climate zones",
-  "domain": "Earth & Space Science"
- },
- "SC.5.P.8.1": {
-  "subject": "science",
-  "title": "Properties of solids, liquids, gases",
-  "domain": "Physical Science"
- },
- "SC.5.P.8.2": {
-  "subject": "science",
-  "title": "Dissolving",
-  "domain": "Physical Science"
- },
- "SC.5.P.8.3": {
-  "subject": "science",
-  "title": "Separating mixtures",
-  "domain": "Physical Science"
- },
- "SC.5.P.9.1": {
-  "subject": "science",
-  "title": "Physical and chemical changes",
-  "domain": "Physical Science"
- },
- "SC.5.P.10.1": {
-  "subject": "science",
-  "title": "Forms of energy",
-  "domain": "Physical Science"
- },
- "SC.5.P.10.2": {
-  "subject": "science",
-  "title": "Energy can cause motion or change",
-  "domain": "Physical Science"
- },
- "SC.5.P.10.3": {
-  "subject": "science",
-  "title": "Charged objects attract/repel",
-  "domain": "Physical Science"
- },
- "SC.5.P.10.4": {
-  "subject": "science",
-  "title": "Electrical energy to heat, light, sound, motion",
-  "domain": "Physical Science"
- },
- "SC.5.P.11.1": {
-  "subject": "science",
-  "title": "Electric circuits",
-  "domain": "Physical Science"
- },
- "SC.5.P.11.2": {
-  "subject": "science",
-  "title": "Conductors and insulators",
-  "domain": "Physical Science"
- },
- "SC.5.P.13.1": {
-  "subject": "science",
-  "title": "Familiar forces",
-  "domain": "Physical Science"
- },
- "SC.5.P.13.2": {
-  "subject": "science",
-  "title": "Greater force, greater change in motion",
-  "domain": "Physical Science"
- },
- "SC.5.P.13.3": {
-  "subject": "science",
-  "title": "More mass needs more force",
-  "domain": "Physical Science"
- },
- "SC.5.P.13.4": {
-  "subject": "science",
-  "title": "Forces change speed or direction",
-  "domain": "Physical Science"
- },
- "SC.5.L.14.1": {
-  "subject": "science",
-  "title": "Organs and their functions",
-  "domain": "Life Science"
- },
- "SC.5.L.14.2": {
-  "subject": "science",
-  "title": "Structures and functions in plants and animals",
-  "domain": "Life Science"
- },
- "SC.5.L.15.1": {
-  "subject": "science",
-  "title": "Variation and survival when environments change",
-  "domain": "Life Science"
- },
- "SC.5.L.17.1": {
-  "subject": "science",
-  "title": "Adaptations",
-  "domain": "Life Science"
- },
- "SS.5.A.1.1": {
-  "subject": "ss",
-  "title": "Primary and secondary sources",
-  "domain": "American History"
- },
- "SS.5.A.1.2": {
-  "subject": "ss",
-  "title": "Timelines",
-  "domain": "American History"
- },
- "SS.5.A.2.1": {
-  "subject": "ss",
-  "title": "Ancient American civilizations",
-  "domain": "American History"
- },
- "SS.5.A.2.2": {
-  "subject": "ss",
-  "title": "Native American tribes by region",
-  "domain": "American History"
- },
- "SS.5.A.2.3": {
-  "subject": "ss",
-  "title": "Native American cultures compared",
-  "domain": "American History"
- },
- "SS.5.A.3.1": {
-  "subject": "ss",
-  "title": "Technology that shaped European exploration",
-  "domain": "American History"
- },
- "SS.5.A.3.2": {
-  "subject": "ss",
-  "title": "European explorers",
-  "domain": "American History"
- },
- "SS.5.A.3.3": {
-  "subject": "ss",
-  "title": "Interactions among Native Americans and Europeans",
-  "domain": "American History"
- },
- "SS.5.A.4.1": {
-  "subject": "ss",
-  "title": "Motivations for colonial settlement",
-  "domain": "American History"
- },
- "SS.5.A.4.2": {
-  "subject": "ss",
-  "title": "New England, Middle, Southern colonies",
-  "domain": "American History"
- },
- "SS.5.A.4.3": {
-  "subject": "ss",
-  "title": "Significant colonial individuals",
-  "domain": "American History"
- },
- "SS.5.A.4.4": {
-  "subject": "ss",
-  "title": "Daily colonial life",
-  "domain": "American History"
- },
- "SS.5.A.4.5": {
-  "subject": "ss",
-  "title": "Triangular Trade",
-  "domain": "American History"
- },
- "SS.5.A.4.6": {
-  "subject": "ss",
-  "title": "Slavery in the colonies",
-  "domain": "American History"
- },
- "SS.5.A.5.1": {
-  "subject": "ss",
-  "title": "Events leading to the American Revolution",
-  "domain": "American History"
- },
- "SS.5.A.5.2": {
-  "subject": "ss",
-  "title": "Individuals and groups in the Revolution",
-  "domain": "American History"
- },
- "SS.5.A.5.3": {
-  "subject": "ss",
-  "title": "Significant historical documents",
-  "domain": "American History"
- },
- "SS.5.A.5.4": {
-  "subject": "ss",
-  "title": "Women in the Revolution",
-  "domain": "American History"
- },
- "SS.5.A.5.5": {
-  "subject": "ss",
-  "title": "Major battles and campaigns",
-  "domain": "American History"
- },
- "SS.5.A.5.6": {
-  "subject": "ss",
-  "title": "Foreign alliances and individuals",
-  "domain": "American History"
- },
- "SS.5.A.5.7": {
-  "subject": "ss",
-  "title": "Factors that ended the Revolutionary War",
-  "domain": "American History"
- },
- "SS.5.CG.1.1": {
-  "subject": "ss",
-  "title": "Declaration of Independence and unalienable rights",
-  "domain": "Civics & Government"
- },
- "SS.5.CG.2.1": {
-  "subject": "ss",
-  "title": "Patriots, Loyalists, and other colonists",
-  "domain": "Civics & Government"
- },
- "SS.5.E.1.1": {
-  "subject": "ss",
-  "title": "Trade and economic growth",
-  "domain": "Economics"
- },
- "SS.5.E.1.2": {
-  "subject": "ss",
-  "title": "Market economy",
-  "domain": "Economics"
- },
- "SS.5.E.2.1": {
-  "subject": "ss",
-  "title": "Effects of trade among Native Americans, explorers, colonists",
-  "domain": "Economics"
- },
- "SS.5.G.1.1": {
-  "subject": "ss",
-  "title": "Geographic tools",
-  "domain": "Geography"
- },
- "SS.5.G.1.2": {
-  "subject": "ss",
-  "title": "Latitude and longitude",
-  "domain": "Geography"
- },
- "SS.5.G.1.3": {
-  "subject": "ss",
-  "title": "U.S. physical features",
-  "domain": "Geography"
- },
- "SS.5.G.1.5": {
-  "subject": "ss",
-  "title": "The thirteen colonies on a map",
-  "domain": "Geography"
- },
- "SS.5.G.1.6": {
-  "subject": "ss",
-  "title": "States, capitals, territories",
-  "domain": "Geography"
- }
+  "MA.5.NSO.1.1": {
+    "subject": "math",
+    "title": "Digit value moves left/right by powers of 10",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.1.2": {
+    "subject": "math",
+    "title": "Read/write decimals to thousandths (standard, word, expanded)",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.1.3": {
+    "subject": "math",
+    "title": "Compose and decompose decimals",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.1.4": {
+    "subject": "math",
+    "title": "Compare and order decimals",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.1.5": {
+    "subject": "math",
+    "title": "Round decimals (whole, tenth, hundredth)",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.2.1": {
+    "subject": "math",
+    "title": "Multiply multi-digit whole numbers",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.2.2": {
+    "subject": "math",
+    "title": "Divide multi-digit numbers; remainders as fractions",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.2.3": {
+    "subject": "math",
+    "title": "Add and subtract decimals",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.2.4": {
+    "subject": "math",
+    "title": "Estimate decimal products and quotients",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.NSO.2.5": {
+    "subject": "math",
+    "title": "Multiply/divide decimals by 0.1 and 0.01",
+    "domain": "Number Sense & Operations"
+  },
+  "MA.5.FR.1.1": {
+    "subject": "math",
+    "title": "Division of whole numbers as a fraction",
+    "domain": "Fractions"
+  },
+  "MA.5.FR.2.1": {
+    "subject": "math",
+    "title": "Add/subtract fractions with unlike denominators",
+    "domain": "Fractions"
+  },
+  "MA.5.FR.2.2": {
+    "subject": "math",
+    "title": "Multiply fractions and mixed numbers",
+    "domain": "Fractions"
+  },
+  "MA.5.FR.2.3": {
+    "subject": "math",
+    "title": "Predict relative size of a product (scaling)",
+    "domain": "Fractions"
+  },
+  "MA.5.FR.2.4": {
+    "subject": "math",
+    "title": "Divide unit fractions and whole numbers",
+    "domain": "Fractions"
+  },
+  "MA.5.AR.1.1": {
+    "subject": "math",
+    "title": "Multi-step whole-number word problems; interpret remainders",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.AR.1.2": {
+    "subject": "math",
+    "title": "Fraction word problems (add, subtract, multiply)",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.AR.1.3": {
+    "subject": "math",
+    "title": "Unit-fraction division word problems",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.AR.2.1": {
+    "subject": "math",
+    "title": "Write and read numerical expressions",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.AR.2.2": {
+    "subject": "math",
+    "title": "Order of operations",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.AR.2.3": {
+    "subject": "math",
+    "title": "True/false equations",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.AR.2.4": {
+    "subject": "math",
+    "title": "Find the unknown in an equation",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.AR.3.1": {
+    "subject": "math",
+    "title": "Write a rule for a numerical pattern",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.AR.3.2": {
+    "subject": "math",
+    "title": "Input/output tables and rules",
+    "domain": "Algebraic Reasoning"
+  },
+  "MA.5.M.1.1": {
+    "subject": "math",
+    "title": "Convert units within one measurement system",
+    "domain": "Measurement"
+  },
+  "MA.5.M.2.1": {
+    "subject": "math",
+    "title": "Multi-step money problems with decimals",
+    "domain": "Measurement"
+  },
+  "MA.5.GR.1.1": {
+    "subject": "math",
+    "title": "Classify triangles and quadrilaterals",
+    "domain": "Geometric Reasoning"
+  },
+  "MA.5.GR.1.2": {
+    "subject": "math",
+    "title": "Classify 3D figures by attributes",
+    "domain": "Geometric Reasoning"
+  },
+  "MA.5.GR.2.1": {
+    "subject": "math",
+    "title": "Perimeter and area with fraction/decimal sides",
+    "domain": "Geometric Reasoning"
+  },
+  "MA.5.GR.3.1": {
+    "subject": "math",
+    "title": "Volume by packing with unit cubes",
+    "domain": "Geometric Reasoning"
+  },
+  "MA.5.GR.3.2": {
+    "subject": "math",
+    "title": "Volume of a rectangular prism (formula)",
+    "domain": "Geometric Reasoning"
+  },
+  "MA.5.GR.3.3": {
+    "subject": "math",
+    "title": "Volume with an unknown edge length",
+    "domain": "Geometric Reasoning"
+  },
+  "MA.5.GR.4.1": {
+    "subject": "math",
+    "title": "Coordinate plane: plot and name ordered pairs",
+    "domain": "Geometric Reasoning"
+  },
+  "MA.5.GR.4.2": {
+    "subject": "math",
+    "title": "Coordinate plane: interpret points in context",
+    "domain": "Geometric Reasoning"
+  },
+  "MA.5.DP.1.1": {
+    "subject": "math",
+    "title": "Represent and read data (tables, line graphs)",
+    "domain": "Data Analysis & Probability"
+  },
+  "MA.5.DP.1.2": {
+    "subject": "math",
+    "title": "Mean, median, mode, range",
+    "domain": "Data Analysis & Probability"
+  },
+  "ELA.5.R.1.1": {
+    "subject": "ela",
+    "title": "Plot: setting, events, conflict, characterization",
+    "domain": "Reading Prose & Poetry"
+  },
+  "ELA.5.R.1.2": {
+    "subject": "ela",
+    "title": "Theme of a literary text",
+    "domain": "Reading Prose & Poetry"
+  },
+  "ELA.5.R.1.3": {
+    "subject": "ela",
+    "title": "Character perspective / point of view",
+    "domain": "Reading Prose & Poetry"
+  },
+  "ELA.5.R.1.4": {
+    "subject": "ela",
+    "title": "Figurative language & poetic elements in poems",
+    "domain": "Reading Prose & Poetry"
+  },
+  "ELA.5.R.2.1": {
+    "subject": "ela",
+    "title": "Text structure and features",
+    "domain": "Reading Informational Text"
+  },
+  "ELA.5.R.2.2": {
+    "subject": "ela",
+    "title": "Central idea and supporting details",
+    "domain": "Reading Informational Text"
+  },
+  "ELA.5.R.2.3": {
+    "subject": "ela",
+    "title": "Author's purpose and perspective",
+    "domain": "Reading Informational Text"
+  },
+  "ELA.5.R.2.4": {
+    "subject": "ela",
+    "title": "Argument: claim, evidence, reasoning",
+    "domain": "Reading Informational Text"
+  },
+  "ELA.5.R.3.1": {
+    "subject": "ela",
+    "title": "Interpret figurative language",
+    "domain": "Reading Across Genres"
+  },
+  "ELA.5.R.3.2": {
+    "subject": "ela",
+    "title": "Summarize a text",
+    "domain": "Reading Across Genres"
+  },
+  "ELA.5.R.3.3": {
+    "subject": "ela",
+    "title": "Primary vs. secondary sources",
+    "domain": "Reading Across Genres"
+  },
+  "ELA.5.V.1.2": {
+    "subject": "ela",
+    "title": "Greek/Latin roots and affixes",
+    "domain": "Vocabulary"
+  },
+  "ELA.5.V.1.3": {
+    "subject": "ela",
+    "title": "Context clues and connotation",
+    "domain": "Vocabulary"
+  },
+  "ELA.5.C.3.1": {
+    "subject": "ela",
+    "title": "Conventions: grammar, punctuation, capitalization",
+    "domain": "Communication"
+  },
+  "SC.7.N.1.2": {
+    "subject": "science",
+    "title": "Replication (by others) vs. repetition (multiple trials)",
+    "domain": "Nature of Science"
+  },
+  "SC.7.N.3.1": {
+    "subject": "science",
+    "title": "Scientific theories vs. scientific laws",
+    "domain": "Nature of Science"
+  },
+  "SC.8.N.1.1": {
+    "subject": "science",
+    "title": "Controlled investigations: variables, controls, and data",
+    "domain": "Nature of Science"
+  },
+  "SC.8.N.1.6": {
+    "subject": "science",
+    "title": "Empirical evidence vs. opinion; scientific models & limits",
+    "domain": "Nature of Science"
+  },
+  "SC.6.E.7.1": {
+    "subject": "science",
+    "title": "Heat transfer: conduction, convection, and radiation",
+    "domain": "Earth & Space Science"
+  },
+  "SC.6.E.7.4": {
+    "subject": "science",
+    "title": "Earth's spheres, weathering/erosion, winds & currents",
+    "domain": "Earth & Space Science"
+  },
+  "SC.7.E.6.2": {
+    "subject": "science",
+    "title": "Rock cycle, weathering, erosion, and surface change",
+    "domain": "Earth & Space Science"
+  },
+  "SC.7.E.6.3": {
+    "subject": "science",
+    "title": "Geologic age: relative dating and radioactive dating",
+    "domain": "Earth & Space Science"
+  },
+  "SC.7.E.6.5": {
+    "subject": "science",
+    "title": "Plate tectonics, plate boundaries, quakes & volcanoes",
+    "domain": "Earth & Space Science"
+  },
+  "SC.8.E.5.3": {
+    "subject": "science",
+    "title": "Distances & scale in the universe (AU, light-years)",
+    "domain": "Earth & Space Science"
+  },
+  "SC.8.E.5.5": {
+    "subject": "science",
+    "title": "Properties of stars & the H-R diagram",
+    "domain": "Earth & Space Science"
+  },
+  "SC.8.E.5.7": {
+    "subject": "science",
+    "title": "Solar system objects, gravity, and orbital motion",
+    "domain": "Earth & Space Science"
+  },
+  "SC.8.E.5.9": {
+    "subject": "science",
+    "title": "Earth-Sun-Moon system: seasons, eclipses, and tides",
+    "domain": "Earth & Space Science"
+  },
+  "SC.6.P.11.1": {
+    "subject": "science",
+    "title": "Potential & kinetic energy; conservation of energy",
+    "domain": "Physical Science"
+  },
+  "SC.6.P.12.1": {
+    "subject": "science",
+    "title": "Speed and distance-time graphs",
+    "domain": "Physical Science"
+  },
+  "SC.6.P.13.1": {
+    "subject": "science",
+    "title": "Contact and non-contact forces (gravity, friction, EM)",
+    "domain": "Physical Science"
+  },
+  "SC.6.P.13.3": {
+    "subject": "science",
+    "title": "Net force, unbalanced forces, and Newton's laws",
+    "domain": "Physical Science"
+  },
+  "SC.7.P.10.1": {
+    "subject": "science",
+    "title": "Electromagnetic spectrum, wavelength, and frequency",
+    "domain": "Physical Science"
+  },
+  "SC.7.P.11.2": {
+    "subject": "science",
+    "title": "Energy transformations and thermal energy flow",
+    "domain": "Physical Science"
+  },
+  "SC.8.P.8.3": {
+    "subject": "science",
+    "title": "Density (D = m/V) as a physical property",
+    "domain": "Physical Science"
+  },
+  "SC.8.P.8.4": {
+    "subject": "science",
+    "title": "Thermal energy, phase changes, and physical properties",
+    "domain": "Physical Science"
+  },
+  "SC.8.P.8.5": {
+    "subject": "science",
+    "title": "Atoms, elements, compounds, and mixtures",
+    "domain": "Physical Science"
+  },
+  "SC.8.P.8.6": {
+    "subject": "science",
+    "title": "Periodic table organization, groups, and properties",
+    "domain": "Physical Science"
+  },
+  "SC.8.P.8.8": {
+    "subject": "science",
+    "title": "Acids, bases, salts, and the pH scale",
+    "domain": "Physical Science"
+  },
+  "SC.8.P.9.1": {
+    "subject": "science",
+    "title": "Law of Conservation of Mass in reactions",
+    "domain": "Physical Science"
+  },
+  "SC.8.P.9.2": {
+    "subject": "science",
+    "title": "Physical vs. chemical changes; reactants & products",
+    "domain": "Physical Science"
+  },
+  "SC.6.L.14.4": {
+    "subject": "science",
+    "title": "Cell theory, organelles, plant/animal & pro/eukaryotes",
+    "domain": "Life Science"
+  },
+  "SC.6.L.14.5": {
+    "subject": "science",
+    "title": "Body systems interacting to maintain homeostasis",
+    "domain": "Life Science"
+  },
+  "SC.7.L.15.2": {
+    "subject": "science",
+    "title": "Natural selection, variation, and evolution",
+    "domain": "Life Science"
+  },
+  "SC.7.L.16.1": {
+    "subject": "science",
+    "title": "DNA, genes, chromosomes, and heredity",
+    "domain": "Life Science"
+  },
+  "SC.7.L.16.2": {
+    "subject": "science",
+    "title": "Punnett squares, alleles, genotype, and phenotype",
+    "domain": "Life Science"
+  },
+  "SC.7.L.17.1": {
+    "subject": "science",
+    "title": "Food webs, trophic levels, and 10% energy pyramid",
+    "domain": "Life Science"
+  },
+  "SC.7.L.17.2": {
+    "subject": "science",
+    "title": "Symbiosis, competition, and carrying capacity",
+    "domain": "Life Science"
+  },
+  "SC.8.L.18.1": {
+    "subject": "science",
+    "title": "Photosynthesis and cellular respiration",
+    "domain": "Life Science"
+  },
+  "SC.8.L.18.4": {
+    "subject": "science",
+    "title": "Carbon cycle & conservation of matter/energy",
+    "domain": "Life Science"
+  },
+  "SS.5.A.1.1": {
+    "subject": "ss",
+    "title": "Primary and secondary sources",
+    "domain": "American History"
+  },
+  "SS.5.A.1.2": {
+    "subject": "ss",
+    "title": "Timelines",
+    "domain": "American History"
+  },
+  "SS.5.A.2.1": {
+    "subject": "ss",
+    "title": "Ancient American civilizations",
+    "domain": "American History"
+  },
+  "SS.5.A.2.2": {
+    "subject": "ss",
+    "title": "Native American tribes by region",
+    "domain": "American History"
+  },
+  "SS.5.A.2.3": {
+    "subject": "ss",
+    "title": "Native American cultures compared",
+    "domain": "American History"
+  },
+  "SS.5.A.3.1": {
+    "subject": "ss",
+    "title": "Technology that shaped European exploration",
+    "domain": "American History"
+  },
+  "SS.5.A.3.2": {
+    "subject": "ss",
+    "title": "European explorers",
+    "domain": "American History"
+  },
+  "SS.5.A.3.3": {
+    "subject": "ss",
+    "title": "Interactions among Native Americans and Europeans",
+    "domain": "American History"
+  },
+  "SS.5.A.4.1": {
+    "subject": "ss",
+    "title": "Motivations for colonial settlement",
+    "domain": "American History"
+  },
+  "SS.5.A.4.2": {
+    "subject": "ss",
+    "title": "New England, Middle, Southern colonies",
+    "domain": "American History"
+  },
+  "SS.5.A.4.3": {
+    "subject": "ss",
+    "title": "Significant colonial individuals",
+    "domain": "American History"
+  },
+  "SS.5.A.4.4": {
+    "subject": "ss",
+    "title": "Daily colonial life",
+    "domain": "American History"
+  },
+  "SS.5.A.4.5": {
+    "subject": "ss",
+    "title": "Triangular Trade",
+    "domain": "American History"
+  },
+  "SS.5.A.4.6": {
+    "subject": "ss",
+    "title": "Slavery in the colonies",
+    "domain": "American History"
+  },
+  "SS.5.A.5.1": {
+    "subject": "ss",
+    "title": "Events leading to the American Revolution",
+    "domain": "American History"
+  },
+  "SS.5.A.5.2": {
+    "subject": "ss",
+    "title": "Individuals and groups in the Revolution",
+    "domain": "American History"
+  },
+  "SS.5.A.5.3": {
+    "subject": "ss",
+    "title": "Significant historical documents",
+    "domain": "American History"
+  },
+  "SS.5.A.5.4": {
+    "subject": "ss",
+    "title": "Women in the Revolution",
+    "domain": "American History"
+  },
+  "SS.5.A.5.5": {
+    "subject": "ss",
+    "title": "Major battles and campaigns",
+    "domain": "American History"
+  },
+  "SS.5.A.5.6": {
+    "subject": "ss",
+    "title": "Foreign alliances and individuals",
+    "domain": "American History"
+  },
+  "SS.5.A.5.7": {
+    "subject": "ss",
+    "title": "Factors that ended the Revolutionary War",
+    "domain": "American History"
+  },
+  "SS.5.CG.1.1": {
+    "subject": "ss",
+    "title": "Declaration of Independence and unalienable rights",
+    "domain": "Civics & Government"
+  },
+  "SS.5.CG.2.1": {
+    "subject": "ss",
+    "title": "Patriots, Loyalists, and other colonists",
+    "domain": "Civics & Government"
+  },
+  "SS.5.E.1.1": {
+    "subject": "ss",
+    "title": "Trade and economic growth",
+    "domain": "Economics"
+  },
+  "SS.5.E.1.2": {
+    "subject": "ss",
+    "title": "Market economy",
+    "domain": "Economics"
+  },
+  "SS.5.E.2.1": {
+    "subject": "ss",
+    "title": "Effects of trade among Native Americans, explorers, colonists",
+    "domain": "Economics"
+  },
+  "SS.5.G.1.1": {
+    "subject": "ss",
+    "title": "Geographic tools",
+    "domain": "Geography"
+  },
+  "SS.5.G.1.2": {
+    "subject": "ss",
+    "title": "Latitude and longitude",
+    "domain": "Geography"
+  },
+  "SS.5.G.1.3": {
+    "subject": "ss",
+    "title": "U.S. physical features",
+    "domain": "Geography"
+  },
+  "SS.5.G.1.5": {
+    "subject": "ss",
+    "title": "The thirteen colonies on a map",
+    "domain": "Geography"
+  },
+  "SS.5.G.1.6": {
+    "subject": "ss",
+    "title": "States, capitals, territories",
+    "domain": "Geography"
+  }
 }

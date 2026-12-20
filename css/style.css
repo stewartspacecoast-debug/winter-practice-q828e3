@@ -166,3 +166,8 @@ details.formula-sheet[open]>summary{margin-bottom:10px}
 .fs-group ul{margin:0;padding-left:1.1em}
 .fs-group li{margin:2px 0}
 @media print{.psvg-wrap,.formula-box,details.formula-sheet{break-inside:avoid}}
+
+/* focus guard banner & parent tab-switch indicators */
+.banner.focus-warn{background:#fff1f2;border:1px solid #fecdd3;border-left:5px solid #e11d48;color:#881337;font-weight:600}
+.pill.focus-pill{background:#fff1f2;color:#9f1239;border:1px solid #fecdd3}
+.focus-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:.72rem;font-weight:700;background:#fff1f2;color:#9f1239;border:1px solid #fecdd3;vertical-align:middle}

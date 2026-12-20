@@ -48,25 +48,65 @@
       const it = finish('math', raw, id || code + '#' + WW.hashStr(seedStr).toString(36), { code, genIdx });
       return it;
     }
-    // exposed so the UI can offer "try a new one like it" after a miss
+    // exposed so the UI can offer "try a new one like it" after a miss (and Focus Guard swaps)
     function regenMath(item, attemptNo) {
-      // deterministic, but re-draw (up to 12 times) if the "new" problem would repeat the original or the previous retry
+      // deterministic, but re-draw (up to 16 times) if the "new" problem would repeat the original or the previous retry
       const avoid = new Set([item.prompt + '|' + JSON.stringify(item.answer)]);
-      if (attemptNo > 1) { const prev = regenMath(item, attemptNo - 1); avoid.add(prev.prompt + '|' + JSON.stringify(prev.answer)); }
+      const avoidPrompts = new Set([item.prompt]);
+      if (attemptNo > 1) {
+        const prev = regenMath(item, attemptNo - 1);
+        avoid.add(prev.prompt + '|' + JSON.stringify(prev.answer));
+        avoidPrompts.add(prev.prompt);
+      }
+      const gens = GENS[item.code] || [];
       let out = null;
-      for (let k = 0; k < 12; k++) {
+      for (let k = 0; k < 16; k++) {
+        const gi = k < 12 || gens.length <= 1 ? item.genIdx : (item.genIdx + (k - 11)) % gens.length;
         const seedStr = config.seed + '|retry|' + item.id + '|' + attemptNo + (k ? '|' + k : '');
-        out = makeMath(item.code, item.genIdx, seedStr, item.code + '#r' + WW.hashStr(seedStr).toString(36));
-        if (!avoid.has(out.prompt + '|' + JSON.stringify(out.answer))) break;
+        out = makeMath(item.code, gi, seedStr, item.code + '#r' + WW.hashStr(seedStr).toString(36));
+        if (!avoid.has(out.prompt + '|' + JSON.stringify(out.answer)) && (k >= 8 || !avoidPrompts.has(out.prompt))) break;
       }
       return out;
     }
 
-    // bank index: code -> [items]
+    // bank index: code -> [items], plus id/subject lookups for Focus Guard swaps
     const bankIndex = {};
-    function addBank(subject, list) { list.forEach((raw) => { (bankIndex[subject + '|' + raw.code] = bankIndex[subject + '|' + raw.code] || []).push(raw); }); }
-    addBank('science', BANKS.science); addBank('ss', BANKS.ss); addBank('ela', BANKS.ela.items);
+    const bankById = {};
+    const bankBySubject = {};
     const bankId = (subject, raw) => subject + '-' + WW.hashStr(raw.prompt + '|' + raw.answer + '|' + (raw.stim || '')).toString(36);
+    function addBank(subject, list) {
+      bankBySubject[subject] = bankBySubject[subject] || [];
+      list.forEach((raw) => {
+        (bankIndex[subject + '|' + raw.code] = bankIndex[subject + '|' + raw.code] || []).push(raw);
+        const id = bankId(subject, raw);
+        if (!bankById[subject + '|' + id]) {
+          bankById[subject + '|' + id] = raw;
+          bankBySubject[subject].push({ id, raw });
+        }
+      });
+    }
+    addBank('science', BANKS.science); addBank('ss', BANKS.ss); addBank('ela', BANKS.ela.items);
+    function bankItemById(subject, id) {
+      const raw = bankById[subject + '|' + id];
+      return raw ? finish(subject, raw, id) : null;
+    }
+    function swapBankItem(subject, curItem, excludeIds, swapNo) {
+      const excl = excludeIds instanceof Set ? excludeIds : new Set(excludeIds || []);
+      const sameStd = (bankIndex[subject + '|' + curItem.code] || [])
+        .map((raw) => ({ id: bankId(subject, raw), raw }))
+        .filter((x) => x.id !== curItem.id && !excl.has(x.id));
+      let pool = sameStd;
+      if (!pool.length) {
+        pool = (bankBySubject[subject] || []).filter((x) => x.id !== curItem.id && !excl.has(x.id));
+      }
+      if (!pool.length) {
+        pool = (bankBySubject[subject] || []).filter((x) => x.id !== curItem.id);
+      }
+      if (!pool.length) return null;
+      const rand = WW.rng(config.seed + '|focus-swap|' + subject + '|' + curItem.id + '|' + (swapNo || 1));
+      const pick = pool[Math.floor(rand() * pool.length)];
+      return finish(subject, pick.raw, pick.id);
+    }
 
     function codesFor(subject) {
       if (subject === 'math') return Object.keys(GENS);
@@ -165,7 +205,7 @@
       });
     });
 
-    return { config, weights, standards, days, worksheets, stats, weightOf, regenMath, subjects: config.subjects, subjectById: (id) => config.subjects.find((x) => x.id === id) };
+    return { config, weights, standards, days, worksheets, stats, weightOf, regenMath, bankItemById, swapBankItem, subjects: config.subjects, subjectById: (id) => config.subjects.find((x) => x.id === id) };
   }
 
   WW.createEngine = createEngine;

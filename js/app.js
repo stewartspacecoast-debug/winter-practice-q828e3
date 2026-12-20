@@ -109,7 +109,7 @@
   function useStudent(key) { SK = key; const x = S[key]; ENG = x.ENG; STD = x.STD; DB = x.DB; window.WW_ENGINE = ENG; }
   function saveCur() { if (CUR) Store.touch(SK, CUR.ws, CUR.P, DB); else Store.saveLocal(SK, DB); }
   const isParent = () => USER && USER.role === 'parent';
-  const clearHandlers = () => { $app.onclick = null; $app.oninput = null; $app.onkeydown = null; $app.onchange = null; };
+  const clearHandlers = () => { $app.onclick = null; $app.oninput = null; $app.onkeydown = null; $app.onchange = null; clearFocusGuard(); };
 
   // ---------- progress model ----------
   function getProgress(ws, create) {
@@ -220,7 +220,7 @@
     if (!ws) return viewHome();
     const s = subj(sid); CUR = null; const P = getProgress(ws, true);
     CUR = { ws, P, s };
-    let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/day/${date}">← ${dlabel(date)}</a></div><h1>${s.icon} ${esc(s.name)}</h1></div><div class="muted small" id="progText"></div></div><div class="bar" style="--c:${s.color}"><i id="barFill"></i></div>`;
+    let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/day/${date}">← ${dlabel(date)}</a></div><h1>${s.icon} ${esc(s.name)}</h1></div><div class="muted small" id="progText"></div></div><div class="bar" style="--c:${s.color}"><i id="barFill"></i></div><div id="focusBanner"></div>`;
     if (P.stale) h += `<div class="banner">This worksheet was changed after it was finished (the question weights were updated). Your saved score is kept below. <button class="btn alt" id="restart">Start over with the new version</button></div>`;
     if (sid === 'math') h += formulaSheetHtml(S[SK].student.grade);
     if (ws.passage) h += passageHtml(ws.passage);
@@ -230,8 +230,94 @@
     const rs = document.getElementById('restart'); if (rs) rs.onclick = () => { delete DB.progress[ws.key]; CUR = null; viewWorksheet(date, sid); };
     if (P.completedAt) renderResult(); else updateFinish();
     $app.onclick = onClick; $app.oninput = onInput; $app.onkeydown = onKey;
+    attachFocusGuard();
   }
-  const itemFor = (i) => { const { ws, P } = CUR; const base = ws.items[i]; const v = P.slots[i].variant; return v ? ENG.regenMath(base, v) : base; };
+  function resolveItem(eng, base, slot) {
+    if (!slot) return base;
+    if (slot.variant && isMathItem(base)) return eng.regenMath(base, slot.variant);
+    if (slot.swapId && base.subject !== 'math') return (eng.bankItemById && eng.bankItemById(base.subject, slot.swapId)) || base;
+    return base;
+  }
+  const itemFor = (i) => { const { ws, P } = CUR; return resolveItem(ENG, ws.items[i], P.slots[i]); };
+
+  // ---------- focus guard (anti-tab-switch / window-blur question refresh) ----------
+  const FOCUS_DEBOUNCE_MS = 800;
+  let lastFocusLeaveAt = 0;
+  let focusGuardOn = false;
+  function onVisChange() { if (document.hidden) onFocusLeave(); }
+  function onWinBlur() { onFocusLeave(); }
+  function attachFocusGuard() {
+    clearFocusGuard();
+    if (!USER || isParent() || !CUR) return;
+    document.addEventListener('visibilitychange', onVisChange);
+    window.addEventListener('blur', onWinBlur);
+    focusGuardOn = true;
+  }
+  function clearFocusGuard() {
+    if (!focusGuardOn) return;
+    document.removeEventListener('visibilitychange', onVisChange);
+    window.removeEventListener('blur', onWinBlur);
+    focusGuardOn = false;
+  }
+  function onFocusLeave() {
+    if (!USER || isParent() || !CUR || !CUR.ws || !CUR.P) return;
+    const { P } = CUR;
+    if (P.completedAt || !P.slots.some((s) => s.status === 'open')) return;
+    const now = Date.now();
+    if (now - lastFocusLeaveAt < FOCUS_DEBOUNCE_MS) return;
+    lastFocusLeaveAt = now;
+    handleFocusLeave();
+  }
+  function handleFocusLeave() {
+    const { ws, P } = CUR;
+    clearTimeout(typeTimer);
+    P.focusLeaves = (P.focusLeaves || 0) + 1;
+    const excludeIds = new Set();
+    ws.items.forEach((base, idx) => {
+      excludeIds.add(base.id);
+      const cur = itemFor(idx);
+      if (cur && cur.id) excludeIds.add(cur.id);
+    });
+    const refreshed = [];
+    P.slots.forEach((slot, i) => {
+      if (slot.status !== 'open') return; // leave already-done questions completely untouched
+      const base = ws.items[i];
+      const curIt = itemFor(i);
+      slot.answer = '';
+      slot.showReteach = false;
+      slot.hint = '';
+      slot.swaps = (slot.swaps || 0) + 1;
+      if (isMathItem(base)) {
+        const prevPrompt = curIt.prompt;
+        for (let tries = 0; tries < 5; tries++) {
+          slot.variant = (slot.variant || 0) + 1;
+          if (itemFor(i).prompt !== prevPrompt) break;
+        }
+        delete slot.order;
+      } else if (!base.passageId && ENG.swapBankItem) {
+        const nextIt = ENG.swapBankItem(ws.subject, curIt, excludeIds, slot.swaps);
+        if (nextIt && nextIt.id !== curIt.id) {
+          slot.swapId = nextIt.id;
+          slot.code = nextIt.code;
+          excludeIds.add(nextIt.id);
+          delete slot.order;
+          if (nextIt.type === 'mc') reshuffleChoices(i);
+        } else if (curIt.type === 'mc') {
+          reshuffleChoices(i);
+        }
+      } else {
+        // ELA passage question tied to the day's reading passage: reshuffle choices & clear input
+        if (curIt.type === 'mc') reshuffleChoices(i);
+      }
+      refreshed.push(i);
+    });
+    saveCur();
+    const fb = document.getElementById('focusBanner');
+    if (fb) fb.innerHTML = '<div class="banner focus-warn" role="alert">👀 Left the worksheet — unanswered questions were refreshed so you can solve them on your own.</div>';
+    refreshed.forEach((i) => { const w = document.getElementById('qwrap' + i); if (w) w.innerHTML = qCardHtml(i); });
+    updateProgress();
+    updateFinish();
+  }
   // Multiple-choice order shown for slot i. Non-math MC questions get a new order on every "Try again"
   // (slot.order = list of indexes into item.choices). Grading compares the chosen TEXT with item.answer, so order never affects correctness.
   function choicesFor(i) {
@@ -258,7 +344,7 @@
     const done = slot.status !== 'open'; const wrongNow = !done && slot.showReteach;
     const cls = slot.status === 'correct' ? 'correct' : wrongNow ? 'wrong' : '';
     const std = STD[it.code] || { title: '' };
-    let h = `<section class="card q ${cls}" id="q${i}" data-i="${i}"><div class="qtop"><span class="qnum">Question ${i + 1}${slot.variant ? ' · a new one like it' : ''}</span><span class="std" title="${esc(std.title)}">${esc(it.code)}</span></div>`;
+    let h = `<section class="card q ${cls}" id="q${i}" data-i="${i}"><div class="qtop"><span class="qnum">Question ${i + 1}${slot.variant ? ' · a new one like it' : slot.swapId ? ' · refreshed' : ''}</span><span class="std" title="${esc(std.title)}">${esc(it.code)}</span></div>`;
     if (it.stim) h += `<div class="stim">${fmt(it.stim)}</div>`;
     if (it.svg) h += it.svg;
     h += `<div class="prompt" ${/Input \(x\)/.test(it.prompt) ? 'style="font-family:ui-monospace,Menlo,monospace"' : ''}>${fmt(it.prompt)}</div>`;
@@ -357,11 +443,12 @@
   // ---------- parent dashboard ----------
   function analyze(key) {
     const x = S[key], eng = x.ENG, db = x.DB, std = x.STD;
-    const stats = {}, sheets = {}, planned = {}; let q = 0, ft = 0, done = 0, last = 0;
+    const stats = {}, sheets = {}, planned = {}; let q = 0, ft = 0, done = 0, last = 0, focusLeaves = 0;
     Object.values(eng.worksheets).forEach((ws) => ws.items.forEach((it) => { planned[it.code] = (planned[it.code] || 0) + 1; }));
     eng.subjects.forEach((s) => { sheets[s.id] = { done: 0, total: eng.days.length, q: 0, ft: 0, rec: 0, rev: 0 }; });
     Object.entries(db.progress).forEach(([k, P]) => {
       const ws = eng.worksheets[k]; if (!ws || !P || !P.slots) return; const sh = sheets[ws.subject]; if (P.completedAt) { sh.done++; done++; }
+      focusLeaves += Number(P.focusLeaves || 0);
       last = Math.max(last, P.updatedAt || P.completedAt || P.startedAt || 0);
       P.slots.forEach((sl) => {
         if (sl.status === 'open') return; sh.q++; q++; if (sl.firstTry) { sh.ft++; ft++; } else if (sl.status === 'correct') sh.rec++; else sh.rev++;
@@ -373,7 +460,7 @@
     let streak = 0; const lastDay = eng.days.filter((d) => d <= today()).pop();
     if (lastDay) { let i = eng.days.indexOf(lastDay); if (!fullDay(eng.days[i])) i--; while (i >= 0 && fullDay(eng.days[i])) { streak++; i--; } }
     const gaps = Object.entries(stats).filter(([, v]) => v.ft < v.n).map(([c, v]) => [c, v.ft / v.n, v.n]).sort((a, b) => a[1] - b[1] || b[2] - a[2]).slice(0, 3);
-    return { x, eng, db, std, stats, sheets, planned, q, ft, done, total: Object.keys(eng.worksheets).length, daysDone, streak, gaps, last };
+    return { x, eng, db, std, stats, sheets, planned, q, ft, done, total: Object.keys(eng.worksheets).length, daysDone, streak, gaps, last, focusLeaves };
   }
   const pctColor = (p) => (p >= 80 ? '#16a34a' : p >= 60 ? '#f59e0b' : '#dc2626');
   function summaryCard(key) {
@@ -384,7 +471,7 @@
       <div><b>${a.daysDone}<span class="small muted">/${a.eng.days.length}</span></b><span>full days done</span></div>
       <div><b>${a.streak}🔥</b><span>day streak</span></div></div>
       <div class="small"><b>Top gaps:</b> ${a.gaps.length ? a.gaps.map(([c, p, n]) => `<span class="std" title="${esc((a.std[c] || {}).title || '')}">${esc(c)}</span> ${Math.round(100 * p)}% <span class="muted">of ${n}</span>`).join(' · ') : '<span class="muted">none yet: no first-try misses</span>'}</div>
-      <div class="small muted" style="margin-top:6px">${a.q} questions answered${a.last ? ' · last activity ' + new Date(a.last).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</div></div>`;
+      <div class="small muted" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span>${a.q} questions answered${a.last ? ' · last activity ' + new Date(a.last).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>${a.focusLeaves > 0 ? `<span class="pill focus-pill" title="Times the student switched tabs or left the worksheet window before finishing">👀 ${a.focusLeaves} tab switch${a.focusLeaves === 1 ? '' : 'es'}</span>` : ''}</div></div>`;
   }
   function kidDetail(key) {
     const a = analyze(key), eng = a.eng, std = a.std, st = a.x.student;
@@ -397,7 +484,7 @@
       const ws = eng.worksheets[wsKey(d, s.id)]; const P = a.db.progress[ws.key];
       const link = (txt) => `<a href="#/preview/${key}/${d}/${s.id}" title="Preview with answers">${txt}</a>`;
       if (!P) return `<td class="muted">${link('–')}</td>`;
-      const sm = summaryOf(P); return `<td class="${P.completedAt ? 'okc' : ''}">${link((P.completedAt ? '✓ ' : '… ') + sm.firstTry + '/' + sm.total)}</td>`;
+      const sm = summaryOf(P); const fl = Number(P.focusLeaves || 0); const flTag = fl > 0 ? ` <span class="focus-badge" title="${fl} tab switch${fl === 1 ? '' : 'es'} during this worksheet">👀 ${fl}</span>` : ''; return `<td class="${P.completedAt ? 'okc' : ''}">${link((P.completedAt ? '✓ ' : '… ') + sm.firstTry + '/' + sm.total)}${flTag}</td>`;
     }).join('') + `</tr>`).join('') + `</table></div>`;
     h += `<h2>Standard mastery</h2><p class="small muted">Weakest first within each subject. “Planned” is how many questions the schedule includes (from <code>data/${esc(a.x.student.weights)}</code>).</p>`;
     eng.subjects.forEach((s) => {
@@ -503,13 +590,14 @@
     const eng = S[key].ENG, std = S[key].STD, ws = eng.worksheets[wsKey(date, sid)];
     if (!ws) return viewParent(key);
     const s = eng.subjectById(sid), P = S[key].DB.progress[ws.key];
-    let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/parent/${key}">← ${esc(S[key].student.name)}'s dashboard</a></div><h1>${s.icon} ${esc(s.name)} <span class="small muted">${esc(S[key].student.name)} · ${dlabel(date, { weekday: 'long', month: 'short', day: 'numeric' })}</span></h1></div><span class="pill">Answer key preview</span></div>`;
+    const fl = P ? Number(P.focusLeaves || 0) : 0;
+    let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/parent/${key}">← ${esc(S[key].student.name)}'s dashboard</a></div><h1>${s.icon} ${esc(s.name)} <span class="small muted">${esc(S[key].student.name)} · ${dlabel(date, { weekday: 'long', month: 'short', day: 'numeric' })}</span></h1></div><div class="row" style="margin-top:0">${fl > 0 ? `<span class="pill focus-pill" title="Tab switches or window leaves during this worksheet">👀 ${fl} tab switch${fl === 1 ? '' : 'es'}</span>` : ''}<span class="pill">Answer key preview</span></div></div>`;
     if (sid === 'math') h += formulaSheetHtml(S[key].student.grade);
     if (ws.passage) h += passageHtml(ws.passage);
     ws.items.forEach((base, i) => {
-      const sl = P && P.slots[i]; const it = sl && sl.variant ? eng.regenMath(base, sl.variant) : base;
+      const sl = P && P.slots[i]; const it = resolveItem(eng, base, sl);
       const res = !sl || sl.status === 'open' ? '<span class="pill">not answered</span>' : sl.firstTry ? '<span class="pill done">✓ first try</span>' : sl.status === 'correct' ? `<span class="pill prog">✓ after ${sl.wrong} miss${sl.wrong > 1 ? 'es' : ''}</span>` : '<span class="pill lock">reviewed</span>';
-      h += `<section class="card q"><div class="qtop"><span class="qnum">Question ${i + 1}${sl && sl.variant ? ' · retry version' : ''}</span><span><span class="std" title="${esc((std[it.code] || {}).title || '')}">${esc(it.code)}</span> ${res}</span></div>${it.stim ? `<div class="stim">${fmt(it.stim)}</div>` : ''}${it.svg || ''}<div class="prompt">${fmt(it.prompt)}</div>${formulaBoxHtml(it)}${promptSvgHtml(it)}${it.type === 'mc' ? `<ol type="A" class="small">${it.choices.map((c) => `<li${c === it.answer ? ' class="okc"' : ''}>${fmt(c)}</li>`).join('')}</ol>` : ''}<div class="fb ok">Answer: ${fmt(answerText(it))}</div>${sl && sl.answer && sl.status !== 'correct' ? `<div class="small muted">Last answer typed: ${esc(sl.answer)}</div>` : ''}${reteachHtml(it)}</section>`;
+      h += `<section class="card q"><div class="qtop"><span class="qnum">Question ${i + 1}${sl && sl.variant ? ' · retry version' : sl && sl.swapId ? ' · refreshed' : ''}</span><span><span class="std" title="${esc((std[it.code] || {}).title || '')}">${esc(it.code)}</span> ${res}</span></div>${it.stim ? `<div class="stim">${fmt(it.stim)}</div>` : ''}${it.svg || ''}<div class="prompt">${fmt(it.prompt)}</div>${formulaBoxHtml(it)}${promptSvgHtml(it)}${it.type === 'mc' ? `<ol type="A" class="small">${it.choices.map((c) => `<li${c === it.answer ? ' class="okc"' : ''}>${fmt(c)}</li>`).join('')}</ol>` : ''}<div class="fb ok">Answer: ${fmt(answerText(it))}</div>${sl && sl.answer && sl.status !== 'correct' ? `<div class="small muted">Last answer typed: ${esc(sl.answer)}</div>` : ''}${reteachHtml(it)}</section>`;
     });
     $app.innerHTML = h;
   }

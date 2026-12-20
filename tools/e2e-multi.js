@@ -52,7 +52,7 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
     check(await p.evaluate(() => !document.body.innerText.includes('Parent Dashboard')), `${user} is redirected away from #/parent`);
     const ans = (key, i) => p.evaluate((key, i, user) => {
       const P = JSON.parse(localStorage.getItem('ww:v2:' + user)).progress[key]; const slot = P.slots[i]; const base = WW_ENGINE.worksheets[key].items[i];
-      const it = slot.variant ? WW_ENGINE.regenMath(base, slot.variant) : base;
+      const it = slot.variant ? WW_ENGINE.regenMath(base, slot.variant) : (slot.swapId && WW_ENGINE.bankItemById ? WW_ENGINE.bankItemById(base.subject, slot.swapId) || base : base);
       const a = it.type === 'num' ? (typeof it.answer === 'object' ? WW.fstr(it.answer) : String(it.answer)) : it.type === 'pair' ? '(' + it.answer.join(', ') + ')' : it.type === 'numlist' ? it.answer.join(', ') : it.answer;
       return { type: it.type, ans: a, code: it.code, prompt: it.prompt, choices: it.choices, wrongAns: it.type === 'mc' ? it.choices.find((c) => c !== it.answer) : '-98765', svg: !!it.reteachSvg };
     }, key, i, user);
@@ -167,6 +167,51 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
   const e = await studentRun('ethan', 5, { math: 'MA.5', ss: 'SS.5', ela: 'ELA.5', science: /^SC\.[56]\./ }, null);
   const k = await studentRun('keira', 7, { math: 'MA.7', ss: 'SS.7.CG', ela: 'ELA.7', science: 'SC.7' }, '02-keira-worksheet.png');
 
+
+  // ---------- focus guard (Ethan Math + Science) ----------
+  console.log('\nfocus guard (ethan):');
+  await go('#/login'); await p.click('.tile[data-user="ethan"]'); await p.waitForSelector('#loginForm');
+  await p.click('#signInBtn'); await p.waitForSelector('.subjects');
+  for (const [fDate, fSid] of [['2026-12-23', 'math'], ['2026-12-23', 'science']]) {
+    const fKey = fDate + '|' + fSid;
+    await go(`#/ws/${fDate}/${fSid}`); await p.waitForSelector('.q');
+    // Answer Q1 correctly so it is done
+    const q1Info = await p.evaluate((key) => {
+      const base = WW_ENGINE.worksheets[key].items[0];
+      const a = base.type === 'num' ? (typeof base.answer === 'object' ? WW.fstr(base.answer) : String(base.answer)) : base.type === 'pair' ? '(' + base.answer.join(', ') + ')' : base.type === 'numlist' ? base.answer.join(', ') : base.answer;
+      return { type: base.type, ans: a, prompt: base.prompt };
+    }, fKey);
+    if (q1Info.type === 'mc') {
+      const ci = await p.$$eval('#q0 .choice span:not(.l)', (els, want) => els.findIndex((e) => e.textContent.trim() === want), q1Info.ans);
+      await p.click(`#q0 .choice[data-choice="${ci}"]`);
+    } else {
+      await p.type('#in0', q1Info.ans);
+    }
+    await p.click('#q0 [data-act=check]');
+    await p.waitForSelector('#q0.correct');
+    const q1PromptBefore = await p.$eval('#q0 .prompt', (e) => e.textContent.trim());
+    const q2PromptBefore = await p.$eval('#q1 .prompt', (e) => e.textContent.trim());
+    // Wait past debounce window, then fire two rapid blur events to verify deduplication (counts as 1)
+    await new Promise((r) => setTimeout(r, 900));
+    await p.evaluate(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('blur')); });
+    await p.waitForSelector('#focusBanner .banner');
+    const bannerTxt = await p.$eval('#focusBanner .banner', (e) => e.textContent.trim());
+    check(bannerTxt.includes('Left the worksheet'), `focus guard (${fSid}): banner shown ("${bannerTxt.slice(0, 48)}...")`);
+    const q1StillDone = await p.evaluate(() => !!document.querySelector('#q0.correct'));
+    const q1PromptAfter = await p.$eval('#q0 .prompt', (e) => e.textContent.trim());
+    const q2PromptAfter = await p.$eval('#q1 .prompt', (e) => e.textContent.trim());
+    check(q1StillDone && q1PromptAfter === q1PromptBefore, `focus guard (${fSid}): answered Q1 stays intact and done`);
+    check(q2PromptAfter !== q2PromptBefore, `focus guard (${fSid}): unanswered Q2 refreshed to a different prompt`);
+    const leavesAfter = await p.evaluate((key) => JSON.parse(localStorage.getItem('ww:v2:ethan')).progress[key].focusLeaves, fKey);
+    check(leavesAfter === 1, `focus guard (${fSid}): rapid blur events deduplicated to 1 leave (got ${leavesAfter})`);
+    // Reload page and confirm refreshed Q2 persists (cannot revert to original Q2)
+    await go(`#/ws/${fDate}/${fSid}`); await p.waitForSelector('.q');
+    const q2PromptReload = await p.$eval('#q1 .prompt', (e) => e.textContent.trim());
+    const q1DoneReload = await p.evaluate(() => !!document.querySelector('#q0.correct'));
+    check(q1DoneReload && q2PromptReload === q2PromptAfter && q2PromptReload !== q2PromptBefore, `focus guard (${fSid}): reload keeps refreshed Q2 and completed Q1`);
+  }
+  await go('#/'); await p.waitForSelector('#signOut'); await p.click('#signOut'); await p.waitForSelector('.tiles');
+
   // Keira's civics label
   // ---------- parent ----------
   console.log('\nparent:');
@@ -181,10 +226,13 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
   check(cards.every((c) => c.txt.includes('first-try accuracy') && /\d+%/.test(c.txt)), 'each card shows accuracy %');
   check(cards.every((c) => c.txt.includes('Top gaps')), 'each card lists top gap standards');
   check(cards.every((c) => c.txt.includes('day streak')), 'each card shows streak');
+  check(cards[0].txt.includes('2 tab switches') && !cards[1].txt.includes('tab switch'), 'parent summary cards show Ethan tab-switch count (2) and nothing noisy for Keira (0)');
   await shot('03-parent-dashboard.png');
   // tabs
   const tabTxt = async () => p.$eval('#kidDetail', (d) => d.dataset.kid + '|' + d.innerText.slice(0, 4000));
   check((await tabTxt()).startsWith('ethan|') && (await tabTxt()).includes('MA.5.'), 'Ethan tab shows his grade-5 standards');
+  const ethanFocusBadges = await p.$$eval('#kidDetail table.grid .focus-badge', (els) => els.map((e) => e.textContent.trim()));
+  check(ethanFocusBadges.length === 2 && ethanFocusBadges.every((t) => t.includes('1')), `Ethan day-by-day grid shows focus-leave badges (${ethanFocusBadges.join(', ')})`);
   await p.click('.tab:nth-child(2)'); await p.waitForFunction(() => document.querySelector('#kidDetail').dataset.kid === 'keira');
   const kt = await tabTxt(); check(kt.includes('MA.7.') && kt.includes('Civics') && kt.includes('Day by day') && kt.includes('Standard mastery'), 'Keira tab shows subject breakdown, day grid, MA.7 mastery table, Civics');
   // sample questions & reteach preview

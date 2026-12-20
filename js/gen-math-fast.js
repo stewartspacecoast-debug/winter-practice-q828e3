@@ -258,7 +258,7 @@
     P.t(x0 + W / 2, 36 + H / 2 + 5, `Area = ${fx(a)} × ${fx(b)}`, { size: 16, b: true, fill: C.grn });
     P.t(14, 36 + H + 30, `Area = ${fimp(a)} × ${fimp(b)} = ${a.n * b.n}/${a.d * b.d} = ${fx(area)} square feet`, { a: 'start', size: 14, b: true, fill: C.mute });
     const aw = Math.floor(a.n / a.d), bw = Math.floor(b.n / b.d);
-    return { type: 'num', answer: area, prompt: `${who}'s garden is a rectangle ${fx(a)} feet long and ${fx(b)} feet wide. What is the area of the garden in square feet? (fraction or mixed number)`,
+    return { type: 'num', answer: area, formula: 'Area of a rectangle: A = l × w', prompt: `${who}'s garden is a rectangle ${fx(a)} feet long and ${fx(b)} feet wide. What is the area of the garden in square feet? (fraction or mixed number)`,
       reteach: [`**Picture it:** area of a rectangle = length × width, so multiply the two sides: ${fx(a)} × ${fx(b)}.` ,
         `**Step 1: Change the mixed numbers to fractions.** ${fx(a)} = (${aw} × ${a.d} + ${a.n - aw * a.d})/${a.d} = ${fimp(a)}, and ${fx(b)} = (${bw} × ${b.d} + ${b.n - bw * b.d})/${b.d} = ${fimp(b)}.`,
         `**Step 2: Multiply the tops and the bottoms.** ${fimp(a)} × ${fimp(b)} = ${a.n * b.n}/${a.d * b.d}.`,
@@ -450,7 +450,7 @@
     let y = base + 46; P.t(14, y, `Front view. Both prisms are ${w} ft wide (front to back).`, { a: 'start', size: 14, fill: C.mute }); y += 24;
     P.t(14, y, `A: ${l1} × ${w} × ${h1} = ${v1} cu ft`, { a: 'start', size: 15, b: true, fill: C.blue }); y += 22; P.t(14, y, `B: ${l2} × ${w} × ${h2v} = ${v2} cu ft`, { a: 'start', size: 15, b: true, fill: C.pur }); y += 22;
     P.t(14, y, `Total: ${v1} + ${v2} = ${v1 + v2} cu ft`, { a: 'start', size: 15, b: true, fill: C.grn });
-    return { type: 'num', answer: v1 + v2, prompt: `A stage is built from two rectangular prisms joined side by side (they do not overlap). Prism A is ${l1} ft long, ${w} ft wide and ${h1} ft tall. Prism B is ${l2} ft long, ${w} ft wide and ${h2v} ft tall. What is the total volume of the stage in cubic feet?`,
+    return { type: 'num', answer: v1 + v2, formula: 'Volume of a rectangular prism: V = l × w × h  (Total V = V₁ + V₂)', prompt: `A stage is built from two rectangular prisms joined side by side (they do not overlap). Prism A is ${l1} ft long, ${w} ft wide and ${h1} ft tall. Prism B is ${l2} ft long, ${w} ft wide and ${h2v} ft tall. What is the total volume of the stage in cubic feet?`,
       reteach: [`**Picture it:** the stage is two boxes pushed together. We can't use one formula for the odd shape, but we CAN find the volume of each box and add them.`,
         `**Step 1: Volume of a box.** Volume = length × width × height. It counts how many 1-foot cubes fit inside.`,
         `**Step 2: Prism A.** ${l1} × ${w} = ${l1 * w} cubes on the bottom layer, and there are ${h1} layers: ${l1 * w} × ${h1} = ${v1} cubic feet.`,
@@ -466,7 +466,7 @@
     P.t(x0 + W + 10, top + (Hh - wl) / 2 + 5, `empty: ${h} − ${k} = ${h - k} in`, { a: 'start', size: 14, b: true, fill: C.org }); P.t(x0 + W + 10, top + Hh - wl / 2 + 5, `water: ${k} in`, { a: 'start', size: 14, b: true, fill: C.blue });
     P.t(x0 - 8, top + Hh / 2 + 5, `${h} in`, { a: 'end', size: 14, b: true }); P.t(x0 + W / 2, top + Hh + 20, `${l} in long`, { size: 14, b: true });
     P.t(14, top + Hh + 46, `Front view. The tank is ${w} in wide (front to back).`, { a: 'start', size: 14, fill: C.mute }); P.t(14, top + Hh + 70, `Empty part = ${l} × ${w} × ${h - k} = ${commas(more)} cu in`, { a: 'start', size: 15, b: true, fill: C.org });
-    return { type: 'num', answer: more, prompt: `A fish tank is ${l} inches long, ${w} inches wide and ${h} inches tall. Water fills it to a height of ${k} inches. How many more cubic inches of water are needed to fill the tank to the top?`,
+    return { type: 'num', answer: more, formula: 'Volume of a rectangular prism: V = l × w × h', prompt: `A fish tank is ${l} inches long, ${w} inches wide and ${h} inches tall. Water fills it to a height of ${k} inches. How many more cubic inches of water are needed to fill the tank to the top?`,
       reteach: [`**Picture it:** the water fills the bottom of the tank. The EMPTY space above the water is what still needs filling, and that empty space is a box too.`,
         `**Step 1: How tall is the empty part?** The tank is ${h} inches tall and the water is ${k} inches deep: ${h} − ${k} = ${h - k} inches.`,
         `**Step 2: Bottom layer of the empty part.** length × width = ${l} × ${w} = ${l * w} square inches.`,
@@ -485,7 +485,17 @@
     [[x1, y1, 'S', 'end'], [x1, y2, 'L', 'end'], [x3, y2, 'P', 'start']].forEach((p) => { P.circle(X(p[0]), Y(p[1]), 6, { fill: C.ink, stroke: C.ink }); P.t(X(p[0]) + (p[3] === 'end' ? -10 : 12), Y(p[1]) + (p[3] === 'end' ? -10 : 6), p[2], { size: 16, b: true, a: p[3] }); });
     P.t(X(x1) + 10, Y(y1) + 22, `${bl} units`, { a: 'start', size: 15, b: true, fill: C.org }); P.t((X(x1) + X(x3)) / 2, Y(y2) - 12, `${br} units`, { size: 15, b: true, fill: C.blue });
     let ky = oy + 48; [`S = school (${x1}, ${y1})   L = library (${x1}, ${y2})   P = park (${x3}, ${y2})`, `Walk: ${bl} + ${br} = ${tot} units${mi[0] === 1 ? ' = ' + tot + ' blocks' : ' × 0.1 mile = ' + ansv + ' miles'}`].forEach((t) => { P.t(14, ky, t, { a: 'start', size: 14, b: true, fill: C.mute }); ky += 22; });
-    return { type: 'num', answer: mi[0] === 1 ? tot : ansv, prompt: `On a town map, the school is at (${x1}, ${y1}), the library is at (${x1}, ${y2}), and the park is at (${x3}, ${y2}). ${who} walks along the grid lines from the school to the library, then from the library to the park. Each grid unit is ${mi[0] === 1 ? '1 block' : '0.1 mile'}. How ${mi[0] === 1 ? 'many blocks' : 'many miles'} long is the whole walk?`,
+    const pSvg = WW.coordGridSvg({
+      maxX: 10, maxY: 10,
+      title: `Town Map (1 grid unit = ${mi[0] === 1 ? '1 block' : '0.1 mile'})`,
+      points: [
+        { x: x1, y: y1, label: 'School', color: '#ea580c', pos: y1 >= 9 ? 'se' : 'ne' },
+        { x: x1, y: y2, label: 'Library', color: '#2563eb', pos: (x1 >= 2 && y2 >= 1) ? 'sw' : 'ne' },
+        { x: x3, y: y2, label: 'Park', color: '#16a34a', pos: x3 >= 8 ? 'nw' : 'ne' }
+      ],
+      ariaLabel: `Town map coordinate grid showing School at (${x1}, ${y1}), Library at (${x1}, ${y2}), and Park at (${x3}, ${y2})`
+    });
+    return { type: 'num', answer: mi[0] === 1 ? tot : ansv, promptSvg: pSvg, prompt: `On a town map, the school is at (${x1}, ${y1}), the library is at (${x1}, ${y2}), and the park is at (${x3}, ${y2}). ${who} walks along the grid lines from the school to the library, then from the library to the park. Each grid unit is ${mi[0] === 1 ? '1 block' : '0.1 mile'}. How ${mi[0] === 1 ? 'many blocks' : 'many miles'} long is the whole walk?`,
       reteach: [`**Picture it:** plot the three places on the grid (see the picture). Walking along grid lines means going straight up/down or straight left/right, never slanted.`,
         `**Step 1: School to library.** Both points have the same x-coordinate (${x1}), so this part of the walk goes straight down. Count the units by subtracting the y-coordinates: ${y1} − ${y2} = ${bl} units.`,
         `**Step 2: Library to park.** Both points have the same y-coordinate (${y2}), so this part goes straight across. Subtract the x-coordinates: ${x3} − ${x1} = ${br} units.`,
@@ -501,7 +511,7 @@
     s.concat([miss]).forEach((v, i) => { const x = x0 + i * 76, last = i === 4; P.rect(x, base - v * k, 52, v * k, { fill: last ? C.lo : C.lb, stroke: last ? C.org : C.blue, dash: last, rx: 2 }); P.t(x + 26, base - v * k - 8, last ? '?' : String(v), { size: 15, b: true, fill: last ? C.org : C.ink }); P.t(x + 26, base + 20, `quiz ${i + 1}`, { size: 13 }); });
     P.line(x0 - 10, base - M * k, x0 + 5 * 76, base - M * k, { stroke: C.grn, sw: 2.5, dash: true }); P.t(x0 + 5 * 76 + 6, base - M * k + 5, `mean ${M}`, { a: 'start', size: 15, b: true, fill: C.grn });
     P.t(14, base + 48, `For a mean of ${M}, the 5 scores must total ${M} × 5 = ${5 * M}.`, { a: 'start', size: 14, b: true, fill: C.mute }); P.t(14, base + 70, `? = ${5 * M} − ${sum} = ${miss}`, { a: 'start', size: 15, b: true, fill: C.org });
-    return { type: 'num', answer: miss, prompt: `${who}'s first four quiz scores are ${s.join(', ')}. What score does ${who} need on the fifth quiz so that the mean (average) of all five scores is exactly ${M}?`,
+    return { type: 'num', answer: miss, formula: 'Mean = sum of values ÷ number of values  (Sum = mean × count)', prompt: `${who}'s first four quiz scores are ${s.join(', ')}. What score does ${who} need on the fifth quiz so that the mean (average) of all five scores is exactly ${M}?`,
       reteach: [`**What a mean is:** the mean is the "fair share" — if all the points were pooled together and split evenly among the 5 quizzes, each quiz would get ${M}.`,
         `**Step 1: Find the total the 5 scores must have.** If each of 5 quizzes "gets" ${M}, the total must be ${M} × 5 = ${5 * M}.`,
         `**Step 2: Add the scores ${who} already has.** ${s.join(' + ')} = ${sum}.`,
@@ -519,7 +529,7 @@
     const cnt = {}; e8.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; P.t(x0 + v * sp, base - 12 - (cnt[v] - 1) * 20, '✕', { size: 17, b: true, fill: C.blue }); });
     P.t(14, 22, `Line plot: liters of water in each beaker (each ✕ is one beaker)`, { a: 'start', size: 14, b: true, fill: C.mute });
     P.t(14, base + 54, `Total: ${e8.join(' + ')} = ${sum.n * 8 / sum.d} eighths = ${fx(sum)} L`, { a: 'start', size: 14, b: true, fill: C.blue }); P.t(14, base + 78, `Shared by ${n} beakers: ${fx(sum)} ÷ ${n} = ${fx(each)} L each`, { a: 'start', size: 14, b: true, fill: C.grn });
-    return { type: 'num', answer: each, prompt: `A line plot shows how much water (in liters) is in ${n} beakers: ${vals.map(fimp).join(', ')}. If all the water is poured together and then shared equally among the ${n} beakers, how many liters will be in each beaker? (fraction)`,
+    return { type: 'num', answer: each, formula: 'Fair share (mean) = sum of values ÷ number of values', prompt: `A line plot shows how much water (in liters) is in ${n} beakers: ${vals.map(fimp).join(', ')}. If all the water is poured together and then shared equally among the ${n} beakers, how many liters will be in each beaker? (fraction)`,
       reteach: [`**The plan:** "pour it all together" means ADD all the amounts. "Share it equally" means DIVIDE that total by the number of beakers.`,
         `**Step 1: Use the same size pieces.** All of these fractions can be written in eighths: ${vals.map((v) => fimp(v) + ' = ' + (v.n * 8 / v.d) + '/8').filter((v, i, a) => a.indexOf(v) === i).join(', ')}.`,
         `**Step 2: Add.** ${e8.map((v) => v + '/8').join(' + ')} = ${sum.n * 8 / sum.d}/8 = ${fx(sum)} liters in all.`,
@@ -530,13 +540,13 @@
   // Multi-step conversions.
   add5('MA.5.M.1.1', (r) => {
     const p = r.int(2, 6), e = r.int(7, 20), tot = p * e, ft = Math.floor(tot / 12), inch = tot % 12;
-    if (inch === 0) return { type: 'num', answer: e, prompt: `A ${ft}-foot board is cut into ${p} equal pieces. How many INCHES long is each piece?`,
+    if (inch === 0) return { type: 'num', answer: e, formula: '1 foot = 12 inches', prompt: `A ${ft}-foot board is cut into ${p} equal pieces. How many INCHES long is each piece?`,
       reteach: [`**The plan:** the answer must be in inches, so change the board's length into inches FIRST, then share it into ${p} equal pieces.`,
         `**Step 1: Feet to inches.** 1 foot = 12 inches, so every foot turns into 12 inches. A bigger unit (feet) to a smaller unit (inches) means MULTIPLY: ${ft} × 12 = ${tot} inches.`,
         `**Step 2: Cut into ${p} equal pieces.** Equal pieces means divide: ${tot} ÷ ${p} = ${e} inches.`,
         `**Answer:** ${e} inches. Check: ${p} × ${e} = ${tot} inches = ${ft} feet.`],
       reteachSvg: ladder([`${ft} ft`, ['× 12', '1 foot = 12 inches'], `${tot} in`, [`÷ ${p}`, `${p} equal pieces`], `${e} in each`], 'Change to inches, then share') };
-    return { type: 'num', answer: e, prompt: `A rope is ${ft} feet ${inch} inches long. It is cut into ${p} equal pieces. How many INCHES long is each piece?`,
+    return { type: 'num', answer: e, formula: '1 foot = 12 inches', prompt: `A rope is ${ft} feet ${inch} inches long. It is cut into ${p} equal pieces. How many INCHES long is each piece?`,
       reteach: [`**The plan:** the answer must be in inches, so change the WHOLE rope into inches first, then share it into ${p} equal pieces.`,
         `**Step 1: Feet to inches.** 1 foot = 12 inches. Going from a bigger unit (feet) to a smaller unit (inches) means MULTIPLY: ${ft} × 12 = ${ft * 12} inches.`,
         `**Step 2: Don't forget the extra inches.** The rope also has ${inch} more inches: ${ft * 12} + ${inch} = ${tot} inches in all.`,
@@ -547,7 +557,7 @@
   // Customary capacity: gallons -> fluid ounces, then small bottles (interpret the remainder).
   add5('MA.5.M.1.1', (r) => {
     const gal = r.int(2, 5), sv = r.pick([6, 10, 12, 5]), qt = gal * 4, pt = qt * 2, mc8 = pt * 2, oz = mc8 * 8, full = Math.floor(oz / sv), left = oz - full * sv; const who = nm(r);
-    return { type: 'num', answer: full, prompt: `${who}'s cooler holds ${gal} gallons of lemonade. ${who} pours it into small bottles that each hold ${sv} fluid ounces. How many bottles can ${who} fill completely?\n(1 gallon = 4 quarts, 1 quart = 2 pints, 1 pint = 2 cups, 1 cup = 8 fluid ounces)`,
+    return { type: 'num', answer: full, formula: '1 gal = 4 qt · 1 qt = 2 pt · 1 pt = 2 cups · 1 cup = 8 fl oz', prompt: `${who}'s cooler holds ${gal} gallons of lemonade. ${who} pours it into small bottles that each hold ${sv} fluid ounces. How many bottles can ${who} fill completely?\n(1 gallon = 4 quarts, 1 quart = 2 pints, 1 pint = 2 cups, 1 cup = 8 fluid ounces)`,
       reteach: [`**The plan:** the bottles are measured in fluid ounces, but the cooler is measured in gallons. Change the gallons into fluid ounces first — one unit at a time.`,
         `**Step 1: Gallons to quarts.** 1 gallon = 4 quarts. Bigger unit → smaller unit means multiply: ${gal} × 4 = ${qt} quarts.`,
         `**Step 2: Quarts to pints.** 1 quart = 2 pints: ${qt} × 2 = ${pt} pints.`,
@@ -563,7 +573,7 @@
   add5('MA.5.M.1.1', (r) => {
     const kgT = r.pick([15, 20, 25, 30, 35, 40, 45]), bag = r.pick([150, 200, 250, 300, 350, 400, 450]); const g = kgT * 100; if (g % bag === 0) { /* keep a remainder most of the time */ }
     const full = Math.floor(g / bag), left = g - full * bag, kg = trim(kgT / 10); const who = nm(r);
-    return { type: 'num', answer: full, prompt: `${who} has ${kg} kilograms of trail mix. ${who} fills snack bags with ${bag} grams of trail mix in each bag. How many bags can ${who} fill completely? (1 kilogram = 1,000 grams)`,
+    return { type: 'num', answer: full, formula: '1 kilogram (kg) = 1,000 grams (g)', prompt: `${who} has ${kg} kilograms of trail mix. ${who} fills snack bags with ${bag} grams of trail mix in each bag. How many bags can ${who} fill completely? (1 kilogram = 1,000 grams)`,
       reteach: [`**The plan:** the bags are measured in grams, but the trail mix is in kilograms. Change kilograms into grams first so both use the same unit.`,
         `**Step 1: Kilograms to grams.** 1 kilogram = 1,000 grams. Bigger unit → smaller unit means multiply: ${kg} × 1,000 = ${commas(g)} grams. (Multiplying by 1,000 moves the digits 3 places to the left.)`,
         `**Step 2: Fill the bags.** Each bag takes ${bag} grams, so divide: ${commas(g)} ÷ ${bag} = ${full}${left ? ' remainder ' + left : ''}.`,
@@ -582,7 +592,7 @@
     P.t(x0 + W / 2, 24, `${fx(a)} yd`, { size: 15, b: true }); P.t(x0 + W / 2, 34 + H + 22, `${fx(a)} yd`, { size: 15, b: true });
     P.t(x0 - 8, 34 + H / 2 + 5, lab, { a: 'end', size: 15, b: true }); P.t(x0 + W + 8, 34 + H / 2 + 5, lab, { a: 'start', size: 15, b: true });
     P.t(14, 34 + H + 50, `Fence = all 4 sides: ${fx(a)} + ${fx(b)} + ${fx(a)} + ${fx(b)} = ${fx(P2)} yd`, { a: 'start', size: 14, b: true, fill: C.mute });
-    return { type: 'num', answer: P2, prompt: `A rectangular dog pen is ${fx(a)} yards long and ${fx(b)} yards wide. How many yards of fencing are needed to go all the way around it? (fraction or mixed number)`,
+    return { type: 'num', answer: P2, formula: 'Perimeter of a rectangle: P = 2l + 2w  (or l + w + l + w)', prompt: `A rectangular dog pen is ${fx(a)} yards long and ${fx(b)} yards wide. How many yards of fencing are needed to go all the way around it? (fraction or mixed number)`,
       reteach: [`**Picture it:** the fence goes around all 4 sides (the blue outline). A rectangle has 2 long sides that match and 2 short sides that match.`,
         `**Step 1: Add one length and one width.** Use the same size pieces (${L}ths): ${fx(a)} = ${mixTxt(aw, ar, L)} and ${fx(b)} = ${mixTxt(bw, br, L)}. Add wholes and ${L}ths: ${aw + bw} and ${ar + br}/${L}${ar + br >= L ? ` (${L}/${L} makes 1 more whole)` : ''}, so the sum is ${fx(s)}.`,
         `**Step 2: Double it.** That covers only half of the way around, so multiply by 2: 2 × ${fx(s)} = ${fx(P2)}.`,
@@ -644,7 +654,7 @@
     P.t(x0 + W / 2, top + Hh + 20, `${w} ft`, { size: 14, b: true }); P.t(x0 - 8, top + Hh / 2 + 5, `${h} ft`, { a: 'end', size: 14, b: true });
     P.t(x0 + W + 14, top - R / 2, `half circle`, { a: 'start', size: 14, b: true, fill: C.org }); P.t(x0 + W + 14, top + Hh / 2 + 5, `rectangle`, { a: 'start', size: 14, b: true, fill: C.blue });
     let y = top + Hh + 48; [[`Rectangle: ${w} × ${h} = ${rect} sq ft`, C.blue], [`Half circle: ½ × 3.14 × ${rad} × ${rad} = ${h2(semi100)} sq ft`, C.org], [`Total: ${rect} + ${h2(semi100)} = ${ans} sq ft`, C.grn]].forEach((l) => { P.t(14, y, l[0], { a: 'start', size: 15, b: true, fill: l[1] }); y += 24; });
-    return { type: 'num', answer: ans, tol: tolFor(tot100 / 100, aPi), prompt: `A window is shaped like a rectangle ${w} ft wide and ${h} ft tall with a semicircle on top. The semicircle's diameter is the full ${w} ft width. What is the total area of the window in square feet? Use 3.14 for π.`,
+    return { type: 'num', answer: ans, tol: tolFor(tot100 / 100, aPi), formula: 'Rectangle: A = l × w  ·  Semicircle: A = ½πr²  (r = d ÷ 2, π ≈ 3.14)', prompt: `A window is shaped like a rectangle ${w} ft wide and ${h} ft tall with a semicircle on top. The semicircle's diameter is the full ${w} ft width. What is the total area of the window in square feet? Use 3.14 for π.`,
       reteach: [`**Break the shape apart.** There's no single formula for this window, but it is made of two shapes we know: a rectangle and a half circle (the dashed line in the picture is the cut). Find each area, then add.`,
         `**Step 1: Rectangle.** Area = length × width = ${w} × ${h} = ${rect} square feet.`,
         `**Step 2: Find the radius.** The half circle sits across the whole ${w} ft width, so its diameter is ${w} ft. The radius is half of the diameter: ${w} ÷ 2 = ${rad} ft.`,
@@ -659,7 +669,7 @@
     P.line(x0, top, x0, top + D, { stroke: C.org, sw: 2.5, dash: true }); P.line(x0 + Lp, top, x0 + Lp, top + D, { stroke: C.org, sw: 2.5, dash: true });
     P.t(x0 + Lp / 2, top - 10, `${L} m`, { size: 14, b: true }); P.t(x0 + Lp + R + 10, top + D / 2 + 5, `diameter ${d} m`, { a: 'start', size: 14, b: true, fill: C.org });
     let y = top + D + 34; [[`Rectangle: ${L} × ${d} = ${rect} sq m`, C.blue], [`2 half circles = 1 whole circle, r = ${rad}: 3.14 × ${rad} × ${rad} = ${h2(circ100)} sq m`, C.org], [`Total: ${rect} + ${h2(circ100)} = ${ans} sq m`, C.grn]].forEach((l) => { P.t(14, y, l[0], { a: 'start', size: 15, b: true, fill: l[1] }); y += 24; });
-    return { type: 'num', answer: ans, tol: tolFor(tot100 / 100, rect + PI * rad * rad), prompt: `A field is a rectangle ${L} m long and ${d} m wide with a semicircle attached to EACH short end (each semicircle's diameter is ${d} m). What is the area of the whole field in square meters? Use 3.14 for π.`,
+    return { type: 'num', answer: ans, tol: tolFor(tot100 / 100, rect + PI * rad * rad), formula: 'Rectangle: A = l × w  ·  Circle: A = πr²  (r = d ÷ 2, π ≈ 3.14)', prompt: `A field is a rectangle ${L} m long and ${d} m wide with a semicircle attached to EACH short end (each semicircle's diameter is ${d} m). What is the area of the whole field in square meters? Use 3.14 for π.`,
       reteach: [`**Break the shape apart** along the dashed lines: a rectangle in the middle and a half circle on each end.`,
         `**Step 1: Rectangle.** ${L} × ${d} = ${rect} square meters.`,
         `**Step 2: Put the two halves together.** Both half circles have the same ${d} m diameter, so together they make ONE whole circle. That saves a step!`,
@@ -678,7 +688,7 @@
     P.line(x0, top, x0, top + D, { stroke: C.gray, sw: 1.5, dash: true }); P.t(x0 + Lp / 2, top - 10, `straight: ${L} m`, { size: 14, b: true, fill: C.blue }); P.t(x0 + Lp / 2, top + D + 22, `straight: ${L} m`, { size: 14, b: true, fill: C.blue });
     P.t(x0 + Lp + R + 10, top + D / 2 + 5, `d = ${d} m`, { a: 'start', size: 14, b: true, fill: C.org });
     let y = top + D + 52; [[`Straight parts: 2 × ${L} = ${2 * L} m`, C.blue], [`2 curved ends = 1 circle: 3.14 × ${d} = ${h2(arcs100)} m`, C.org], [`One lap: ${2 * L} + ${h2(arcs100)} = ${ans} m`, C.grn]].forEach((l) => { P.t(14, y, l[0], { a: 'start', size: 15, b: true, fill: l[1] }); y += 24; });
-    return { type: 'num', answer: ans, tol: tolFor(tot100 / 100, 2 * L + PI * d), prompt: `A running track has two straight sides that are each ${L} m long and two semicircular ends, each with a diameter of ${d} m. How far is one lap around the track, in meters? Use 3.14 for π.`,
+    return { type: 'num', answer: ans, tol: tolFor(tot100 / 100, 2 * L + PI * d), formula: 'Circumference of a circle: C = πd = 2πr  (π ≈ 3.14)', prompt: `A running track has two straight sides that are each ${L} m long and two semicircular ends, each with a diameter of ${d} m. How far is one lap around the track, in meters? Use 3.14 for π.`,
       reteach: [`**What is one lap?** It's the distance all the way around the OUTSIDE edge: two straight parts (blue) and two curved ends (orange). We don't count the inside.`,
         `**Step 1: Straight parts.** 2 × ${L} = ${2 * L} m.`,
         `**Step 2: Curved ends.** Each end is half a circle with diameter ${d} m. Two halves make one whole circle, so we need one full circumference.`,
@@ -692,7 +702,7 @@
     P.path(`M${x0} ${base} A${R} ${R} 0 0 1 ${x0 + 2 * R} ${base}`, x0 + 2 * R, base, { fill: C.lgray, stroke: C.org, sw: 5 }); P.line(x0, base, x0 + 2 * R, base, { stroke: C.blue, sw: 5 });
     P.t(x0 + R, base + 24, `straight side = diameter = ${d} ft`, { size: 14, b: true, fill: C.blue }); P.t(x0 + 2 * R + 10, 60, `curved part:`, { a: 'start', size: 14, b: true, fill: C.org }); P.t(x0 + 2 * R + 10, 82, `half of 3.14 × ${d}`, { a: 'start', size: 14, b: true, fill: C.org });
     let y = base + 54; [[`Curve: 3.14 × ${d} = ${h2(arc100 * 2)}, half of it = ${h2(arc100)} ft`, C.org], [`Edging: ${h2(arc100)} + ${d} = ${ans} ft`, C.grn]].forEach((l) => { P.t(14, y, l[0], { a: 'start', size: 15, b: true, fill: l[1] }); y += 24; });
-    return { type: 'num', answer: ans, tol: tolFor(tot100 / 100, PI * d / 2 + d), prompt: `A flower bed is shaped like a semicircle with a diameter of ${d} ft. Edging goes around the curved part AND along the straight side. How many feet of edging are needed? Use 3.14 for π.`,
+    return { type: 'num', answer: ans, tol: tolFor(tot100 / 100, PI * d / 2 + d), formula: 'Circumference: C = πd  ·  Semicircle perimeter = ½πd + d  (π ≈ 3.14)', prompt: `A flower bed is shaped like a semicircle with a diameter of ${d} ft. Edging goes around the curved part AND along the straight side. How many feet of edging are needed? Use 3.14 for π.`,
       reteach: [`**Picture the edging:** it covers two parts — the curved edge (orange) and the straight edge (blue).`,
         `**Step 1: A whole circle first.** The distance around a whole circle is π × diameter = 3.14 × ${d} = ${h2(arc100 * 2)} ft.`,
         `**Step 2: Take half.** The bed is only HALF a circle, so the curved edge is half of that: ${h2(arc100 * 2)} ÷ 2 = ${h2(arc100)} ft.`,
@@ -710,7 +720,7 @@
     P.t(x0 + Lp / 2, y0 + Wp + 20, `${L} ft`, { size: 14, b: true }); P.t(x0 - 8, y0 + Wp / 2 + 5, `${W} ft`, { a: 'end', size: 14, b: true });
     let y = keyRows(P, 14, y0 + Wp + 48, [[C.lb, `carpet: ${L * W} − ${(a * b) / 2} = ${area} sq ft`], ['#cbd5e1', `closet triangle: ½ × ${a} × ${b} = ${(a * b) / 2} sq ft`]]);
     P.t(14, y + 8, `Cost: ${area} × $${c2(price)} = $${c2(cost)}`, { a: 'start', size: 15, b: true, fill: C.grn });
-    return { type: 'num', answer: c2(cost), tol: 0.005, prompt: `A room is a ${L} ft by ${W} ft rectangle, but a right-triangle corner with legs ${a} ft and ${b} ft is closet space that will NOT get carpet. Carpet costs $${c2(price)} per square foot. How much will the carpet cost? (dollars and cents)`,
+    return { type: 'num', answer: c2(cost), tol: 0.005, formula: 'Rectangle: A = l × w  ·  Triangle: A = ½ × b × h', prompt: `A room is a ${L} ft by ${W} ft rectangle, but a right-triangle corner with legs ${a} ft and ${b} ft is closet space that will NOT get carpet. Carpet costs $${c2(price)} per square foot. How much will the carpet cost? (dollars and cents)`,
       reteach: [`**The plan:** find the area of the whole rectangle, take away the closet triangle (gray in the picture), then multiply the carpeted area by the price for each square foot.`,
         `**Step 1: Whole rectangle.** ${L} × ${W} = ${L * W} square feet.`,
         `**Step 2: Closet triangle.** A right triangle is exactly half of a rectangle with the same legs, so its area is ½ × ${a} × ${b} = ${a * b} ÷ 2 = ${(a * b) / 2} square feet.`,
@@ -726,7 +736,7 @@
     P.t(x0 + W / 2, top - 8, `top base ${b1} ft`, { size: 14, b: true, fill: C.org }); P.t(x0 + W + 8, top + Th / 2 + 5, `height ${h} ft`, { a: 'start', size: 14, b: true, fill: C.org });
     P.t(x0 + W + 8, top + Th + Rh / 2 + 5, `${rh} ft`, { a: 'start', size: 14, b: true, fill: C.blue }); P.t(x0 + W / 2, top + Th + Rh + 20, `${b2} ft`, { size: 14, b: true });
     let y = top + Th + Rh + 48; [[`The trapezoid's bottom base is the full width: ${b2} ft`, C.mute], [`Trapezoid: (${b1} + ${b2}) ÷ 2 × ${h} = ${trap} sq ft`, C.org], [`Rectangle: ${rw} × ${rh} = ${rect} sq ft`, C.blue], [`Total: ${rect + trap} sq ft`, C.grn]].forEach((l) => { P.t(14, y, l[0], { a: 'start', size: 15, b: true, fill: l[1] }); y += 24; });
-    return { type: 'num', answer: trap + rect, prompt: `A house's side wall is a ${rw} ft wide by ${rh} ft tall rectangle with a trapezoid-shaped attic section on top. The trapezoid's bottom base is ${b2} ft (the full width), its top base is ${b1} ft, and its height is ${h} ft. What is the total area of the wall in square feet?`,
+    return { type: 'num', answer: trap + rect, formula: 'Rectangle: A = l × w  ·  Trapezoid: A = ½ × (b₁ + b₂) × h', prompt: `A house's side wall is a ${rw} ft wide by ${rh} ft tall rectangle with a trapezoid-shaped attic section on top. The trapezoid's bottom base is ${b2} ft (the full width), its top base is ${b1} ft, and its height is ${h} ft. What is the total area of the wall in square feet?`,
       reteach: [`**Break the wall apart** along the dashed line: a rectangle on the bottom and a trapezoid on top. Find each area, then add.`,
         `**Step 1: Rectangle.** ${rw} × ${rh} = ${rect} square feet.`,
         `**Step 2: Why the trapezoid formula works.** A trapezoid's two bases are different lengths, so we use their AVERAGE as the "length": (${b1} + ${b2}) ÷ 2 = ${(b1 + b2) / 2} ft. Then multiply by the height like a rectangle.`,
@@ -744,7 +754,7 @@
     P.t(x1, 22, 'Real room', { a: 'start', size: 14, b: true, fill: C.mute }); P.rect(x1, top, pw * 1.6, ph * 1.6, { fill: C.lb, stroke: C.blue, sw: 2.5, rx: 0 });
     P.t(x1 + pw * 0.8, top + ph * 1.6 + 20, `${fx(A)} ft`, { size: 14, b: true, fill: C.blue }); P.t(x1 + pw * 1.6 + 8, top + ph * 0.8 + 5, `${fx(B)} ft`, { a: 'start', size: 14, b: true, fill: C.blue });
     P.t(14, top + ph * 1.6 + 50, `Change each side to feet FIRST, then: ${fx(A)} × ${fx(B)} = ${fx(area)} sq ft`, { a: 'start', size: 14, b: true, fill: C.grn });
-    return { type: 'num', answer: area, prompt: `A floor plan uses the scale 1 inch : ${s} feet. A rectangular room measures ${fx(a)} inches by ${fx(b)} inches on the plan. What is the ACTUAL area of the room in square feet?`,
+    return { type: 'num', answer: area, formula: 'Actual length = drawing length × scale  ·  Rectangle: A = l × w', prompt: `A floor plan uses the scale 1 inch : ${s} feet. A rectangular room measures ${fx(a)} inches by ${fx(b)} inches on the plan. What is the ACTUAL area of the room in square feet?`,
       reteach: [`**What the scale means:** every 1 inch on the plan stands for ${s} real feet. So to change a plan length into real feet, multiply it by ${s}.`,
         `**Step 1: Real length.** ${fx(a)} × ${s} = ${fx(A)} ft.`,
         `**Step 2: Real width.** ${fx(b)} × ${s} = ${fx(B)} ft.`,
@@ -754,7 +764,7 @@
   });
   add7('MA.7.GR.1.5', (r) => {
     const k = r.pick([frac(5, 2), frac(15, 4), frac(3, 2), frac(25, 4), frac(10, 1), frac(12, 1)]), m = frac(r.int(5, 22), 4), d = fmul(k, m);
-    return { type: 'num', answer: d, prompt: `On a map of Florida, 1 inch represents ${fx(k)} miles. Two towns are ${fx(m)} inches apart on the map. How many miles apart are the towns? (fraction, mixed number, or decimal)`,
+    return { type: 'num', answer: d, formula: 'Actual distance = map distance × scale', prompt: `On a map of Florida, 1 inch represents ${fx(k)} miles. Two towns are ${fx(m)} inches apart on the map. How many miles apart are the towns? (fraction, mixed number, or decimal)`,
       reteach: [`**What the scale means:** every 1 inch on the map stands for ${fx(k)} real miles. So the number of miles is the number of inches × ${fx(k)}.`,
         `**Step 1: Set up the multiplication.** ${fx(m)} inches × ${fx(k)} miles per inch.`,
         `**Step 2: Change to improper fractions.** ${fx(m)} = ${fimp(m)} and ${fx(k)} = ${fimp(k)}.`,
@@ -789,7 +799,7 @@
   add7('MA.7.GR.2.2', (r) => {
     let rad, h, cover, sa100, cans; do { rad = r.int(2, 6); h = r.int(4, 12); cover = r.pick([50, 60, 80, 100]); sa100 = 628 * rad * rad + 628 * rad * h; cans = Math.ceil(sa100 / 100 / cover); } while (Math.ceil((2 * PI * rad * rad + 2 * PI * rad * h) / cover) !== cans || (sa100 / 100) % cover === 0);
     const tops = 628 * rad * rad, side = 628 * rad * h, fullCans = cans - 1, rest = sa100 - fullCans * cover * 100;
-    return { type: 'num', answer: cans, prompt: `A closed cylindrical water tank has a radius of ${rad} ft and a height of ${h} ft. The whole outside (top, bottom and side) will be painted. One can of paint covers ${cover} square feet. How many cans must be bought? Use 3.14 for π.`,
+    return { type: 'num', answer: cans, formula: 'Cylinder surface area: SA = 2πr² + 2πrh  (π ≈ 3.14)', prompt: `A closed cylindrical water tank has a radius of ${rad} ft and a height of ${h} ft. The whole outside (top, bottom and side) will be painted. One can of paint covers ${cover} square feet. How many cans must be bought? Use 3.14 for π.`,
       reteach: [`**Picture the tank unrolled** (see the net): a circle on top, a circle on the bottom, and the side, which unrolls into a rectangle. The paint has to cover all three.`,
         `**Step 1: Top and bottom.** One circle is π × r × r = 3.14 × ${rad} × ${rad} = ${h2(314 * rad * rad)} sq ft. There are 2 circles: 2 × ${h2(314 * rad * rad)} = ${h2(tops)} sq ft.`,
         `**Step 2: The side.** The rectangle's length is the distance around the circle (2 × 3.14 × ${rad} = ${h2(628 * rad)} ft) and its height is ${h} ft: ${h2(628 * rad)} × ${h} = ${h2(side)} sq ft.`,
@@ -801,7 +811,7 @@
   // Cylinder volume: how much more to fill.
   add7('MA.7.GR.2.3', (r) => {
     const rad = r.int(2, 8), h = r.int(6, 15), dep = r.int(2, h - 2), v100 = 314 * rad * rad * (h - dep), ans = h2(v100);
-    return { type: 'num', answer: ans, tol: tolFor(v100 / 100, PI * rad * rad * (h - dep)), prompt: `A cylindrical rain barrel has a radius of ${rad} in and a height of ${h} in. Water fills it to a depth of ${dep} in. How many more cubic inches of water will fill it to the top? Use 3.14 for π.`,
+    return { type: 'num', answer: ans, tol: tolFor(v100 / 100, PI * rad * rad * (h - dep)), formula: 'Volume of a cylinder: V = πr²h  (π ≈ 3.14)', prompt: `A cylindrical rain barrel has a radius of ${rad} in and a height of ${h} in. Water fills it to a depth of ${dep} in. How many more cubic inches of water will fill it to the top? Use 3.14 for π.`,
       reteach: [`**Picture it:** the empty space above the water is a shorter cylinder with the same circle on top. That empty part is what we need to fill.`,
         `**Step 1: Height of the empty part.** ${h} − ${dep} = ${h - dep} in.`,
         `**Step 2: Area of the circle (the base).** π × r × r = 3.14 × ${rad} × ${rad} = ${h2(314 * rad * rad)} square inches. Think of it as one thin layer of water.`,
@@ -811,7 +821,7 @@
   add7('MA.7.GR.2.3', (r) => {
     let rA, hA, rB, hB; do { rA = r.int(2, 5); hA = r.int(4, 12); rB = r.int(2, 5); hB = r.int(4, 12); } while (rA * rA * hA === rB * rB * hB || rA === rB);
     const vA = 314 * rA * rA * hA, vB = 314 * rB * rB * hB, big = vA > vB ? 'A' : 'B', diff = Math.abs(vA - vB), ans = h2(diff);
-    return { type: 'num', answer: ans, tol: tolFor(diff / 100, PI * Math.abs(rA * rA * hA - rB * rB * hB)), prompt: `Can A has a radius of ${rA} cm and a height of ${hA} cm. Can B has a radius of ${rB} cm and a height of ${hB} cm. How many more cubic centimeters does the larger can hold? Use 3.14 for π.`,
+    return { type: 'num', answer: ans, tol: tolFor(diff / 100, PI * Math.abs(rA * rA * hA - rB * rB * hB)), formula: 'Volume of a cylinder: V = πr²h  (π ≈ 3.14)', prompt: `Can A has a radius of ${rA} cm and a height of ${hA} cm. Can B has a radius of ${rB} cm and a height of ${hB} cm. How many more cubic centimeters does the larger can hold? Use 3.14 for π.`,
       reteach: [`**The plan:** find how much each can holds (its volume), then subtract to compare. Volume of a cylinder = area of the circle × height.`,
         `**Step 1: Can A.** Circle: 3.14 × ${rA} × ${rA} = ${h2(314 * rA * rA)}. Times the height: ${h2(314 * rA * rA)} × ${hA} = ${h2(vA)} cubic cm.`,
         `**Step 2: Can B.** Circle: 3.14 × ${rB} × ${rB} = ${h2(314 * rB * rB)}. Times the height: ${h2(314 * rB * rB)} × ${hB} = ${h2(vB)} cubic cm.`,
@@ -882,7 +892,7 @@
   // Multi-step percent: markup then markdown; percent error; successive change.
   add7('MA.7.AR.3.1', (r) => {
     const C0 = 20 * r.int(1, 6), up = r.pick([25, 40, 50, 60, 75]), off = r.pick([10, 20, 25, 30]); const retail = C0 * (100 + up), sale = retail * (100 - off) / 100; // cents
-    return { type: 'num', answer: c2(sale), tol: 0.005, prompt: `A store buys a skateboard for $${C0}.00 and marks the price up ${up}%. Later, the skateboard goes on sale for ${off}% off the marked-up price. What is the sale price? (dollars and cents)`,
+    return { type: 'num', answer: c2(sale), tol: 0.005, formula: 'Markup price = cost × (1 + markup %)  ·  Sale price = price × (1 − discount %)', prompt: `A store buys a skateboard for ${C0}.00 and marks the price up ${up}%. Later, the skateboard goes on sale for ${off}% off the marked-up price. What is the sale price? (dollars and cents)`,
       reteach: [`**Two changes, one after the other.** First the price goes UP by ${up}% of $${C0}. Then it goes DOWN by ${off}% of the NEW price. Work them one at a time.`,
         `**Step 1: Find the markup.** ${up}% means ${up} out of 100, or ${up / 100}. ${up / 100} × $${C0} = $${c2(C0 * up)}.`,
         `**Step 2: Marked-up price.** $${C0}.00 + $${c2(C0 * up)} = $${c2(retail)}.`,
@@ -898,7 +908,7 @@
     P.line(X(lo), ly + 18, X(hi), ly + 18, { stroke: C.pur, sw: 2.5 }); P.line(X(lo), ly + 12, X(lo), ly + 24, { stroke: C.pur, sw: 2.5 }); P.line(X(hi), ly + 12, X(hi), ly + 24, { stroke: C.pur, sw: 2.5 });
     P.t((X(lo) + X(hi)) / 2, ly + 42, `off by ${span}`, { size: 14, b: true, fill: C.pur });
     P.t(14, ly + 74, `Percent error = ${span} ÷ ${A} (the ACTUAL amount) = ${trim(span / A)} = ${p}%`, { a: 'start', size: 15, b: true, fill: C.ink });
-    return { type: 'num', answer: p, prompt: `${who} estimated that a jar holds ${E} jelly beans. The actual number was ${A}. What is the percent error of ${who}'s estimate? (Type just the number.)`,
+    return { type: 'num', answer: p, formula: 'Percent error = |estimate − actual| ÷ actual × 100%', prompt: `${who} estimated that a jar holds ${E} jelly beans. The actual number was ${A}. What is the percent error of ${who}'s estimate? (Type just the number.)`,
       reteach: [`**What percent error means:** how far off the estimate was, compared to the ACTUAL amount, written as a percent.`,
         `**Step 1: How far off?** Find the distance between the estimate and the actual number (always positive): |${E} − ${A}| = ${span}.`,
         `**Step 2: Compare it to the actual amount.** Divide by the actual number, ${A} (not the estimate): ${span} ÷ ${A} = ${trim(span / A)}.`,
@@ -908,7 +918,7 @@
   add7('MA.7.AR.3.1', (r) => {
     const p = r.pick([10, 20, 25, 30, 40, 50]), q = r.pick([10, 20, 25, 30, 40, 50]), net = (100 + p) * (100 - q) / 100 - 100; const P0 = 40 * r.int(1, 5);
     const after = P0 * (100 + p) / 100, fin = after * (100 - q) / 100; const netT = trim(net).replace('-', '−'); const $m = (v) => (Math.abs(Math.round(v * 100) % 100) === 0 ? String(Math.round(v)) : (Math.round(v * 100) / 100).toFixed(2));
-    return { type: 'num', answer: trim(net), prompt: `A video game's price of $${P0} goes UP ${p}%, and then the new price goes DOWN ${q}%. What is the overall percent change from the original price? (Use a negative number for a decrease.)`,
+    return { type: 'num', answer: trim(net), formula: 'Percent change = |new − original| ÷ original × 100%', prompt: `A video game's price of ${P0} goes UP ${p}%, and then the new price goes DOWN ${q}%. What is the overall percent change from the original price? (Use a negative number for a decrease.)`,
       reteach: [`**Two changes in a row.** The ${q}% decrease is taken from the NEW, higher price, so the changes don't simply cancel or subtract. Follow the actual dollars.`,
         `**Step 1: Price after going up ${p}%.** ${p}% of $${P0} is $${$m(P0 * p / 100)}. New price: $${P0} + $${$m(P0 * p / 100)} = $${$m(after)}.`,
         `**Step 2: Price after going down ${q}%.** ${q}% of $${$m(after)} is $${$m(after * q / 100)}. Final price: $${$m(after)} − $${$m(after * q / 100)} = $${$m(fin)}.`,
@@ -920,7 +930,7 @@
   add7('MA.7.AR.3.2', (r) => {
     const dist = r.pick([frac(2, 3), frac(3, 4), frac(5, 6), frac(3, 8), frac(5, 4), frac(7, 8)]), time = r.pick([frac(1, 4), frac(1, 6), frac(1, 3), frac(2, 5), frac(3, 10)]);
     const rate = fdiv(dist, time), T = r.pick([frac(3, 2), frac(5, 2), frac(9, 4), frac(2, 1), frac(4, 3)]), far = fmul(rate, T); const who = nm(r);
-    return { type: 'num', answer: far, prompt: `${who} bikes ${fi(dist)} mile every ${fi(time)} hour. At this rate, how many miles will ${who} bike in ${fx(T)} hours? (fraction or mixed number)`,
+    return { type: 'num', answer: far, formula: 'Unit rate = distance ÷ time  ·  Distance = rate × time', prompt: `${who} bikes ${fi(dist)} mile every ${fi(time)} hour. At this rate, how many miles will ${who} bike in ${fx(T)} hours? (fraction or mixed number)`,
       reteach: [`**The plan:** first find the UNIT RATE — how far ${who} goes in exactly 1 hour. Then use it for ${fx(T)} hours.`,
         `**Step 1: Set up the unit rate.** Miles per hour = miles ÷ hours = (${fi(dist)}) ÷ (${fi(time)}).`,
         `**Step 2: Divide fractions by multiplying by the flip.** ${fi(dist)} × ${time.d}/${time.n} = ${dist.n * time.d}/${dist.d * time.n} = ${fx(rate)} miles in 1 hour.`,
@@ -929,7 +939,7 @@
   });
   add7('MA.7.AR.3.2', (r) => {
     const cups = r.pick([frac(3, 4), frac(2, 3), frac(1, 2), frac(5, 6), frac(3, 2)]), lbs = r.pick([frac(1, 3), frac(2, 5), frac(3, 8), frac(1, 4), frac(5, 8)]); const rate = fdiv(cups, lbs);
-    return { type: 'num', answer: rate, prompt: `A trail-mix recipe uses ${fx(cups)} measuring cup of raisins for every ${fi(lbs)} pound of peanuts. How many measuring cups of raisins are used per 1 pound of peanuts? (fraction or mixed number)`,
+    return { type: 'num', answer: rate, formula: 'Unit rate = quantity A ÷ quantity B', prompt: `A trail-mix recipe uses ${fx(cups)} measuring cup of raisins for every ${fi(lbs)} pound of peanuts. How many measuring cups of raisins are used per 1 pound of peanuts? (fraction or mixed number)`,
       reteach: [`**What "per 1 pound" means:** we want the amount of raisins that goes with exactly 1 whole pound of peanuts. That's a unit rate: cups ÷ pounds.`,
         `**Step 1: Set it up.** (${fx(cups)}) ÷ (${fi(lbs)}).`,
         `**Step 2: Divide by multiplying by the flip.** The flip of ${fi(lbs)} is ${lbs.d}/${lbs.n}: ${fimp(cups)} × ${lbs.d}/${lbs.n} = ${cups.n * lbs.d}/${cups.d * lbs.n}.`,
@@ -942,7 +952,7 @@
     const k = r.pick([3, 4, 5, 6, 8]), want = r.pick([['an even number', 3, [2, 4, 6]], ['a number greater than 4', 2, [5, 6]], ['a 1 or a 2', 2, [1, 2]], ['a prime number (2, 3 or 5)', 3, [2, 3, 5]]]);
     const ans = fmul(frac(1, k), frac(want[1], 6));
     const rows = ['red'].concat(Array.from({ length: k - 1 }, (_, i) => 'section ' + (i + 2)));
-    return { type: 'num', answer: ans, prompt: `A spinner has ${k} equal sections, and exactly one section is red. You spin the spinner AND roll a fair number cube (1–6). What is the probability of landing on red AND rolling ${want[0]}? Write a fraction in simplest form.`,
+    return { type: 'num', answer: ans, formula: 'P(A and B) = P(A) × P(B)  ·  P(event) = favorable ÷ total', prompt: `A spinner has ${k} equal sections, and exactly one section is red. You spin the spinner AND roll a fair number cube (1–6). What is the probability of landing on red AND rolling ${want[0]}? Write a fraction in simplest form.`,
       reteach: [`**Picture every possible result** (see the grid): each row is a spinner section and each column is a number on the cube. Every square is one outcome, and they are all equally likely.`,
         `**Step 1: Count all outcomes.** ${k} sections × 6 numbers = ${6 * k} squares.`,
         `**Step 2: Count the ones we want.** Only the red row works, and in that row only the columns ${want[2].join(', ')} work: ${want[1]} squares.`,
@@ -953,7 +963,7 @@
   add7('MA.7.DP.2.3', (r) => {
     const R = r.int(2, 6), B = r.int(2, 6), Gn = r.int(1, 5), T = R + B + Gn, ans = fmul(frac(R, T), frac(B, T));
     const lab = (i) => (i < R ? 'R' : i < R + B ? 'B' : 'G');
-    return { type: 'num', answer: ans, prompt: `A bag has ${R} red, ${B} blue and ${Gn} green marbles. You pick one marble, put it BACK, and pick again. What is the probability that the first is red and the second is blue? Write a fraction in simplest form.`,
+    return { type: 'num', answer: ans, formula: 'P(A and B) = P(A) × P(B)  ·  P(event) = favorable ÷ total', prompt: `A bag has ${R} red, ${B} blue and ${Gn} green marbles. You pick one marble, put it BACK, and pick again. What is the probability that the first is red and the second is blue? Write a fraction in simplest form.`,
       reteach: [`**Why the marble going back matters:** the bag is exactly the same for both picks, so the first pick doesn't change the second.`,
         `**Step 1: Count the marbles.** ${R} + ${B} + ${Gn} = ${T} marbles.`,
         `**Step 2: First pick red.** ${R} of the ${T} marbles are red: P(red) = ${R}/${T}.`,
@@ -965,7 +975,7 @@
   // Sample space of a multi-part choice.
   add7('MA.7.DP.2.1', (r) => {
     const s = r.int(2, 5), d = r.int(2, 4), t = r.int(2, 4);
-    return { type: 'num', answer: s * d * t, prompt: `A lunch special lets you choose 1 of ${s} sandwiches, 1 of ${d} drinks and 1 of ${t} sides. How many different lunch combinations are in the sample space?`,
+    return { type: 'num', answer: s * d * t, formula: 'Fundamental Counting Principle: total outcomes = (choices 1) × (choices 2) × …', prompt: `A lunch special lets you choose 1 of ${s} sandwiches, 1 of ${d} drinks and 1 of ${t} sides. How many different lunch combinations are in the sample space?`,
       reteach: [`**Picture it as a tree or a grid:** every sandwich can go with every drink, and every sandwich-drink pair can go with every side.`,
         `**Step 1: Sandwich-drink pairs.** Each of the ${s} sandwiches pairs with ${d} drinks: ${s} × ${d} = ${s * d} pairs (the squares in the grid).`,
         `**Step 2: Add the sides.** Each of those ${s * d} pairs can have any of the ${t} sides: ${s * d} × ${t} = ${s * d * t}.`,

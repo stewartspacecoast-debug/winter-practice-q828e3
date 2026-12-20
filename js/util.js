@@ -132,5 +132,104 @@
     return { ok: false };
   }
 
-  Object.assign(WW, { hashStr, rng, gcd, lcm, frac, fadd, fsub, fmul, fdiv, feq, fstr, fimp, mixed, dec, trim, money, commas, parseValue, parseList, parsePair, normText, grade, fromNumber });
+
+  // ---------- reusable SVG coordinate grid (on-question visual) ----------
+  function escXml(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+  function coordGridSvg(opts) {
+    const o = opts || {};
+    const minX = o.minX != null ? o.minX : 0;
+    const maxX = o.maxX != null ? o.maxX : 10;
+    const minY = o.minY != null ? o.minY : 0;
+    const maxY = o.maxY != null ? o.maxY : 10;
+    const stepX = o.stepX || 1;
+    const stepY = o.stepY || 1;
+    const xLabel = o.xLabel || 'x';
+    const yLabel = o.yLabel || 'y';
+    const title = o.title || '';
+    const longX = xLabel.length > 2;
+    const longY = yLabel.length > 2;
+    const padL = longY ? 56 : 40;
+    const padR = longX ? 28 : 34;
+    const padT = title ? 36 : 24;
+    const padB = longX ? 46 : 32;
+    const plotW = 260, plotH = 260;
+    const W = padL + plotW + padR, H = padT + plotH + padB;
+    const X = (v) => +(padL + ((v - minX) / (maxX - minX)) * plotW).toFixed(1);
+    const Y = (v) => +(padT + plotH - ((v - minY) / (maxY - minY)) * plotH).toFixed(1);
+    const axY = minY <= 0 && maxY >= 0 ? Y(0) : Y(minY);
+    const axX = minX <= 0 && maxX >= 0 ? X(0) : X(minX);
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="prompt-svg" role="img" aria-label="${escXml(o.ariaLabel || 'Coordinate grid')}">`;
+    s += `<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#ffffff"/>`;
+    if (title) {
+      s += `<text x="${(W / 2).toFixed(1)}" y="20" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#1e293b">${escXml(title)}</text>`;
+    }
+    // grid lines & tick labels
+    for (let x = minX; x <= maxX + 1e-9; x = +(x + stepX).toFixed(6)) {
+      const px = X(x);
+      s += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="#dbe4f0" stroke-width="1"/>`;
+      if (Math.abs(x) > 1e-9 || minX < 0 || minY < 0) {
+        if (Math.abs(x) > 1e-9) {
+          s += `<text x="${px}" y="${(axY + 16).toFixed(1)}" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#475569">${x}</text>`;
+        }
+      }
+    }
+    for (let y = minY; y <= maxY + 1e-9; y = +(y + stepY).toFixed(6)) {
+      const py = Y(y);
+      s += `<line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="#dbe4f0" stroke-width="1"/>`;
+      if (Math.abs(y) > 1e-9) {
+        s += `<text x="${(axX - 8).toFixed(1)}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#475569">${y}</text>`;
+      }
+    }
+    // origin 0 label
+    if (minX <= 0 && maxX >= 0 && minY <= 0 && maxY >= 0) {
+      s += `<text x="${(axX - 8).toFixed(1)}" y="${(axY + 15).toFixed(1)}" text-anchor="end" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#475569">0</text>`;
+    }
+    // axes + arrowheads
+    s += `<line x1="${padL}" y1="${axY}" x2="${padL + plotW + 10}" y2="${axY}" stroke="#1e293b" stroke-width="2"/>`;
+    s += `<polygon points="${padL + plotW + 14},${axY} ${padL + plotW + 6},${(axY - 4).toFixed(1)} ${padL + plotW + 6},${(axY + 4).toFixed(1)}" fill="#1e293b"/>`;
+    s += `<line x1="${axX}" y1="${padT + plotH}" x2="${axX}" y2="${padT - 10}" stroke="#1e293b" stroke-width="2"/>`;
+    s += `<polygon points="${axX},${padT - 14} ${(axX - 4).toFixed(1)},${padT - 6} ${(axX + 4).toFixed(1)},${padT - 6}" fill="#1e293b"/>`;
+    // axis labels
+    if (longX) {
+      s += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="700" fill="#1e293b">${escXml(xLabel)}</text>`;
+    } else {
+      s += `<text x="${padL + plotW + 19}" y="${(axY + 4).toFixed(1)}" text-anchor="start" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1e293b">${escXml(xLabel)}</text>`;
+    }
+    if (longY) {
+      s += `<text x="16" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="700" fill="#1e293b" transform="rotate(-90 16 ${(padT + plotH / 2).toFixed(1)})">${escXml(yLabel)}</text>`;
+    } else {
+      s += `<text x="${(axX + 10).toFixed(1)}" y="${padT - 10}" text-anchor="start" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1e293b">${escXml(yLabel)}</text>`;
+    }
+    // optional lines
+    for (const ln of (o.lines || [])) {
+      s += `<line x1="${X(ln.x1)}" y1="${Y(ln.y1)}" x2="${X(ln.x2)}" y2="${Y(ln.y2)}" stroke="${ln.color || '#2563eb'}" stroke-width="${ln.sw || 2.5}"${ln.dash ? ' stroke-dasharray="5,4"' : ''}/>`;
+    }
+    // points with smart non-clipping labels + white halo
+    for (const p of (o.points || [])) {
+      const cx = X(p.x), cy = Y(p.y);
+      const col = p.color || '#d6336c';
+      s += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#ffffff" stroke-width="1.5"/>`;
+      if (p.label) {
+        let pos = p.pos;
+        if (!pos) {
+          const nearR = p.x >= minX + 0.72 * (maxX - minX);
+          const nearL = p.x <= minX + 0.08 * (maxX - minX);
+          const nearT = p.y >= minY + 0.85 * (maxY - minY);
+          const nearB = p.y <= minY + 0.12 * (maxY - minY);
+          const horiz = nearL ? 'e' : nearR ? 'w' : 'e';
+          const vert = nearB ? 'n' : nearT ? 's' : 'n';
+          pos = vert + horiz;
+        }
+        const dx = pos.includes('w') ? -9 : pos.includes('e') ? 9 : 0;
+        const dy = pos.includes('s') ? 16 : pos.includes('n') ? -9 : 4;
+        const anchor = pos.includes('w') ? 'end' : pos.includes('e') ? 'start' : 'middle';
+        s += `<text x="${(cx + dx).toFixed(1)}" y="${(cy + dy).toFixed(1)}" text-anchor="${anchor}" font-family="system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">${escXml(p.label)}</text>`;
+      }
+    }
+    return s + '</svg>';
+  }
+
+  Object.assign(WW, { hashStr, rng, gcd, lcm, frac, fadd, fsub, fmul, fdiv, feq, fstr, fimp, mixed, dec, trim, money, commas, parseValue, parseList, parsePair, normText, grade, fromNumber, coordGridSvg });
 })();

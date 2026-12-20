@@ -36,6 +36,76 @@
     if (it.type === 'numlist') return it.answer.join(', ');
     return it.answer;
   }
+
+  function formulaBoxHtml(it) {
+    if (!it || !it.formula) return '';
+    const lines = Array.isArray(it.formula) ? it.formula.filter(Boolean) : [String(it.formula)];
+    if (!lines.length) return '';
+    const joined = lines.join(' ');
+    const isConv = /\b1\s+[a-zA-Z]+\s*(?:\([a-zA-Z]+\)\s*)?[=≈]/.test(joined) && !/\b(A|P|V|C|SA|LA|I|k|IQR)\s*=/.test(joined);
+    const lbl = isConv ? '📐 Conversions:' : (lines.length > 1 || joined.includes('·') ? '📐 Formulas:' : '📐 Formula:');
+    return `<div class="formula-box" role="note"><span class="flbl">${lbl}</span><span class="fvals">${lines.map((l) => '<span>' + fmt(l) + '</span>').join('')}</span></div>`;
+  }
+  const promptSvgHtml = (it) => (it && it.promptSvg ? `<div class="psvg-wrap">${it.promptSvg}</div>` : '');
+  function formulaSheetHtml(grade) {
+    if (Number(grade) >= 7) {
+      return `<details class="formula-sheet"><summary>📐 Grade 7 Math Formula Sheet (Florida FAST Reference)</summary><div class="fs-grid">
+        <div class="fs-group"><h4>2D Area &amp; Circles</h4><ul>
+          <li>Rectangle: <b>A = l × w</b> · <b>P = 2l + 2w</b></li>
+          <li>Parallelogram: <b>A = b × h</b></li>
+          <li>Triangle: <b>A = ½ × b × h</b></li>
+          <li>Trapezoid: <b>A = ½ × (b₁ + b₂) × h</b></li>
+          <li>Rhombus: <b>A = ½ × d₁ × d₂</b></li>
+          <li>Circle area: <b>A = πr²</b> (r = d ÷ 2, π ≈ 3.14)</li>
+          <li>Circumference: <b>C = πd = 2πr</b></li>
+        </ul></div>
+        <div class="fs-group"><h4>3D Cylinders</h4><ul>
+          <li>Volume: <b>V = πr²h</b> (or <b>V = B × h</b>)</li>
+          <li>Lateral area: <b>LA = 2πrh = πdh</b></li>
+          <li>Surface area: <b>SA = 2πr² + 2πrh</b></li>
+        </ul></div>
+        <div class="fs-group"><h4>Percents, Rates &amp; Algebra</h4><ul>
+          <li>Simple interest: <b>I = p × r × t</b></li>
+          <li>Percent change: <b>|new − old| ÷ old × 100%</b></li>
+          <li>Percent error: <b>|est − actual| ÷ actual × 100%</b></li>
+          <li>Proportional: <b>y = kx</b> · <b>k = y ÷ x</b></li>
+          <li>Exponents: <b>a<sup>m</sup>×a<sup>n</sup> = a<sup>m+n</sup></b> · <b>(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></b> · <b>a<sup>m</sup>÷a<sup>n</sup> = a<sup>m−n</sup></b></li>
+        </ul></div>
+        <div class="fs-group"><h4>Conversions, Stats &amp; Probability</h4><ul>
+          <li>1 in ≈ 2.54 cm · 1 mi ≈ 1.61 km · 1 ft ≈ 0.305 m</li>
+          <li>1 kg ≈ 2.2 lb · 1 gal ≈ 3.79 L · 1 hr = 60 min</li>
+          <li>Mean = sum ÷ count · <b>IQR = Q₃ − Q₁</b></li>
+          <li>Circle graph angle = (part ÷ whole) × 360°</li>
+          <li><b>P(event) = favorable ÷ total</b> · <b>P(A and B) = P(A)×P(B)</b></li>
+        </ul></div>
+      </div></details>`;
+    }
+    return `<details class="formula-sheet"><summary>📐 Grade 5 Math Formula Sheet (Florida FAST Reference)</summary><div class="fs-grid">
+      <div class="fs-group"><h4>Area, Perimeter &amp; Volume</h4><ul>
+        <li>Rectangle area: <b>A = l × w</b></li>
+        <li>Rectangle perimeter: <b>P = 2l + 2w</b> (or l + w + l + w)</li>
+        <li>Rectangular prism volume: <b>V = l × w × h</b> (or <b>V = B × h</b>)</li>
+      </ul></div>
+      <div class="fs-group"><h4>Customary Conversions</h4><ul>
+        <li>1 foot (ft) = 12 inches (in) · 1 yard (yd) = 3 feet (ft)</li>
+        <li>1 pound (lb) = 16 ounces (oz)</li>
+        <li>1 gallon = 4 quarts · 1 quart = 2 pints</li>
+        <li>1 pint = 2 cups · 1 cup = 8 fluid ounces (fl oz)</li>
+      </ul></div>
+      <div class="fs-group"><h4>Metric Conversions &amp; Time</h4><ul>
+        <li>1 km = 1,000 m · 1 m = 100 cm · 1 cm = 10 mm</li>
+        <li>1 kg = 1,000 g · 1 L = 1,000 mL</li>
+        <li>1 day = 24 hours · 1 hour = 60 min · 1 min = 60 sec</li>
+      </ul></div>
+      <div class="fs-group"><h4>Data &amp; Statistics</h4><ul>
+        <li><b>Mean (average)</b> = sum of values ÷ number of values</li>
+        <li><b>Median</b> = middle value (in order least to greatest)</li>
+        <li><b>Mode</b> = value that appears most often</li>
+        <li><b>Range</b> = greatest value − least value</li>
+      </ul></div>
+    </div></details>`;
+  }
+
   function useStudent(key) { SK = key; const x = S[key]; ENG = x.ENG; STD = x.STD; DB = x.DB; window.WW_ENGINE = ENG; }
   function saveCur() { if (CUR) Store.touch(SK, CUR.ws, CUR.P, DB); else Store.saveLocal(SK, DB); }
   const isParent = () => USER && USER.role === 'parent';
@@ -152,6 +222,7 @@
     CUR = { ws, P, s };
     let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/day/${date}">← ${dlabel(date)}</a></div><h1>${s.icon} ${esc(s.name)}</h1></div><div class="muted small" id="progText"></div></div><div class="bar" style="--c:${s.color}"><i id="barFill"></i></div>`;
     if (P.stale) h += `<div class="banner">This worksheet was changed after it was finished (the question weights were updated). Your saved score is kept below. <button class="btn alt" id="restart">Start over with the new version</button></div>`;
+    if (sid === 'math') h += formulaSheetHtml(S[SK].student.grade);
     if (ws.passage) h += passageHtml(ws.passage);
     h += ws.items.map((_, i) => `<div id="qwrap${i}">${qCardHtml(i)}</div>`).join('');
     h += `<div id="finishArea"></div>`;
@@ -191,6 +262,7 @@
     if (it.stim) h += `<div class="stim">${fmt(it.stim)}</div>`;
     if (it.svg) h += it.svg;
     h += `<div class="prompt" ${/Input \(x\)/.test(it.prompt) ? 'style="font-family:ui-monospace,Menlo,monospace"' : ''}>${fmt(it.prompt)}</div>`;
+    h += formulaBoxHtml(it) + promptSvgHtml(it);
     const dis = done || wrongNow ? 'disabled' : '';
     if (it.type === 'mc') {
       h += `<div class="choices">` + choicesFor(i).map((c, ci) => {
@@ -408,6 +480,7 @@
     if (it.stim) h += `<div class="stim">${fmt(it.stim)}</div>`;
     if (it.svg) h += it.svg;
     h += `<div class="prompt">${fmt(it.prompt)}</div>`;
+    h += formulaBoxHtml(it) + promptSvgHtml(it);
     if (it.type === 'mc') h += `<ol type="A" class="choices-ro">` + it.choices.map((c) => `<li${c === it.answer ? ' class="okc"' : ''}>${fmt(c)}</li>`).join('') + `</ol>`;
     h += `<div class="fb ok"><b>Correct answer:</b> ${fmt(answerText(it))}</div>`;
     h += `<div class="misslabel">When missed — inline reteach <span class="muted">(exactly what ${esc(S[key].student.name)} sees under the question)</span></div>`;
@@ -431,11 +504,12 @@
     if (!ws) return viewParent(key);
     const s = eng.subjectById(sid), P = S[key].DB.progress[ws.key];
     let h = `<div class="wshead" style="--c:${s.color}"><div><div class="muted small"><a href="#/parent/${key}">← ${esc(S[key].student.name)}'s dashboard</a></div><h1>${s.icon} ${esc(s.name)} <span class="small muted">${esc(S[key].student.name)} · ${dlabel(date, { weekday: 'long', month: 'short', day: 'numeric' })}</span></h1></div><span class="pill">Answer key preview</span></div>`;
+    if (sid === 'math') h += formulaSheetHtml(S[key].student.grade);
     if (ws.passage) h += passageHtml(ws.passage);
     ws.items.forEach((base, i) => {
       const sl = P && P.slots[i]; const it = sl && sl.variant ? eng.regenMath(base, sl.variant) : base;
       const res = !sl || sl.status === 'open' ? '<span class="pill">not answered</span>' : sl.firstTry ? '<span class="pill done">✓ first try</span>' : sl.status === 'correct' ? `<span class="pill prog">✓ after ${sl.wrong} miss${sl.wrong > 1 ? 'es' : ''}</span>` : '<span class="pill lock">reviewed</span>';
-      h += `<section class="card q"><div class="qtop"><span class="qnum">Question ${i + 1}${sl && sl.variant ? ' · retry version' : ''}</span><span><span class="std" title="${esc((std[it.code] || {}).title || '')}">${esc(it.code)}</span> ${res}</span></div>${it.stim ? `<div class="stim">${fmt(it.stim)}</div>` : ''}${it.svg || ''}<div class="prompt">${fmt(it.prompt)}</div>${it.type === 'mc' ? `<ol type="A" class="small">${it.choices.map((c) => `<li${c === it.answer ? ' class="okc"' : ''}>${fmt(c)}</li>`).join('')}</ol>` : ''}<div class="fb ok">Answer: ${fmt(answerText(it))}</div>${sl && sl.answer && sl.status !== 'correct' ? `<div class="small muted">Last answer typed: ${esc(sl.answer)}</div>` : ''}${reteachHtml(it)}</section>`;
+      h += `<section class="card q"><div class="qtop"><span class="qnum">Question ${i + 1}${sl && sl.variant ? ' · retry version' : ''}</span><span><span class="std" title="${esc((std[it.code] || {}).title || '')}">${esc(it.code)}</span> ${res}</span></div>${it.stim ? `<div class="stim">${fmt(it.stim)}</div>` : ''}${it.svg || ''}<div class="prompt">${fmt(it.prompt)}</div>${formulaBoxHtml(it)}${promptSvgHtml(it)}${it.type === 'mc' ? `<ol type="A" class="small">${it.choices.map((c) => `<li${c === it.answer ? ' class="okc"' : ''}>${fmt(c)}</li>`).join('')}</ol>` : ''}<div class="fb ok">Answer: ${fmt(answerText(it))}</div>${sl && sl.answer && sl.status !== 'correct' ? `<div class="small muted">Last answer typed: ${esc(sl.answer)}</div>` : ''}${reteachHtml(it)}</section>`;
     });
     $app.innerHTML = h;
   }

@@ -32,17 +32,17 @@
   // ===================== NSO =====================
   add('MA.7.NSO.1.1', (r) => {
     const b = r.int(2, 5), m = r.int(2, 5), n = r.int(2, 4);
-    return { type: 'num', answer: m + n, prompt: `Use the Laws of Exponents. Fill in the missing exponent:\n${b}^${m} × ${b}^${n} = ${b}^?`,
+    return { type: 'num', answer: m + n, formula: 'Product of Powers: a^m × a^n = a^(m + n)', prompt: `Use the Laws of Exponents. Fill in the missing exponent:\n${b}^${m} × ${b}^${n} = ${b}^?`,
       reteach: ['When you MULTIPLY powers with the same base, keep the base and ADD the exponents.', `${b}^${m} means ${m} factors of ${b}, and ${b}^${n} means ${n} more factors of ${b}.`, `${m} + ${n} = ${m + n}, so the product is ${b}^${m + n}.`] };
   });
   add('MA.7.NSO.1.1', (r) => {
     const b = r.int(2, 4), m = r.int(2, 3), n = r.int(2, 3);
-    return { type: 'num', answer: m * n, prompt: `Fill in the missing exponent:\n(${b}^${m})^${n} = ${b}^?`,
+    return { type: 'num', answer: m * n, formula: 'Power of a Power: (a^m)^n = a^(m × n)', prompt: `Fill in the missing exponent:\n(${b}^${m})^${n} = ${b}^?`,
       reteach: ['A power raised to a power: keep the base and MULTIPLY the exponents.', `(${b}^${m})^${n} is ${n} groups of ${b}^${m}, so there are ${m} × ${n} factors of ${b}.`, `${m} × ${n} = ${m * n}, so the answer is ${b}^${m * n}.`] };
   });
   add('MA.7.NSO.1.1', (r) => {
     const b = r.int(2, 6), n = r.int(1, 3), m = n + r.int(1, 2), e = m - n, ans = Math.pow(b, e);
-    return { type: 'num', answer: ans, prompt: `Evaluate: ${b}^${m + 2} ÷ ${b}^${n + 2}`,
+    return { type: 'num', answer: ans, formula: 'Quotient of Powers: a^m ÷ a^n = a^(m − n)', prompt: `Evaluate: ${b}^${m + 2} ÷ ${b}^${n + 2}`,
       reteach: ['When you DIVIDE powers with the same base, keep the base and SUBTRACT the exponents.', `${m + 2} − ${n + 2} = ${e}, so the quotient is ${b}^${e}.`, `${b}^${e} = ${ans}.`] };
   });
   add('MA.7.NSO.1.1', (r) => {
@@ -197,70 +197,82 @@
 
   add('MA.7.AR.3.1', (r) => {
     const price = r.int(4, 16) * 5, off = r.pick([10, 15, 20, 25, 30, 40]), tax = r.pick([6, 7]), sale = r2(price * (1 - off / 100)), ans = r2(sale * (1 + tax / 100));
-    return { type: 'num', answer: ans.toFixed(2), tol: 0.01, prompt: `A pair of sneakers costs $${price}. They are ${off}% off, and then ${tax}% Florida sales tax is added to the sale price. What is the final cost? (nearest cent)`,
+    return { type: 'num', answer: ans.toFixed(2), tol: 0.01, formula: 'Sale price = price × (1 − discount %)  ·  With tax = sale price × (1 + tax %)', prompt: `A pair of sneakers costs ${price}. They are ${off}% off, and then ${tax}% Florida sales tax is added to the sale price. What is the final cost? (nearest cent)`,
       reteach: [`Discount: ${off}% of $${price} = $${r2(price * off / 100).toFixed(2)}. Sale price = $${sale.toFixed(2)}.`, `Tax: ${tax}% of $${sale.toFixed(2)} = $${r2(sale * tax / 100).toFixed(2)}.`, `Final: $${sale.toFixed(2)} + $${r2(sale * tax / 100).toFixed(2)} ≈ $${ans.toFixed(2)}. (Shortcut: ${price} × ${trim(1 - off / 100)} × ${trim(1 + tax / 100)}.)`] };
   });
   add('MA.7.AR.3.1', (r) => {
     const old = r.int(4, 20) * 10, ch = r.pick([10, 20, 25, 30, 40, 50, 15, 60]), up = r.int(0, 1) === 1, nw = up ? old * (1 + ch / 100) : old * (1 - ch / 100);
-    return { type: 'num', answer: ch, accept: [ch + '%'], prompt: `A school club had ${old} members last year and has ${trim(nw)} this year. What is the percent ${up ? 'increase' : 'decrease'}? (Type the number only.)`,
+    return { type: 'num', answer: ch, accept: [ch + '%'], formula: 'Percent change = |new − old| ÷ old × 100%', prompt: `A school club had ${old} members last year and has ${trim(nw)} this year. What is the percent ${up ? 'increase' : 'decrease'}? (Type the number only.)`,
       reteach: ['Percent change = (amount of change) ÷ (ORIGINAL amount) × 100.', `Change = |${trim(nw)} − ${old}| = ${trim(Math.abs(nw - old))}.`, `${trim(Math.abs(nw - old))} ÷ ${old} = ${trim(ch / 100)} → ${ch}% ${up ? 'increase' : 'decrease'}.`] };
   });
   add('MA.7.AR.3.1', (r) => {
     const P = r.int(4, 30) * 100, rate = r.pick([2, 3, 4, 5, 6]), t = r.int(2, 5), I = P * rate / 100 * t;
-    return { type: 'num', answer: I, prompt: `${nm(r)} puts $${commas(P)} in a savings account that earns ${rate}% simple interest per year. How much interest is earned after ${t} years? Use I = Prt.`,
+    return { type: 'num', answer: I, formula: 'Simple Interest: I = p × r × t  (rate r as a decimal, time t in years)', prompt: `${nm(r)} puts ${commas(P)} in a savings account that earns ${rate}% simple interest per year. How much interest is earned after ${t} years? Use I = Prt.`,
       reteach: [`**What I = Prt means:** Interest = Principal (the money put in) × rate (as a decimal) × time (in years).`, `**Step 1: Change the rate to a decimal.** ${rate}% means ${rate} out of 100, so r = ${trim(rate / 100)}.`, `**Step 2: Interest for ONE year.** ${commas(P)} × ${trim(rate / 100)} = $${commas(P * rate / 100)}.`, `**Step 3: For ${t} years.** Simple interest is the same every year: $${commas(P * rate / 100)} × ${t} = $${commas(I)}.`, `**Answer:** $${commas(I)}.`] };
   });
   add('MA.7.AR.3.1', (r) => {
     const bill = r.int(24, 90), tip = r.pick([15, 18, 20]), ans = r2(bill * (1 + tip / 100));
-    return { type: 'num', answer: ans.toFixed(2), tol: 0.01, prompt: `A family's restaurant bill is $${bill}.00. They leave a ${tip}% tip. What is the total, including tip? (nearest cent)`,
+    return { type: 'num', answer: ans.toFixed(2), tol: 0.01, formula: 'Tip = bill × tip %  ·  Total = bill + tip', prompt: `A family's restaurant bill is ${bill}.00. They leave a ${tip}% tip. What is the total, including tip? (nearest cent)`,
       reteach: [`Tip = ${tip}% of ${bill} = ${trim(tip / 100)} × ${bill} = $${r2(bill * tip / 100).toFixed(2)}.`, `Total = $${bill}.00 + $${r2(bill * tip / 100).toFixed(2)} = $${ans.toFixed(2)}.`, `Shortcut: ${bill} × ${trim(1 + tip / 100)}.`] };
   });
 
   add('MA.7.AR.3.2', (r) => {
     const a = frac(1, r.pick([2, 3, 4])), t = frac(1, r.pick([4, 6, 8, 12])), ans = fdiv(a, t);
-    return { type: 'num', answer: ans, prompt: `A kayaker paddles ${fimp(a)} mile in ${fimp(t)} hour. At this rate, how many miles per hour is that?`,
+    return { type: 'num', answer: ans, formula: 'Unit rate = distance ÷ time', prompt: `A kayaker paddles ${fimp(a)} mile in ${fimp(t)} hour. At this rate, how many miles per hour is that?`,
       reteach: ['Unit rate = miles ÷ hours.', `${fimp(a)} ÷ ${fimp(t)} = ${fimp(a)} × ${t.d}/${t.n}.`, `= ${fs(ans)} miles per hour.`] };
   });
   add('MA.7.AR.3.2', (r) => {
     const k = r.pick([4, 3, 5]), minEach = r.pick([45, 50, 40, 36]), n = k * r.int(3, 9);
     const hm = (t) => Math.floor(t / 60) + ' hours' + (t % 60 ? ' ' + (t % 60) + ' minutes' : '');
     const groupMin = minEach * k, perLawn = minEach, total = perLawn * n, h = Math.floor(total / 60), m = total % 60;
-    return { type: 'num', answer: trim(total / 60), accept: [String(total) + ' minutes'], prompt: `${nm(r)} can mow ${k} lawns in ${hm(groupMin)}. At this rate, how many HOURS will it take to mow ${n} lawns? (Decimal is OK.)`,
+    return { type: 'num', answer: trim(total / 60), accept: [String(total) + ' minutes'], formula: '1 hour = 60 minutes  ·  Unit rate = total time ÷ number of lawns', prompt: `${nm(r)} can mow ${k} lawns in ${hm(groupMin)}. At this rate, how many HOURS will it take to mow ${n} lawns? (Decimal is OK.)`,
       reteach: [`Convert to minutes: ${hm(groupMin)} = ${groupMin} minutes for ${k} lawns.`, `Unit rate: ${groupMin} ÷ ${k} = ${perLawn} minutes per lawn.`, `${n} lawns × ${perLawn} = ${total} minutes = ${trim(total / 60)} hours (${h} h ${m} min).`] };
   });
   add('MA.7.AR.3.3', (r) => {
     const cases = [['inches', 'centimeters', 2.54, 'in', 'cm'], ['miles', 'kilometers', 1.61, 'mi', 'km'], ['kilograms', 'pounds', 2.2, 'kg', 'lb'], ['gallons', 'liters', 3.79, 'gal', 'L'], ['feet', 'meters', 0.305, 'ft', 'm']];
     const [u1, u2, f, s1, s2] = r.pick(cases), q = r.int(3, 40), ans = r1(q * f);
-    return { type: 'num', answer: trim(ans), tol: 0.11, prompt: `1 ${s1} ≈ ${f} ${s2}. About how many ${u2} are in ${q} ${u1}? Round to the nearest tenth.`,
+    return { type: 'num', answer: trim(ans), tol: 0.11, formula: `1 ${s1} ≈ ${f} ${s2}`, prompt: `1 ${s1} ≈ ${f} ${s2}. About how many ${u2} are in ${q} ${u1}? Round to the nearest tenth.`,
       reteach: [`Set up the conversion so ${u1} cancel: ${q} ${s1} × (${f} ${s2} / 1 ${s1}).`, `${q} × ${f} = ${trim(q * f)}.`, `Rounded to the nearest tenth: ${ans.toFixed(1)} ${s2}.`] };
   });
   add('MA.7.AR.3.3', (r) => {
     const km = r.pick([5, 10, 21.1, 42.2, 3, 8]), ans = r1(km / 1.61);
-    return { type: 'num', answer: trim(ans), tol: 0.11, prompt: `A race along the Space Coast is ${km} kilometers long. 1 mile ≈ 1.61 km. About how many miles is the race? Round to the nearest tenth.`,
+    return { type: 'num', answer: trim(ans), tol: 0.11, formula: '1 mile ≈ 1.61 km', prompt: `A race along the Space Coast is ${km} kilometers long. 1 mile ≈ 1.61 km. About how many miles is the race? Round to the nearest tenth.`,
       reteach: ['You are going from km to miles, and 1 mile is bigger than 1 km, so the answer should be SMALLER.', `Divide: ${km} ÷ 1.61 = ${trim(r2(km / 1.61))}…`, `Rounded to the nearest tenth: ${ans.toFixed(1)} miles.`] };
   });
 
   add('MA.7.AR.4.1', (r) => {
     const k = r.int(2, 9), prop = r.int(0, 1) === 1, b = prop ? 0 : r.int(1, 5), xs = r.shuffle([1, 2, 3, 4, 5, 6]).slice(0, 4).sort((a, c) => a - c);
     const rows = xs.map((x) => `| ${x} | ${k * x + b} |`).join('\n'), ans = prop ? 'Yes, y ÷ x is always ' + k : 'No, y ÷ x is not constant';
-    return { type: 'mc', answer: ans, choices: prop ? [ans, 'No, y ÷ x is not constant', 'No, the line does not go up', 'Yes, because y gets bigger'] : [ans, 'Yes, y ÷ x is always ' + k, 'Yes, because y gets bigger', 'Yes, y − x is constant'],
+    return { type: 'mc', answer: ans, formula: 'Proportional relationship: y ÷ x is the same constant k for every pair', choices: prop ? [ans, 'No, y ÷ x is not constant', 'No, the line does not go up', 'Yes, because y gets bigger'] : [ans, 'Yes, y ÷ x is always ' + k, 'Yes, because y gets bigger', 'Yes, y − x is constant'],
       prompt: `Is the relationship in the table proportional?\n| x | y |\n${rows}`,
       reteach: ['A relationship is proportional when y ÷ x gives the SAME number for every row (and the graph is a line through (0, 0)).', 'Divide each y by its x: ' + xs.map((x) => `${k * x + b}/${x} = ${trim(r2((k * x + b) / x))}`).join(', ') + '.', prop ? `All the ratios equal ${k}, so it is proportional.` : 'The ratios are different, so it is NOT proportional.'] };
   });
   add('MA.7.AR.4.2', (r) => {
     const k = frac(r.int(1, 9), r.pick([1, 2, 4, 5])), x = k.d * r.int(2, 6), y = fmul(k, frac(x, 1));
-    return { type: 'num', answer: k, prompt: `A graph of a proportional relationship is a line through (0, 0) and (${x}, ${fs(y)}). What is the constant of proportionality (y ÷ x)?`,
+    const yv = y.n / y.d;
+    const nice = (v) => (v <= 8 ? 1 : v <= 16 ? 2 : v <= 40 ? 5 : 10);
+    const sx = nice(x), sy = nice(yv);
+    const maxX = Math.max(x + sx, Math.ceil((x * 1.15) / sx) * sx);
+    const maxY = Math.max(yv + sy, Math.ceil((yv * 1.15) / sy) * sy);
+    const sc = Math.min(maxX / x, maxY / yv);
+    const pSvg = WW.coordGridSvg({
+      maxX, maxY, stepX: sx, stepY: sy,
+      lines: [{ x1: 0, y1: 0, x2: +(x * sc).toFixed(2), y2: +(yv * sc).toFixed(2), color: '#2563eb' }],
+      points: [{ x: 0, y: 0, label: '(0, 0)', color: '#1e293b', pos: 'ne' }, { x, y: yv, label: `(${x}, ${fs(y)})`, color: '#d6336c', pos: 'nw' }],
+      ariaLabel: `Proportional relationship graph through (0, 0) and (${x}, ${fs(y)})`
+    });
+    return { type: 'num', answer: k, formula: 'Constant of proportionality: k = y ÷ x  (y = kx)', promptSvg: pSvg, prompt: `A graph of a proportional relationship is a line through (0, 0) and (${x}, ${fs(y)}). What is the constant of proportionality (y ÷ x)?`,
       reteach: ['Constant of proportionality k = y ÷ x for any point on the line (except the origin).', `k = ${fs(y)} ÷ ${x}.`, `k = ${fs(k)}.`] };
   });
   add('MA.7.AR.4.2', (r) => {
     const n = nm(r), price = r.pick([1.25, 2.5, 0.75, 3.2, 4.5]), q = r.int(3, 9);
-    return { type: 'num', answer: trim(price), prompt: `${n} paid $${(price * q).toFixed(2)} for ${q} pounds of oranges. What is the constant of proportionality (dollars per pound)?`,
+    return { type: 'num', answer: trim(price), formula: 'Constant of proportionality: k = y ÷ x  (total cost ÷ pounds)', prompt: `${n} paid ${(price * q).toFixed(2)} for ${q} pounds of oranges. What is the constant of proportionality (dollars per pound)?`,
       reteach: [`**What the constant of proportionality means here:** the price of exactly 1 pound. Every pound costs the same, so the total cost = (price per pound) × (pounds).`, `**Step 1: Share the cost equally over the pounds.** $${(price * q).toFixed(2)} ÷ ${q} pounds.`, `**Step 2: Divide.** $${(price * q).toFixed(2)} ÷ ${q} = $${price.toFixed(2)}. Check: ${q} × $${price.toFixed(2)} = $${(price * q).toFixed(2)} ✓.`, `**Answer:** $${price.toFixed(2)} per pound (type ${trim(price)}).`] };
   });
   add('MA.7.AR.4.3', (r) => {
     const k = r.int(8, 20), ctx = r.pick([['d', 'h', 'dollars earned', 'hours worked', 'dollars earned per hour'], ['m', 't', 'miles biked', 'hours', 'miles biked per hour'], ['c', 'p', 'calories', 'servings', 'calories per serving']]);
     const ans = `${k} ${ctx[4]}`;
-    return { type: 'mc', answer: ans, choices: mc(ans, [`${k} ${ctx[3]}`, `the total ${ctx[2]} after ${k} ${ctx[3]}`, `${ctx[3]} per ${ctx[2].split(' ')[0]}`], r), prompt: `The equation ${ctx[0]} = ${k}${ctx[1]} shows ${ctx[2]} (${ctx[0]}) for ${ctx[3]} (${ctx[1]}). What does ${k} represent?`,
+    return { type: 'mc', answer: ans, formula: 'Proportional equation: y = kx  (k = constant of proportionality)', choices: mc(ans, [`${k} ${ctx[3]}`, `the total ${ctx[2]} after ${k} ${ctx[3]}`, `${ctx[3]} per ${ctx[2].split(' ')[0]}`], r), prompt: `The equation ${ctx[0]} = ${k}${ctx[1]} shows ${ctx[2]} (${ctx[0]}) for ${ctx[3]} (${ctx[1]}). What does ${k} represent?`,
       reteach: ['In y = kx, k is the constant of proportionality: how much y there is for ONE unit of x.', `Here ${ctx[0]} = ${k}${ctx[1]}, so when ${ctx[1]} = 1, ${ctx[0]} = ${k}.`, `So ${k} means ${ans}.`] };
   });
   add('MA.7.AR.4.4', (r) => {
@@ -283,73 +295,73 @@
   // ===================== GR =====================
   add('MA.7.GR.1.1', (r) => {
     const b1 = r.int(4, 14), b2 = b1 + r.int(2, 8), h = r.int(3, 12), A = (b1 + b2) * h / 2;
-    return { type: 'num', answer: trim(A), prompt: `A trapezoid has bases of ${b1} cm and ${b2} cm and a height of ${h} cm. What is its area in square centimeters?`,
+    return { type: 'num', answer: trim(A), formula: 'Area of a trapezoid: A = ½ × (b₁ + b₂) × h', prompt: `A trapezoid has bases of ${b1} cm and ${b2} cm and a height of ${h} cm. What is its area in square centimeters?`,
       reteach: ['Area of a trapezoid = ½ × (base₁ + base₂) × height.', `(${b1} + ${b2}) = ${b1 + b2}; ${b1 + b2} × ${h} = ${(b1 + b2) * h}.`, `Half of that: ${trim(A)} cm².`] };
   });
   add('MA.7.GR.1.1', (r) => {
     const rh = r.int(0, 1) === 1;
-    if (rh) { const d1 = r.int(3, 12) * 2, d2 = r.int(3, 10), A = d1 * d2 / 2; return { type: 'num', answer: A, prompt: `A rhombus has diagonals of ${d1} in and ${d2} in. What is its area in square inches?`, reteach: ['Area of a rhombus = (diagonal₁ × diagonal₂) ÷ 2.', `${d1} × ${d2} = ${d1 * d2}.`, `${d1 * d2} ÷ 2 = ${A} in².`] }; }
+    if (rh) { const d1 = r.int(3, 12) * 2, d2 = r.int(3, 10), A = d1 * d2 / 2; return { type: 'num', answer: A, formula: 'Area of a rhombus: A = ½ × d₁ × d₂', prompt: `A rhombus has diagonals of ${d1} in and ${d2} in. What is its area in square inches?`, reteach: ['Area of a rhombus = (diagonal₁ × diagonal₂) ÷ 2.', `${d1} × ${d2} = ${d1 * d2}.`, `${d1 * d2} ÷ 2 = ${A} in².`] }; }
     const b = r.int(5, 16), h = r.int(3, 12), s = h + r.int(1, 4);
-    return { type: 'num', answer: b * h, prompt: `A parallelogram has a base of ${b} m, a slanted side of ${s} m, and a height of ${h} m. What is its area in square meters?`, reteach: ['Area of a parallelogram = base × height (the PERPENDICULAR height, not the slanted side).', `${b} × ${h} = ${b * h}.`, `Area = ${b * h} m². The ${s} m side is a distractor.`] };
+    return { type: 'num', answer: b * h, formula: 'Area of a parallelogram: A = b × h', prompt: `A parallelogram has a base of ${b} m, a slanted side of ${s} m, and a height of ${h} m. What is its area in square meters?`, reteach: ['Area of a parallelogram = base × height (the PERPENDICULAR height, not the slanted side).', `${b} × ${h} = ${b * h}.`, `Area = ${b * h} m². The ${s} m side is a distractor.`] };
   });
   add('MA.7.GR.1.2', (r) => {
     const L = r.int(8, 16), W = r.int(5, 10), cl = r.int(2, L - 4), cw = r.int(2, W - 2), A = L * W - cl * cw;
-    return { type: 'num', answer: A, prompt: `An L-shaped patio is a ${L} ft by ${W} ft rectangle with a ${cl} ft by ${cw} ft rectangle cut out of one corner. What is the area of the patio in square feet?`,
+    return { type: 'num', answer: A, formula: 'Area of a rectangle: A = l × w', prompt: `An L-shaped patio is a ${L} ft by ${W} ft rectangle with a ${cl} ft by ${cw} ft rectangle cut out of one corner. What is the area of the patio in square feet?`,
       reteach: ['Composite figure: find the big rectangle area, then subtract the missing piece (or split into two rectangles).', `Big rectangle: ${L} × ${W} = ${L * W}. Cut-out: ${cl} × ${cw} = ${cl * cw}.`, `${L * W} − ${cl * cw} = ${A} ft².`] };
   });
   add('MA.7.GR.1.2', (r) => {
     const w = r.int(4, 12), h = r.int(3, 9), th = r.int(2, 8), A = w * h + w * th / 2;
-    return { type: 'num', answer: trim(A), prompt: `A sign is shaped like a rectangle (${w} in wide, ${h} in tall) with a triangle on top. The triangle's base is the full ${w} in width and its height is ${th} in. What is the total area in square inches?`,
+    return { type: 'num', answer: trim(A), formula: 'Rectangle: A = l × w  ·  Triangle: A = ½ × b × h', prompt: `A sign is shaped like a rectangle (${w} in wide, ${h} in tall) with a triangle on top. The triangle's base is the full ${w} in width and its height is ${th} in. What is the total area in square inches?`,
       reteach: ['Split the figure into a rectangle and a triangle.', `Rectangle: ${w} × ${h} = ${w * h}. Triangle: ½ × ${w} × ${th} = ${trim(w * th / 2)}.`, `Total: ${w * h} + ${trim(w * th / 2)} = ${trim(A)} in².`] };
   });
   add('MA.7.GR.1.3', (r) => {
     const useD = r.int(0, 1) === 1, v = r.int(3, 20), d = useD ? v : 2 * v, C = r1(3.14 * d);
-    return { type: 'num', answer: trim(C), tol: 0.2, prompt: `A circular ${r.pick(['pool', 'garden', 'fountain', 'flower bed'])} has a ${useD ? 'diameter' : 'radius'} of ${v} feet. Find its circumference. Use 3.14 for π and round to the nearest tenth.`,
+    return { type: 'num', answer: trim(C), tol: 0.2, formula: 'Circumference of a circle: C = πd = 2πr  (π ≈ 3.14)', prompt: `A circular ${r.pick(['pool', 'garden', 'fountain', 'flower bed'])} has a ${useD ? 'diameter' : 'radius'} of ${v} feet. Find its circumference. Use 3.14 for π and round to the nearest tenth.`,
       reteach: ['**What circumference means:** the distance all the way around a circle. It is always a little more than 3 times the distance across (the diameter): C = π × diameter.', useD ? `**Step 1: Find the diameter.** It is given: d = ${d} ft.` : `**Step 1: Find the diameter.** The radius goes from the center to the edge; the diameter goes all the way across, so it is 2 radii: d = 2 × ${v} = ${d} ft.`, `**Step 2: Multiply by π.** C = 3.14 × ${d} = ${trim(r2(3.14 * d))} ft.`, `**Step 3: Round to the nearest tenth.** ${trim(r2(3.14 * d))} ≈ ${C.toFixed(1)}. **Answer:** ${C.toFixed(1)} ft.`] };
   });
   add('MA.7.GR.1.3', (r) => {
     const d = r.pick([20, 24, 26, 28]), rev = r.int(10, 50), dist = r1(3.14 * d * rev);
-    return { type: 'num', answer: trim(dist), tol: Math.round((Math.PI - 3.14) * d * rev * 100) / 100 + 0.06, prompt: `A bike wheel has a diameter of ${d} inches. How many inches does the bike travel when the wheel turns ${rev} times? Use 3.14 for π and round to the nearest tenth.`,
+    return { type: 'num', answer: trim(dist), tol: Math.round((Math.PI - 3.14) * d * rev * 100) / 100 + 0.06, formula: 'Circumference of a circle: C = πd = 2πr  (π ≈ 3.14)', prompt: `A bike wheel has a diameter of ${d} inches. How many inches does the bike travel when the wheel turns ${rev} times? Use 3.14 for π and round to the nearest tenth.`,
       reteach: ['**What one turn does:** when the wheel rolls around one time, the bike moves forward exactly the distance around the wheel. That distance is the circumference.', `**Step 1: Distance for one turn.** Circumference = π × diameter = 3.14 × ${d} = ${trim(r2(3.14 * d))} inches.`, `**Step 2: Distance for all ${rev} turns.** Each turn adds another ${trim(r2(3.14 * d))} inches, so multiply: ${trim(r2(3.14 * d))} × ${rev} = ${trim(r2(3.14 * d * rev))} inches.`, `**Step 3: Round to the nearest tenth.** **Answer:** ${dist.toFixed(1)} inches.`] };
   });
   add('MA.7.GR.1.4', (r) => {
     const rad = r.int(2, 12), A = r2(3.14 * rad * rad);
-    return { type: 'num', answer: trim(A), tol: 0.6, prompt: `Find the area of a circle with radius ${rad} cm. Use 3.14 for π. Round to the nearest hundredth if needed.`,
+    return { type: 'num', answer: trim(A), tol: 0.6, formula: 'Area of a circle: A = πr²  (π ≈ 3.14)', prompt: `Find the area of a circle with radius ${rad} cm. Use 3.14 for π. Round to the nearest hundredth if needed.`,
       reteach: ['Area of a circle A = π × r².', `r² = ${rad} × ${rad} = ${rad * rad}.`, `A = 3.14 × ${rad * rad} = ${trim(A)} cm².`] };
   });
   add('MA.7.GR.1.4', (r) => {
     const d = r.pick([10, 12, 14, 16]), sl = r.pick([6, 8]), ate = r.int(1, 3), rad = d / 2, A = r2(3.14 * rad * rad * ate / sl);
-    return { type: 'num', answer: trim(r1(A)), tol: 0.6, prompt: `A ${d}-inch pizza (that's the diameter) is cut into ${sl} equal slices. ${nm(r)} eats ${ate} slice${ate > 1 ? 's' : ''}. About how many square inches of pizza is that? Use 3.14 for π and round to the nearest tenth.`,
+    return { type: 'num', answer: trim(r1(A)), tol: 0.6, formula: 'Area of a circle: A = πr²  ·  r = d ÷ 2  (π ≈ 3.14)', prompt: `A ${d}-inch pizza (that's the diameter) is cut into ${sl} equal slices. ${nm(r)} eats ${ate} slice${ate > 1 ? 's' : ''}. About how many square inches of pizza is that? Use 3.14 for π and round to the nearest tenth.`,
       reteach: [`Radius = ${d} ÷ 2 = ${rad} in. Whole pizza area = 3.14 × ${rad}² = ${trim(r2(3.14 * rad * rad))} in².`, `Each slice is 1/${sl} of the pizza; ${ate} slice${ate > 1 ? 's are' : ' is'} ${ate}/${sl}.`, `${trim(r2(3.14 * rad * rad))} × ${ate}/${sl} = ${trim(A)}, which rounds to ${r1(A).toFixed(1)} in².`] };
   });
   add('MA.7.GR.1.5', (r) => {
     const s = r.pick([2, 4, 5, 8, 10]), dl = r.pick([1.5, 2, 2.5, 3, 3.5, 4, 6.5]), ans = r2(dl * s);
-    return { type: 'num', answer: trim(ans), prompt: `A floor plan uses the scale 1 inch : ${s} feet. A room is ${dl} inches long on the drawing. How long is the actual room, in feet?`,
+    return { type: 'num', answer: trim(ans), formula: 'Actual length = drawing length × scale', prompt: `A floor plan uses the scale 1 inch : ${s} feet. A room is ${dl} inches long on the drawing. How long is the actual room, in feet?`,
       reteach: ['The scale says every 1 inch on paper = ' + s + ' feet in real life.', `${dl} inches × ${s} feet per inch.`, `= ${trim(ans)} feet.`] };
   });
   add('MA.7.GR.1.5', (r) => {
     const k = r.pick([2, 3, 4]), L = r.int(2, 6), W = r.int(2, 5), A = L * W * k * k;
-    return { type: 'num', answer: A, prompt: `A rectangle is ${L} cm by ${W} cm. It is enlarged with a scale factor of ${k}. What is the area of the NEW rectangle, in square centimeters?`,
+    return { type: 'num', answer: A, formula: 'Rectangle: A = l × w  ·  Scaled area = original area × k²', prompt: `A rectangle is ${L} cm by ${W} cm. It is enlarged with a scale factor of ${k}. What is the area of the NEW rectangle, in square centimeters?`,
       reteach: [`Multiply each length by ${k}: ${L * k} cm by ${W * k} cm.`, `New area = ${L * k} × ${W * k} = ${A} cm².`, `Notice: area grows by ${k}² = ${k * k} times (${L * W} × ${k * k} = ${A}), not just ${k} times.`] };
   });
   add('MA.7.GR.2.1', (r) => {
     const rad = r.int(1, 6), h = r.int(2, 12), circles = 2 * 3.14 * rad * rad, rect = 2 * 3.14 * rad * h, SA = r2(circles + rect);
-    return { type: 'num', answer: trim(SA), tol: 0.6, prompt: `The net of a cylinder is two circles (radius ${rad} cm) and a rectangle whose height is ${h} cm and whose length is the circle's circumference. Find the total surface area. Use 3.14 for π and round to the nearest hundredth.`,
+    return { type: 'num', answer: trim(SA), tol: 0.6, formula: 'Cylinder surface area: SA = 2πr² + 2πrh  (π ≈ 3.14)', prompt: `The net of a cylinder is two circles (radius ${rad} cm) and a rectangle whose height is ${h} cm and whose length is the circle's circumference. Find the total surface area. Use 3.14 for π and round to the nearest hundredth.`,
       reteach: [`Two circles: 2 × 3.14 × ${rad}² = ${trim(r2(circles))} cm².`, `Rectangle: length = circumference = 2 × 3.14 × ${rad} = ${trim(r2(2 * 3.14 * rad))}; area = ${trim(r2(2 * 3.14 * rad))} × ${h} = ${trim(r2(rect))} cm².`, `Total = ${trim(r2(circles))} + ${trim(r2(rect))} = ${trim(SA)} cm².`] };
   });
   add('MA.7.GR.2.2', (r) => {
     const d = r.pick([6, 8, 10, 7, 9]), h = r.int(8, 15), lab = r1(3.14 * d * h);
-    return { type: 'num', answer: trim(lab), tol: 0.6, prompt: `A label wraps all the way around the side of a soup can (no top or bottom). The can has a diameter of ${d} cm and a height of ${h} cm. What is the area of the label? Use 3.14 for π and round to the nearest tenth.`,
+    return { type: 'num', answer: trim(lab), tol: 0.6, formula: 'Lateral surface area of a cylinder: LA = πdh = 2πrh  (π ≈ 3.14)', prompt: `A label wraps all the way around the side of a soup can (no top or bottom). The can has a diameter of ${d} cm and a height of ${h} cm. What is the area of the label? Use 3.14 for π and round to the nearest tenth.`,
       reteach: ['The label is the rectangle part of the cylinder\'s net (lateral area).', `Rectangle length = circumference = 3.14 × ${d} = ${trim(r2(3.14 * d))} cm. Width = height = ${h} cm.`, `Area = ${trim(r2(3.14 * d))} × ${h} = ${trim(r2(3.14 * d * h))}, which rounds to ${lab.toFixed(1)} cm².`] };
   });
   add('MA.7.GR.2.3', (r) => {
     const rad = r.int(1, 7), h = r.int(2, 12), V = r2(3.14 * rad * rad * h);
-    return { type: 'num', answer: trim(V), tol: 0.6, prompt: `A cylindrical ${r.pick(['water tank', 'grain bin', 'storage tank', 'above-ground pool'])} has a radius of ${rad} ft and a height of ${h} ft. What is its volume in cubic feet? Use 3.14 for π.`,
+    return { type: 'num', answer: trim(V), tol: 0.6, formula: 'Volume of a cylinder: V = πr²h  (π ≈ 3.14)', prompt: `A cylindrical ${r.pick(['water tank', 'grain bin', 'storage tank', 'above-ground pool'])} has a radius of ${rad} ft and a height of ${h} ft. What is its volume in cubic feet? Use 3.14 for π.`,
       reteach: ['Volume of a cylinder = area of the base circle × height = π r² h.', `Base area = 3.14 × ${rad}² = ${trim(r2(3.14 * rad * rad))} ft².`, `× ${h} = ${trim(V)} ft³.`] };
   });
   add('MA.7.GR.2.3', (r) => {
     const d = r.pick([4, 6, 8, 10]), h = r.int(5, 12), rad = d / 2, V = r2(3.14 * rad * rad * h);
-    return { type: 'num', answer: trim(V), tol: 0.6, prompt: `A can has a DIAMETER of ${d} inches and a height of ${h} inches. How many cubic inches does it hold? Use 3.14 for π.`,
+    return { type: 'num', answer: trim(V), tol: 0.6, formula: 'Volume of a cylinder: V = πr²h  ·  r = d ÷ 2  (π ≈ 3.14)', prompt: `A can has a DIAMETER of ${d} inches and a height of ${h} inches. How many cubic inches does it hold? Use 3.14 for π.`,
       reteach: [`Careful: the radius is half the diameter → r = ${rad} in.`, `Base area = 3.14 × ${rad}² = ${trim(r2(3.14 * rad * rad))} in².`, `Volume = ${trim(r2(3.14 * rad * rad))} × ${h} = ${trim(V)} in³.`] };
   });
 
@@ -364,13 +376,13 @@
   add('MA.7.DP.1.1', (r) => {
     let d = Array.from({ length: 8 }, () => r.int(1, 30)).sort((a, b) => a - b);
     const lo = d.slice(0, 4), hi = d.slice(4), q1 = median(lo), q3 = median(hi), iqr = q3 - q1;
-    return { type: 'num', answer: trim(iqr), prompt: `Find the interquartile range (IQR) of this data: ${r.shuffle(d).join(', ')}`,
+    return { type: 'num', answer: trim(iqr), formula: 'Interquartile Range: IQR = Q₃ − Q₁', prompt: `Find the interquartile range (IQR) of this data: ${r.shuffle(d).join(', ')}`,
       reteach: [`Order the data: ${d.join(', ')}.`, `Split the 8 values into a lower half and an upper half. Lower half: ${lo.join(', ')}. Q1 is its middle: (${lo[1]} + ${lo[2]}) ÷ 2 = ${trim(q1)}.`, `Upper half: ${hi.join(', ')}. Q3 is its middle: (${hi[1]} + ${hi[2]}) ÷ 2 = ${trim(q3)}.`, `IQR = Q3 − Q1 = ${trim(q3)} − ${trim(q1)} = ${trim(iqr)}.`] };
   });
   add('MA.7.DP.1.1', (r) => {
     const d = Array.from({ length: 5 }, () => r.int(2, 20)), s = d.reduce((a, b) => a + b, 0), k = r.int(0, 4); d[k] += (5 - (s % 5)) % 5;
     const mean = d.reduce((a, b) => a + b, 0) / 5;
-    return { type: 'num', answer: mean, prompt: `${nm(r)} recorded the number of minutes spent reading each day: ${d.join(', ')}. What is the mean?`,
+    return { type: 'num', answer: mean, formula: 'Mean = sum of values ÷ number of values', prompt: `${nm(r)} recorded the number of minutes spent reading each day: ${d.join(', ')}. What is the mean?`,
       reteach: [`**What the mean is:** the "fair share" — if all the minutes were pooled and shared evenly over the 5 days, how many would each day get?`, `**Step 1: Pool them (add).** ${d.join(' + ')} = ${mean * 5} minutes.`, `**Step 2: Share evenly (divide by the number of days, 5).** ${mean * 5} ÷ 5 = ${mean}.`, `**Answer:** ${mean} minutes.`] };
   });
   add('MA.7.DP.1.2', (r) => {
@@ -388,22 +400,22 @@
   add('MA.7.DP.1.3', (r) => {
     const s = r.pick([50, 60, 80, 100, 120, 200]), k = r.int(2, Math.floor(s / 5)), N = s * r.int(5, 30), ans = k * N / s;
     const ctx = r.pick([['students surveyed', 'said they prefer pizza for lunch', 'students in the district']]);
-    return { type: 'num', answer: ans, prompt: `In a random sample of ${s} ${ctx[0]}, ${k} ${ctx[1]}. Predict how many of the ${commas(N)} ${ctx[2]} would say the same.`,
+    return { type: 'num', answer: ans, formula: 'Predicted count = (sample part ÷ sample size) × population', prompt: `In a random sample of ${s} ${ctx[0]}, ${k} ${ctx[1]}. Predict how many of the ${commas(N)} ${ctx[2]} would say the same.`,
       reteach: [`The sample rate is ${k}/${s}.`, `Set up a proportion: ${k}/${s} = x/${commas(N)}.`, `x = ${commas(N)} × ${k} ÷ ${s} = ${commas(ans)}.`] };
   });
   add('MA.7.DP.1.3', (r) => {
     const s = r.pick([400, 500, 600, 800]), k = r.int(2, 8), N = r.pick([2000, 3000, 4000, 5000, 6000]), ans = k * N / s;
-    return { type: 'num', answer: trim(ans), prompt: `A factory checked ${s} light bulbs and found ${k} defective. If it makes ${commas(N)} bulbs this week, about how many would you predict are defective?`,
+    return { type: 'num', answer: trim(ans), formula: 'Predicted count = (sample part ÷ sample size) × population', prompt: `A factory checked ${s} light bulbs and found ${k} defective. If it makes ${commas(N)} bulbs this week, about how many would you predict are defective?`,
       reteach: [`Defect rate = ${k} ÷ ${s}.`, `${commas(N)} × ${k}/${s} = ${trim(ans)}.`, `Predict about ${trim(ans)} defective bulbs.`] };
   });
   add('MA.7.DP.1.4', (r) => {
     const pct = r.pick([10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75]), deg = pct * 3.6;
-    return { type: 'num', answer: trim(deg), prompt: `In a circle graph of favorite sports, ${pct}% chose soccer. What is the central angle of the soccer section, in degrees?`,
+    return { type: 'num', answer: trim(deg), formula: 'Central angle = percent × 360°', prompt: `In a circle graph of favorite sports, ${pct}% chose soccer. What is the central angle of the soccer section, in degrees?`,
       reteach: ['**A circle graph is one whole circle, and a whole circle turns 360°.** Each section gets the same percent of the 360° as its percent of the data.', `**Step 1: Change the percent to a decimal.** ${pct}% = ${pct}/100 = ${trim(pct / 100)}.`, `**Step 2: Take that part of 360°.** ${trim(pct / 100)} × 360 = ${trim(deg)}.`, `**Check:** 50% would be half the circle (180°). ${pct}% is ${pct < 50 ? 'less than half, so the angle should be less than 180°' : pct > 50 ? 'more than half, so the angle should be more than 180°' : 'exactly half'}. **Answer:** ${trim(deg)}°.`] };
   });
   add('MA.7.DP.1.4', (r) => {
     const tot = r.pick([40, 60, 80, 120, 200]), part = tot * r.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.15]), deg = part / tot * 360;
-    return { type: 'num', answer: trim(deg), prompt: `Out of ${tot} students, ${trim(part)} ride the bus. In a circle graph, how many degrees should the "bus" section be?`,
+    return { type: 'num', answer: trim(deg), formula: 'Central angle = (part ÷ whole) × 360°', prompt: `Out of ${tot} students, ${trim(part)} ride the bus. In a circle graph, how many degrees should the "bus" section be?`,
       reteach: ['**The bus section shows what fraction of all the students ride the bus.** A whole circle is 360°, so the section gets that same fraction of 360°.', `**Step 1: Write the fraction.** ${trim(part)} out of ${tot} = ${trim(part)}/${tot} = ${trim(part / tot)}.`, `**Step 2: Take that part of 360°.** ${trim(part / tot)} × 360 = ${trim(deg)}.`, `**Answer:** ${trim(deg)}°.`] };
   });
   add('MA.7.DP.1.5', (r) => {
@@ -417,7 +429,7 @@
   });
   add('MA.7.DP.2.1', (r) => {
     const c = r.pick([['flip a coin and roll a number cube (1–6)', 12, '2 × 6'], ['flip two coins', 4, '2 × 2'], ['spin a spinner with 3 equal colors and flip a coin', 6, '3 × 2'], ['roll two number cubes', 36, '6 × 6'], ['choose a shirt (4 colors) and pants (3 colors)', 12, '4 × 3'], ['flip three coins', 8, '2 × 2 × 2']]);
-    return { type: 'num', answer: c[1], prompt: `How many outcomes are in the sample space if you ${c[0]}?`,
+    return { type: 'num', answer: c[1], formula: 'Fundamental Counting Principle: total outcomes = (choices 1) × (choices 2) × …', prompt: `How many outcomes are in the sample space if you ${c[0]}?`,
       reteach: ['The sample space is the list of ALL possible outcomes.', 'You can list them or use a tree diagram, or multiply the number of choices for each part (counting principle).', `${c[2]} = ${c[1]} outcomes.`] };
   });
   add('MA.7.DP.2.2', (r) => {
@@ -436,22 +448,22 @@
   });
   add('MA.7.DP.2.3', (r) => {
     const a = r.int(1, 9), b = r.int(1, 9), c = r.int(1, 9), t = a + b + c, ans = frac(b, t);
-    return { type: 'num', answer: ans, simplestHint: true, prompt: `A bag has ${a} red, ${b} blue, and ${c} yellow tiles. One tile is picked at random. What is P(blue)? Write a fraction in simplest form.`,
+    return { type: 'num', answer: ans, simplestHint: true, formula: 'P(event) = favorable outcomes ÷ total outcomes', prompt: `A bag has ${a} red, ${b} blue, and ${c} yellow tiles. One tile is picked at random. What is P(blue)? Write a fraction in simplest form.`,
       reteach: ['P(event) = favorable outcomes ÷ total outcomes.', `Favorable: ${b} blue. Total: ${a} + ${b} + ${c} = ${t}.`, `P(blue) = ${b}/${t}${ans.d !== t ? ' = ' + fimp(ans) : ''}.`] };
   });
   add('MA.7.DP.2.3', (r) => {
     const c = r.pick([['a number greater than 4', 2], ['an even number', 3], ['a prime number', 3], ['a multiple of 3', 2], ['a number less than 3', 2], ['a 6', 1]]), ans = frac(c[1], 6);
-    return { type: 'num', answer: ans, simplestHint: true, prompt: `You roll a fair number cube (1–6). What is the probability of rolling ${c[0]}? Write a fraction in simplest form.`,
+    return { type: 'num', answer: ans, simplestHint: true, formula: 'P(event) = favorable outcomes ÷ total outcomes', prompt: `You roll a fair number cube (1–6). What is the probability of rolling ${c[0]}? Write a fraction in simplest form.`,
       reteach: ['List the sample space: 1, 2, 3, 4, 5, 6 (6 outcomes).', `Count the outcomes that are ${c[0]}: ${c[1]}.`, `P = ${c[1]}/6 = ${fimp(ans)}.`] };
   });
   add('MA.7.DP.2.4', (r) => {
     const n = r.pick([20, 40, 50, 100]), h = Math.round(n * (0.5 + (r.int(-15, 15) / 100))), exp = h / n;
-    return { type: 'num', answer: trim(exp), accept: [fimp(frac(h, n))], prompt: `${nm(r)} flipped a coin ${n} times and got heads ${h} times. What is the experimental probability of heads, as a decimal?`,
+    return { type: 'num', answer: trim(exp), accept: [fimp(frac(h, n))], formula: 'Experimental P(event) = times event occurred ÷ total trials', prompt: `${nm(r)} flipped a coin ${n} times and got heads ${h} times. What is the experimental probability of heads, as a decimal?`,
       reteach: ['Experimental probability = (times it happened) ÷ (total trials).', `${h} ÷ ${n} = ${trim(exp)}.`, `Compare: the theoretical probability is 0.5. More trials usually bring the experimental result closer to 0.5.`] };
   });
   add('MA.7.DP.2.4', (r) => {
     const n = r.pick([60, 120, 300, 600]), k = Math.round(n / 6 + r.int(-6, 6)), th = n / 6, diff = Math.abs(k - th);
-    return { type: 'num', answer: trim(diff), prompt: `A number cube is rolled ${n} times and lands on 3 a total of ${k} times. The theoretical probability of rolling a 3 is 1/6. What is the difference between the actual number of 3s and the expected number?`,
+    return { type: 'num', answer: trim(diff), formula: 'Expected count = theoretical probability × total trials', prompt: `A number cube is rolled ${n} times and lands on 3 a total of ${k} times. The theoretical probability of rolling a 3 is 1/6. What is the difference between the actual number of 3s and the expected number?`,
       reteach: [`Expected = ${n} × 1/6 = ${th}.`, `Difference = |${k} − ${th}| = ${trim(diff)}.`] };
   });
 })();

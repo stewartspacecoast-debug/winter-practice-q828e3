@@ -63,6 +63,36 @@ let fails = []; const check = (c, m) => { console.log((c ? '  ok   ' : '  FAIL '
       // math: miss the first two questions that come with a picture reteach (fallback Q2/Q4), so the visual is exercised
       let miss = [1, 3];
       if (sid === 'math') { const withSvg = []; for (let j = 0; j < n; j++) if ((await ans(key, j)).svg) withSvg.push(j); if (withSvg.length >= 2) miss = withSvg.slice(0, 2); check(withSvg.length >= 2, `math sheet has items with picture reteaches (${withSvg.length} of ${n})`); }
+      if (sid === 'math') {
+        const fsOk = await p.$eval('details.formula-sheet', (el) => {
+          el.open = true;
+          const txt = el.innerText;
+          return { summary: (el.querySelector('summary') || {}).textContent || '', groups: el.querySelectorAll('.fs-group').length, bad: /NaN|undefined/.test(txt) };
+        });
+        check(fsOk.summary.includes('Grade ' + expectGrade) && fsOk.groups >= 4 && !fsOk.bad, `math sheet has collapsible Grade ${expectGrade} FAST Formula Sheet (${fsOk.groups} sections)`);
+        const fBoxes = await p.$$eval('.formula-box', (els) => ({ n: els.length, bad: els.some((e) => /NaN|undefined/.test(e.textContent)) }));
+        check(fBoxes.n >= 1 && !fBoxes.bad, `math sheet shows on-question formula boxes (${fBoxes.n} on this sheet, no NaN/undefined)`);
+        // verify coordinate grid promptSvg across all math days for this student
+        const gridInfo = await p.evaluate(() => {
+          const eng = window.WW_ENGINE;
+          let count = 0, bad = 0;
+          for (const d of eng.days) {
+            const ws = eng.worksheets[d + '|math'];
+            for (const it of ws.items) {
+              if (it.promptSvg) { count++; if (/NaN|undefined/.test(it.promptSvg) || !/<svg/.test(it.promptSvg)) bad++; }
+            }
+          }
+          const domGrid = eng.days.find((d) => eng.worksheets[d + '|math'].items.some((it) => it.promptSvg));
+          return { count, bad, domGrid };
+        });
+        check(gridInfo.count >= 1 && gridInfo.bad === 0, `${user} math worksheets include clean coordinate-grid promptSvg visuals (${gridInfo.count} items across 17 days, 0 bad)`);
+        if (gridInfo.domGrid) {
+          await go(`#/ws/${gridInfo.domGrid}/math`); await p.waitForSelector('.psvg-wrap svg.prompt-svg');
+          const gDom = await p.$eval('.psvg-wrap svg.prompt-svg', (s) => { const r = s.getBoundingClientRect(); return { w: r.width, h: r.height, texts: s.querySelectorAll('text').length, bad: /NaN|undefined/.test(s.outerHTML) }; });
+          check(gDom.w > 100 && gDom.h > 100 && gDom.texts >= 10 && !gDom.bad, `coordinate grid promptSvg renders cleanly in DOM (${Math.round(gDom.w)}x${Math.round(gDom.h)}px, ${gDom.texts} labels, no NaN/undefined)`);
+          await go(`#/ws/${date}/${sid}`); await p.waitForSelector('.q');
+        }
+      }
       for (let i = 0; i < n; i++) {
         let info = await ans(key, i);
         if (i === 0 && sid === 'ela') {
